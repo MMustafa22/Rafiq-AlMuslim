@@ -93,11 +93,11 @@
     const mushafTitle = document.querySelector('#mushafPickerOverlay .dl-title'); if (mushafTitle) mushafTitle.textContent = ({ar:'📖 اختار المصحف',en:'📖 Choose Mushaf',ur:'📖 مصحف منتخب کریں',fr:'📖 Choisir le Mushaf',de:'📖 Mushaf auswählen',es:'📖 Elegir Mushaf',it:'📖 Scegli Mushaf',ja:'📖 ムスハフを選択',zh:'📖 选择古兰经版本',hi:'📖 मुसहफ़ चुनें',ru:'📖 Выбрать мусхаф'})[selectedLang];
     const nav = $('navBar');
     if (nav) {
-      const buttons = nav.querySelectorAll('.nav-btn');
-      if (buttons[0]) buttons[0].textContent = cfg.prev;
-      if (buttons[1]) buttons[1].textContent = cfg.next;
-      if (buttons[2]) buttons[2].textContent = cfg.save;
-      if (buttons[3]) buttons[3].textContent = cfg.marks;
+      const setNav = (h, text) => { const b = nav.querySelector('.nav-btn[data-rfq-h="' + h + '"]'); if (b) b.textContent = text; };
+      setNav('h29', cfg.prev);
+      setNav('h30', cfg.next);
+      setNav('h33', cfg.save);
+      setNav('h34', cfg.marks);
     }
     set('tabSurahs', cfg.surahs); set('tabJuzs', cfg.juzs);
     const search = $('tabSearch'); if (search) search.innerHTML = '<svg class=\"rfq-ico-search\" viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\" style=\"vertical-align:-.125em\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><line x1=\"16.5\" y1=\"16.5\" x2=\"21\" y2=\"21\"/></svg> ' + safe(cfg.search);
@@ -409,7 +409,7 @@
   }
   function highlightAyah(globalNumber) { highlightedAyah = Number(globalNumber); applyHighlight(); }
   function clearHighlight() { highlightedAyah = null; applyHighlight(); }
-  window.RafiqQuranI18n = { setLanguage: applyInterfaceLanguage, loadTranslation: loadPageTranslation, highlightAyah, clearHighlight };
+  window.RafiqQuranI18n = { setLanguage: applyInterfaceLanguage, loadTranslation: loadPageTranslation, highlightAyah, clearHighlight, toggleTranslation };
   window.showQuranUxToast = showUxToast;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

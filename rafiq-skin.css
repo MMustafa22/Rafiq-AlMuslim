@@ -649,3 +649,19 @@ html[data-rfq-light] .sb-progress-note{
   border-color:rgba(15,125,91,.26)!important;
 }
 html[data-rfq-light] .sb-progress-note-txt{color:#0f6b4f!important}
+
+/* ---------- حياة الصحابة: فهرس العناوين في الوضع النهاري ---------- */
+html[data-rfq-light] .sb-idx{background:linear-gradient(160deg,#fffdf8,#f7efdd 45%,#fffdf8)!important;color:#2b2115!important}
+html[data-rfq-light] .sb-idx-head{background:rgba(243,233,209,.92)!important;border-bottom-color:rgba(201,162,39,.3)!important}
+html[data-rfq-light] .sb-idx-head h2{color:#8a6408!important}
+html[data-rfq-light] .sb-idx-head small{color:#7b6a4f!important}
+html[data-rfq-light] .sb-idx-close{background:rgba(201,162,39,.14)!important;border-color:rgba(163,120,19,.32)!important;color:#7d5a12!important}
+html[data-rfq-light] .sb-idx-search{background:#fffdf8!important;border-color:rgba(163,120,19,.3)!important;color:#2b2115!important}
+html[data-rfq-light] .sb-idx-search::placeholder{color:#a3906a!important}
+html[data-rfq-light] .sb-idx-count{color:#7b6a4f!important}
+html[data-rfq-light] .sb-idx-row{background:rgba(255,255,255,.85)!important;border-color:rgba(163,120,19,.22)!important;color:#2b2115!important}
+html[data-rfq-light] .sb-idx-row:hover{background:#fffdf8!important;border-color:rgba(15,125,91,.45)!important}
+html[data-rfq-light] .sb-idx-t{color:#2b2115!important}
+html[data-rfq-light] .sb-idx-p{background:rgba(201,162,39,.16)!important;border-color:rgba(201,162,39,.4)!important;color:#7d5a12!important}
+html[data-rfq-light] .sb-idx-era{background:linear-gradient(135deg,#0f6b4f,#0b5540)!important;color:#eafff5!important;border-color:rgba(15,107,79,.55)!important;box-shadow:0 6px 14px rgba(15,107,79,.22)!important}
+html[data-rfq-light] .sb-idx-empty{color:#7b6a4f!important}
