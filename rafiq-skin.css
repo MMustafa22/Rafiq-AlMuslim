@@ -642,3 +642,10 @@ html[data-rfq-light] .wrap .placeholder,
 html[data-rfq-light] .wrap .hint{color:#8a7758!important}
 html[data-rfq-light] .board .row,
 html[data-rfq-light] .board .name{color:#3a2f1e!important}
+
+/* ---------- حياة الصحابة: سطر المتابعة اليومية في الوضع النهاري ---------- */
+html[data-rfq-light] .sb-progress-note{
+  background:linear-gradient(135deg,rgba(15,125,91,.10),rgba(201,162,39,.08))!important;
+  border-color:rgba(15,125,91,.26)!important;
+}
+html[data-rfq-light] .sb-progress-note-txt{color:#0f6b4f!important}

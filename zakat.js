@@ -15,7 +15,7 @@
   var GOLD_PRICE_KEY = "rfq_zakat_gold_price"; // آخر سعر ذهب أدخله المستخدم
 
   var CSS = [
-    "#zakatOverlay{position:fixed;inset:0;z-index:9900;background:rgba(1,6,15,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;overflow-y:auto;padding:16px 12px 46px;direction:rtl;font-family:Tajawal,sans-serif}",
+    "#zakatOverlay{position:fixed;inset:0;z-index:9900;background:linear-gradient(180deg,#040a15,#01060f);display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 12px 46px;direction:rtl;font-family:Tajawal,sans-serif}",
     "#zakatOverlay.show{display:block}",
     "#zakatBox{max-width:600px;margin:0 auto}",
     ".zk-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}",

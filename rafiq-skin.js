@@ -4,7 +4,7 @@
    ============================================================ */
 (function () {
   'use strict';
-  var CSS = 'rafiq-skin.css?v=18';
+  var CSS = 'rafiq-skin.css?v=19';
 
   function current() {
     var m = null;

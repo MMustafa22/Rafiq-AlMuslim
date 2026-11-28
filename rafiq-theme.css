@@ -249,6 +249,20 @@ html[data-rafiq-theme="light"] .task-item{background:rgba(255,255,255,.8)!import
 html[data-rafiq-theme="light"] .tasbih-stat-lbl,
 html[data-rafiq-theme="light"] .tasks-sub{color:#7b6a4f!important}
 
+/* المهام اليومية السبعة — نصوص مقروءة في الوضع النهاري */
+html[data-rafiq-theme="light"] #tasksOverlay{background:rgba(251,247,239,.93)!important}
+html[data-rafiq-theme="light"] .tasks-card .task-name{color:#2b2115!important}
+html[data-rafiq-theme="light"] .tasks-card .task-item.done .task-name{color:#0b5b42!important}
+html[data-rafiq-theme="light"] .tasks-card .task-desc{color:#6b5a3e!important}
+html[data-rafiq-theme="light"] .tasks-card .task-points{color:#7d5a12!important;background:rgba(201,162,39,.16)!important;border-color:rgba(163,120,19,.34)!important}
+html[data-rafiq-theme="light"] .tasks-card .task-item.done .task-points{color:#0f6b4f!important;background:rgba(15,125,91,.14)!important;border-color:rgba(15,125,91,.35)!important}
+html[data-rafiq-theme="light"] .tasks-card .task-check{border-color:rgba(163,120,19,.45)!important;background:transparent!important;box-shadow:none!important}
+html[data-rafiq-theme="light"] .tasks-card .task-item.done .task-check{background:linear-gradient(135deg,#0f7d5b,#0b5f45)!important;border-color:#0f7d5b!important;box-shadow:0 2px 8px rgba(15,125,91,.28)!important;color:#fff!important}
+html[data-rafiq-theme="light"] .tasks-card .tasks-summary{background:rgba(201,162,39,.12)!important;border-color:rgba(163,120,19,.28)!important}
+html[data-rafiq-theme="light"] .tasks-card .tasks-sum-val{color:#8a6408!important}
+html[data-rafiq-theme="light"] .tasks-card .tasks-sum-lbl{color:#6b5a3e!important}
+html[data-rafiq-theme="light"] .tasks-card .tasks-close{background:rgba(163,120,19,.14)!important;border-color:rgba(163,120,19,.3)!important;color:#6b4f08!important}
+
 /* ---------- مركز الإعدادات ---------- */
 html[data-rafiq-theme="light"] .rs-ov{background:rgba(251,247,239,.96)!important;color:#2b2115!important}
 html[data-rafiq-theme="light"] .rs-head{background:rgba(251,247,239,.97)!important}
