@@ -488,7 +488,7 @@ html body{--rfq-side:0px!important}
     gap:6px!important;align-content:stretch!important;
     height:100dvh!important;max-height:100dvh!important;min-height:0!important;
     box-sizing:border-box!important;overflow:hidden!important;
-    padding:calc(4px + env(safe-area-inset-top,0px)) calc(4px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) calc(4px + env(safe-area-inset-left,0px))!important;
+    padding:calc(2px + env(safe-area-inset-top,0px)) calc(2px + env(safe-area-inset-right,0px)) calc(2px + env(safe-area-inset-bottom,0px)) calc(2px + env(safe-area-inset-left,0px))!important;
     background:var(--bg)!important;
   }
   html body div#readerView.mushaf-container[style*="display: flex"] > .audio-player-container{
@@ -551,10 +551,10 @@ html body{--rfq-side:0px!important}
 
 html body div#readerView.mushaf-container[style*="display: flex"]{
   display:grid!important;
-  grid-template-columns:clamp(76px,17vw,108px) minmax(0,1fr)!important;
+  grid-template-columns:clamp(66px,15.5vw,96px) minmax(0,1fr)!important;
   grid-template-rows:auto auto minmax(0,1fr) auto!important;
   grid-template-areas:"pl pl" "nav page" "tf page" "qt qt"!important;
-  gap:6px!important;
+  gap:4px!important;
   height:100dvh!important;max-height:100dvh!important;min-height:0!important;
   box-sizing:border-box!important;overflow:hidden!important;
   padding:calc(4px + env(safe-area-inset-top,0px)) calc(4px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) calc(4px + env(safe-area-inset-left,0px))!important;

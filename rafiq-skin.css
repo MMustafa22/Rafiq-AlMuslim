@@ -665,3 +665,9 @@ html[data-rfq-light] .sb-idx-t{color:#2b2115!important}
 html[data-rfq-light] .sb-idx-p{background:rgba(201,162,39,.16)!important;border-color:rgba(201,162,39,.4)!important;color:#7d5a12!important}
 html[data-rfq-light] .sb-idx-era{position:relative!important;top:auto!important;background:linear-gradient(135deg,#0f6b4f,#0b5540)!important;color:#eafff5!important;border-color:rgba(15,107,79,.55)!important;box-shadow:0 2px 6px rgba(15,107,79,.18)!important}
 html[data-rfq-light] .sb-idx-empty{color:#7b6a4f!important}
+
+/* ---------- حياة الصحابة: تبويبات الفهرس والمفضلة في الوضع النهاري ---------- */
+html[data-rfq-light] .sb-tab{background:rgba(255,255,255,.72)!important;border-color:rgba(163,120,19,.22)!important;color:#5d4c33!important}
+html[data-rfq-light] .sb-tab.active{background:linear-gradient(135deg,rgba(15,125,91,.20),rgba(15,125,91,.08))!important;border-color:rgba(15,125,91,.45)!important;color:#0f5d43!important}
+html[data-rfq-light] .sb-tab.sb-tab-idx{background:rgba(29,95,184,.12)!important;border-color:rgba(29,95,184,.34)!important;color:#1d5fb8!important}
+html[data-rfq-light] .sb-tab.sb-tab-fav{background:rgba(201,162,39,.18)!important;border-color:rgba(163,120,19,.42)!important;color:#7d5a12!important}
