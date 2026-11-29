@@ -127,6 +127,19 @@
     if (was && !silent) toast('تم إيقاف التكرار');
   }
 
+  /* مدى «الصفحة»: من الآية الحالية إلى آخر آية لنفس السورة في الصفحة المعروضة */
+  function pageSpanFor(ayah) {
+    try {
+      var keys = window.RFQ_PAGE_KEYS || [];
+      var page = (typeof currentPage === "number") ? currentPage : 1;
+      var arr = keys[page - 1] || [];
+      var s = currentSurah(), last = 0;
+      for (var i = 0; i < arr.length; i++) if (arr[i][0] === s && arr[i][1] > last) last = arr[i][1];
+      if (last >= ayah) return last - ayah + 1;
+    } catch (e) {}
+    return 0;
+  }
+
   function startRepeat(count, span) {
     var S = window.__rmAudioSync;
     if (!ap || !S || !S.ayahBounds) { toast('التكرار غير متاح الآن'); return; }
@@ -137,6 +150,7 @@
       toast('تكرار الآية يحتاج توقيتًا دقيقًا، وهو غير متوفر لهذا القارئ أو هذه السورة. جرّب قارئًا آخر مثل الحصري أو المنشاوي أو العفاسي.');
       return;
     }
+    if (span === 'page') { var ps = pageSpanFor(ayah); span = ps > 0 ? ps : 5; }
     var total = 0;
     try { total = window.RFQ_AYAH_LEN[surah - 1].length; } catch (e) { total = 0; }
     var to = Math.min(ayah + span - 1, total || (ayah + span - 1));
@@ -214,7 +228,7 @@
     } else {
       html += '<div class="ax-sub">اختر عدد الآيات ثم عدد المرات. يبدأ التكرار من الآية التي تسمعها الآن.</div>' +
         '<div class="ax-lbl">عدد الآيات</div><div class="ax-grid ax-row" data-group="span">' +
-        '<button type="button" data-span="1" class="ax-sel">آية واحدة</button><button type="button" data-span="3">3 آيات</button><button type="button" data-span="5">5 آيات</button></div>' +
+        '<button type="button" data-span="3" class="ax-sel">3 آيات</button><button type="button" data-span="5">5 آيات</button><button type="button" data-span="page">الصفحة</button></div>' +
         '<div class="ax-lbl">عدد المرات</div><div class="ax-grid" data-group="count">';
       [2, 3, 5, 10].forEach(function (n) { html += '<button type="button" data-count="' + n + '">' + AR(n) + ' مرات</button>'; });
       html += '<button type="button" data-count="inf" class="ax-wide">بلا حد (حتى أوقفها)</button></div>';
@@ -233,7 +247,7 @@
       if (sp) { [].forEach.call(wrap.querySelectorAll('[data-span]'), function (b) { b.classList.toggle('ax-sel', b === t); }); return; }
       var ct = t.getAttribute('data-count');
       if (ct) {
-        var sel = wrap.querySelector('[data-span].ax-sel'), span = sel ? Number(sel.getAttribute('data-span')) : 1;
+        var sel = wrap.querySelector('[data-span].ax-sel'), spanRaw = sel ? sel.getAttribute('data-span') : '3', span = spanRaw === 'page' ? 'page' : Number(spanRaw);
         closeMenu(); startRepeat(ct === 'inf' ? 'inf' : Number(ct), span);
       }
     });
