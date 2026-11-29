@@ -282,7 +282,7 @@
     var bar = $('mpControls'); if (!bar) return false;
     if ($('mpSleep') && $('mpAyahRepeat')) return true;
     injectCss();
-    var anchor = $('mpRepeat') || bar.lastElementChild;
+    var anchor = $('mpNext') || $('mpRepeat') || bar.lastElementChild;
     function mk(id, label, icon, kind) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'mp-btn'; b.id = id; b.title = label; b.setAttribute('aria-label', label);
