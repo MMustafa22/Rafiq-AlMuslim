@@ -8,10 +8,11 @@ function R(){return window.RafiqMuslim||{}}
 function toast(m){var e=document.createElement("div");e.className="rs-ok";e.textContent=m;document.body.appendChild(e);clearTimeout(okT);setTimeout(function(){e.remove()},1400)}
 function busy(b,t){if(!b||!b.classList)return;if(t){b.classList.add("busy");b._h=b.innerHTML;b.innerHTML='<span class="rs-ic">⏳</span><span class="rs-tt">'+t+"</span>"}else if(b._h){b.classList.remove("busy");b.innerHTML=b._h}}function fmt(v){v=Number(v)||0;return(v>0?"+":"")+v+" د"}
 var _swVer="";
-function _verText(){var h="";try{h=localStorage.getItem("rm_sw_hash")||""}catch(e){}var v=_swVer||"";if(!v&&!h)return "الإصدار: غير معروف";return "الإصدار: "+(v||"—")+(h?" · "+h:"")}
+var RM_APP_VERSION="8.60.7";
+function _verText(){var v=_swVer||"";if(!v){try{v=localStorage.getItem("rm_sw_version")||""}catch(e){}}if(!v)v=RM_APP_VERSION;return "الإصدار: "+v}
 function _refreshVer(){var e=document.getElementById("rsVer");if(e)e.textContent=_verText()}
 function _askSwVersion(){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({type:"CHECK_VERSION"})}catch(e){}_refreshVer()}
-if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(ev){var m=ev.data;if(!m||(m.type!=="SW_VERSION"&&m.type!=="SW_UPDATED"))return;if(m.version)_swVer=String(m.version);_refreshVer()})}
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(ev){var m=ev.data;if(!m||(m.type!=="SW_VERSION"&&m.type!=="SW_UPDATED"))return;if(m.version){_swVer=String(m.version);try{localStorage.setItem("rm_sw_version",_swVer)}catch(e){}}_refreshVer()})}
 var TN=[["fajr","🌅 الفجر"],["dhuhr","☀️ الظهر"],["asr","🌤 العصر"],["maghrib","🌇 المغرب"],["isha","🌙 العشاء"]];
 var TG1=[["azanEnabled","🕌 تفعيل الأذان"],["azanSoundEnabled","🔊 صوت الأذان"],["iqamaEnabled","🕋 تنبيه الإقامة"],["postAzanEnabled","🤲 أذكار بعد الأذان"],["smartGuardianEnabled","🛡 حارس الصلاة الذكي"]];
 var TG2=[["athkarNotificationsEnabled","📿 إشعارات الأذكار"],["missedReminderEnabled","⏰ تذكير الصلوات الفائتة"],["vibrationEnabled","📳 الاهتزاز"],["desktopNotifEnabled","🖥 إشعارات سطح المكتب"],["religiousNotifSoundEnabled","🔔 صوت الإشعارات"]];
