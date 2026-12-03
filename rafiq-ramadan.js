@@ -1,0 +1,107 @@
+/* رفيق المسلم — زرار «رمضان»: مقفول حتى أول يوم من رمضان (حسب التاريخ الهجري الظاهر في التطبيق) */
+(function () {
+  "use strict";
+  var PREVIEW_KEY = "rfq_ramadan_preview"; // للتجربة فقط: localStorage.rfq_ramadan_preview="1"
+
+  function hijriParts(d) {
+    try {
+      var f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+      var o = {};
+      f.formatToParts(d).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+      return o;
+    } catch (e) { return null; }
+  }
+  function isRamadan(d) { var h = hijriParts(d || new Date()); return !!h && h.month === 9; }
+  function daysUntilRamadan() {
+    var d = new Date(); d.setHours(12, 0, 0, 0);
+    for (var i = 0; i < 400; i++) {
+      if (isRamadan(d)) return i;
+      d.setDate(d.getDate() + 1);
+    }
+    return -1;
+  }
+  function unlocked() {
+    try { if (localStorage.getItem(PREVIEW_KEY) === "1") return true; } catch (e) {}
+    return isRamadan(new Date());
+  }
+  window.rfqRamadan = { isRamadan: isRamadan, unlocked: unlocked, daysUntil: daysUntilRamadan, hijri: hijriParts };
+
+  var CSS =
+    ".home-tile.t-ramadan{background:linear-gradient(150deg,rgba(124,58,237,.30),rgba(251,191,36,.18));border:1px solid rgba(251,191,36,.55);position:relative}" +
+    ".home-tile.t-ramadan .ht-label{color:#fbbf24}" +
+    ".home-tile.t-ramadan.locked{filter:grayscale(.75);opacity:.62}" +
+    ".home-tile.t-ramadan .ht-lock{position:absolute;top:8px;left:10px;font-size:.95rem}" +
+    ".home-tile.t-ramadan .ht-sub{display:block;font-size:.62rem;opacity:.85;margin-top:2px}" +
+    "#rfqRamadanOv{position:fixed;inset:0;z-index:9500;background:#070d1a;display:none;flex-direction:column}" +
+    "#rfqRamadanOv.open{display:flex}" +
+    "#rfqRamadanOv .rr-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#0c1730;border-bottom:1px solid rgba(251,191,36,.35)}" +
+    "#rfqRamadanOv .rr-bar button{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.12);color:#fbbf24;font:800 .9rem Tajawal,sans-serif;cursor:pointer}" +
+    "#rfqRamadanOv .rr-bar b{color:#fbbf24;font:800 1.05rem Tajawal,sans-serif}" +
+    "#rfqRamadanOv iframe{flex:1;border:0;width:100%;background:#070d1a}" +
+    "#rfqRamadanToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9600;max-width:88%;padding:12px 18px;border-radius:14px;background:#1a2440;border:1px solid rgba(251,191,36,.5);color:#fde68a;font:700 .9rem Tajawal,sans-serif;text-align:center;direction:rtl}";
+
+  function toast(msg) {
+    var old = document.getElementById("rfqRamadanToast"); if (old) old.remove();
+    var t = document.createElement("div"); t.id = "rfqRamadanToast"; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 3500);
+  }
+  function openOv() {
+    var ov = document.getElementById("rfqRamadanOv");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "rfqRamadanOv";
+      ov.innerHTML = '<div class="rr-bar"><button id="rrBack">← رجوع</button><b>🌙 رمضان</b></div><iframe id="rrFrame" title="رمضان"></iframe>';
+      document.body.appendChild(ov);
+      document.getElementById("rrBack").onclick = function () { history.back(); };
+    }
+    document.getElementById("rrFrame").src = "./ramadan.html?v=1";
+    ov.classList.add("open");
+    try { history.pushState({ rfqRamadan: 1 }, ""); } catch (e) {}
+  }
+  function closeOv() {
+    var ov = document.getElementById("rfqRamadanOv");
+    if (ov) { ov.classList.remove("open"); var f = document.getElementById("rrFrame"); if (f) f.src = "about:blank"; }
+  }
+  window.addEventListener("popstate", function () { closeOv(); });
+
+  function label(btn) {
+    var open = unlocked();
+    btn.classList.toggle("locked", !open);
+    var lock = btn.querySelector(".ht-lock"), sub = btn.querySelector(".ht-sub");
+    if (lock) lock.textContent = open ? "" : "🔒";
+    if (sub) {
+      if (open) sub.textContent = "افتح الآن";
+      else { var n = daysUntilRamadan(); sub.textContent = n > 0 ? "يُفتح أول رمضان • باقي " + n + " يوم" : "يُفتح أول رمضان"; }
+    }
+  }
+  function build() {
+    var grid = document.querySelector("#mainApp .home-grid");
+    if (!grid || document.getElementById("btnRamadan")) return !!document.getElementById("btnRamadan");
+    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    var b = document.createElement("button");
+    b.className = "home-tile t-ramadan"; b.id = "btnRamadan";
+    b.innerHTML = '<span class="ht-star">✦</span><span class="ht-lock"></span><span class="ht-icon">🌙</span><span class="ht-label">رمضان</span><span class="ht-sub"></span>';
+    b.addEventListener("click", function () {
+      if (!unlocked()) {
+        var n = daysUntilRamadan();
+        toast(n > 0 ? "🌙 هيفتح في أول يوم من رمضان — باقي " + n + " يوم بإذن الله" : "🌙 هيفتح في أول يوم من رمضان بإذن الله");
+        return;
+      }
+      openOv();
+    });
+    /* الترتيب المطلوب: مباشرة بعد «كنز الأدعية» وقبل «المسلم الصغير» */
+    var anchor = null, tiles = grid.querySelectorAll(".home-tile");
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      if (t.id === "btnNoor") { anchor = t; break; }
+      var lb = t.querySelector(".ht-label");
+      if (lb && lb.textContent.indexOf("المسلم الصغير") !== -1) { anchor = t; break; }
+    }
+    if (anchor && anchor.parentNode === grid) grid.insertBefore(b, anchor);
+    else grid.appendChild(b);
+    label(b);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) label(b); });
+    return true;
+  }
+  function start() { if (!build()) setTimeout(start, 400); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

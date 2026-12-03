@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رمضان</title>
+<style>
+:root{--bg:#070d1a;--card:#101b33;--gold:#fbbf24;--green:#34d399;--tx:#f1f5f9;--mut:#94a3b8;--bd:rgba(251,191,36,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;padding:14px 12px 40px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}
+h1{margin:0;font-size:1.5rem;color:var(--gold);text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:.85rem}
+.big{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cd{font:800 1.9rem/1.2 Tajawal,sans-serif;color:var(--green);direction:ltr;font-variant-numeric:tabular-nums}
+.k{font-size:.8rem;color:var(--mut)}.n{font-size:1.2rem;font-weight:800;color:var(--gold)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mini{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;text-align:center}
+.mini b{display:block;color:var(--gold);font-size:1.05rem}
+h2{margin:0 0 8px;font-size:1.05rem;color:var(--gold)}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.d{border:1px solid var(--bd);border-radius:10px;padding:6px 0;text-align:center;font-size:.8rem;cursor:pointer;background:rgba(255,255,255,.03)}
+.d.today{outline:2px solid var(--gold)}.d.full{background:rgba(52,211,153,.2);border-color:var(--green)}
+.d.part{background:rgba(251,191,36,.15)}
+.tick{display:flex;gap:8px;margin-top:10px}
+.tick button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--tx);font:700 .85rem Tajawal,sans-serif;cursor:pointer}
+.tick button.on{background:rgba(52,211,153,.22);border-color:var(--green);color:var(--green)}
+.dua{background:rgba(251,191,36,.08);border-radius:12px;padding:10px;margin-top:8px;font-size:1.05rem;text-align:center}
+.src{font-size:.72rem;color:var(--mut);margin-top:2px}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🌙 رمضان مبارك</h1>
+  <div class="sub" id="dayLine">—</div>
+</div>
+
+<div class="card">
+  <div class="big">
+    <div><div class="k" id="cdLabel">جاري تحديد المواقيت…</div><div class="n" id="cdName"></div></div>
+    <div class="cd" id="cd">--:--:--</div>
+  </div>
+  <div class="row2">
+    <div class="mini"><span class="k">الإمساك / الفجر</span><b id="tSuhoor">—</b></div>
+    <div class="mini"><span class="k">الإفطار / المغرب</span><b id="tIftar">—</b></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>متابعة اليوم</h2>
+  <div class="tick">
+    <button id="bFast">🍽️ صيام</button>
+    <button id="bTar">🕌 تراويح</button>
+    <button id="bQur">📖 ورد القرآن</button>
+  </div>
+  <div class="sub" id="wirdLine" style="margin-top:8px"></div>
+  <div class="bar"><i id="prog" style="width:0"></i></div>
+  <div class="sub" id="progTxt"></div>
+</div>
+
+<div class="card">
+  <h2>أيام الشهر <span class="k">(اضغط على اليوم لتعديله)</span></h2>
+  <div class="days" id="days"></div>
+</div>
+
+<div class="card">
+  <h2>أدعية</h2>
+  <div class="dua">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ</div>
+  <div class="src">دعاء الإفطار — رواه أبو داود</div>
+  <div class="dua">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+  <div class="src">دعاء ليلة القدر في العشر الأواخر — رواه الترمذي</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function hijri(d) {
+    try {
+      var o = {}; new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" })
+        .formatToParts(d).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+      return o;
+    } catch (e) { return null; }
+  }
+  var h = hijri(new Date()) || { day: 1, month: 9, year: 1448 };
+  var preview = ls("rfq_ramadan_preview") === "1";
+  var inRamadan = h.month === 9;
+  var today = inRamadan ? Math.min(30, h.day) : 1;
+  var KEY = "rfq_ramadan_" + h.year;
+  var data; try { data = JSON.parse(ls(KEY) || "{}"); } catch (e) { data = {}; }
+  function save() { ls(KEY, JSON.stringify(data)); }
+  function bits(d) { return data[d] || 0; } // 1 صيام، 2 تراويح، 4 ورد
+
+  document.getElementById("dayLine").textContent = inRamadan
+    ? "اليوم " + today + " من رمضان " + h.year + " هـ" : "وضع المعاينة — رمضان " + h.year + " هـ";
+
+  function wirdText(d) {
+    var from = Math.floor((d - 1) * 604 / 30) + 1, to = Math.min(604, Math.floor(d * 604 / 30));
+    return "ورد اليوم لختمة في الشهر: من صفحة " + from + " إلى صفحة " + to;
+  }
+  var sel = today;
+  function render() {
+    var b = bits(sel);
+    document.getElementById("bFast").className = b & 1 ? "on" : "";
+    document.getElementById("bTar").className = b & 2 ? "on" : "";
+    document.getElementById("bQur").className = b & 4 ? "on" : "";
+    document.getElementById("wirdLine").textContent = (sel === today ? "" : "اليوم " + sel + " — ") + wirdText(sel);
+    var done = 0, total = 0, i;
+    for (i = 1; i <= 30; i++) { total += 3; var x = bits(i); done += (x & 1 ? 1 : 0) + (x & 2 ? 1 : 0) + (x & 4 ? 1 : 0); }
+    document.getElementById("prog").style.width = Math.round(done * 100 / total) + "%";
+    document.getElementById("progTxt").textContent = "إنجازك في الشهر: " + Math.round(done * 100 / total) + "%";
+    var box = document.getElementById("days"); box.innerHTML = "";
+    for (i = 1; i <= 30; i++) {
+      var el = document.createElement("div"), v = bits(i);
+      el.className = "d" + (i === today ? " today" : "") + (v === 7 ? " full" : v ? " part" : "");
+      el.textContent = i;
+      (function (n) { el.onclick = function () { sel = n; render(); }; })(i);
+      box.appendChild(el);
+    }
+  }
+  [["bFast", 1], ["bTar", 2], ["bQur", 4]].forEach(function (p) {
+    document.getElementById(p[0]).onclick = function () { data[sel] = bits(sel) ^ p[1]; save(); render(); };
+  });
+  render();
+
+  function f2(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var d = null; try { d = parent.__rmNextPrayer && parent.__rmNextPrayer(); } catch (e) {}
+    if (!d || !d.at) return;
+    var tm = {}; d.all.forEach(function (p) { tm[p.key] = p.time; });
+    document.getElementById("tSuhoor").textContent = tm.fajr || "—";
+    document.getElementById("tIftar").textContent = tm.maghrib || "—";
+    var now = Date.now(), fajrAt = d.at.fajr, maghribAt = d.at.maghrib;
+    // أقرب حدث: لو المغرب أقرب من الفجر التالي فنحن في النهار (صائمون) وننتظر الإفطار
+    var toIftar = maghribAt - now, toFajr = fajrAt - now, ms, lab, nm;
+    if (toIftar > 0 && (toIftar < toFajr || toFajr <= 0)) { ms = toIftar; lab = "المتبقي على أذان المغرب"; nm = "الإفطار"; }
+    else { ms = toFajr; lab = "المتبقي على أذان الفجر"; nm = "الإمساك"; }
+    var s = Math.max(0, Math.floor(ms / 1000));
+    document.getElementById("cdLabel").textContent = lab;
+    document.getElementById("cdName").textContent = nm;
+    document.getElementById("cd").textContent = f2(Math.floor(s / 3600)) + ":" + f2(Math.floor(s % 3600 / 60)) + ":" + f2(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
