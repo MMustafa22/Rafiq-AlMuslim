@@ -300,7 +300,8 @@
             window.setTimeout(function () { restoreLastAyahOnPage(page); }, 900);
           }
         };
-        resume.style.display = 'inline-flex';
+        // أُزيل زر «استكمال القراءة» المكرر: البطاقة الرئيسية في الفهرس تتولّى ذلك.
+        resume.style.display = 'none';
 
         // 2. زر استكمال من آخر آية مسموعة — يبقى دائمًا موجودًا وظاهرًا في مكانه بجوار زر استكمال القراءة
         let audioResume = $('rfqResumeInline');

@@ -177,4 +177,6 @@ function run(el,ev){var f=H[el.getAttribute("data-rfq-h")];if(!f)return;var c=pa
 function walk(ev,t){var n=ev.target;while(n&&n.nodeType===1){if(n.getAttribute("data-rfq-e")===t){run(n,ev);return}n=n.parentNode}}
 T.forEach(function(t){document.addEventListener(t,function(ev){walk(ev,t)},true)});
 })();</script>
+
+<script id="rfq-sb-tap-fallback">(function(){function boot(){var list=document.getElementById("sbList");if(!list||list.__rfqTap)return;list.__rfqTap=true;list.addEventListener("click",function(ev){var item=ev.target&&ev.target.closest?ev.target.closest(".sb-story-item"):null;if(!item)return;if(ev.target.closest(".sb-bookmark"))return;var rd=document.getElementById("sbReader");if(rd&&getComputedStyle(rd).display==="flex")return;var items=[].slice.call(list.querySelectorAll(".sb-story-item"));var idx=items.indexOf(item);if(idx>=0&&typeof window.sbOpenStory==="function"){ev.preventDefault();ev.stopPropagation();window.sbOpenStory(idx)}},false);var ov=document.getElementById("sbOv");if(ov&&ov.parentNode===document.body&&getComputedStyle(ov).display!=="flex"){ov.style.display="flex";ov.style.transform="none";ov.style.position="relative";ov.style.minHeight="100vh"}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();setTimeout(boot,900);})();</script>
 </body></html>
