@@ -1,0 +1,238 @@
+/* التربية الإسلامية — مكتبة صوتية: د. إبراهيم الفقي، د. راغب السرجاني، د. طارق السويدان، د. محمد الغليظ، أ. أحمد الشقيري.
+   الفهرس في rafiq-tarbeya-data.js، وملفات الصوت تُشغَّل وتُنزَّل من أرشيف الإنترنت مباشرة. */
+(function(){
+'use strict';
+if(window.__RFQ_TARBEYA_UI__)return;
+window.__RFQ_TARBEYA_UI__=true;
+
+var DATA=window.RFQ_TARBEYA||{sheikhs:[],total:0};
+var DB='rafiq-tarbeya-offline-v1',STORE='tracks',PAGE_SIZE=40;
+
+var view='home',curSheikh=null,ser='all',query='',page=0,saved=new Set(),audio=null,currentUrl=null,currentEp=null,lastEp=null;
+
+var css=
+'#tarbeya.page{padding-bottom:40px}.tb-wrap{max-width:960px;margin:0 auto;padding:18px 14px 32px;direction:rtl}'+
+'.tb-back{border:1px solid rgba(212,175,55,.4);border-radius:999px;background:rgba(212,175,55,.1);color:inherit;font:800 .82rem Tajawal,sans-serif;padding:8px 14px;cursor:pointer;margin-bottom:12px}'+
+'.tb-head{border-radius:22px;padding:24px 20px;text-align:center;background:linear-gradient(145deg,rgba(24,73,58,.96),rgba(12,30,44,.97));border:1px solid rgba(214,177,92,.38);box-shadow:0 14px 36px rgba(0,0,0,.18);color:#f8edce}'+
+'.tb-head .tb-em{font-size:2.1rem}.tb-head h1{font-family:Tajawal,sans-serif;font-size:1.6rem;margin:6px 0;color:#f1d18a}'+
+'.tb-head p{margin:5px auto;line-height:1.9;max-width:680px;color:#e5e7eb;font-family:Tajawal,sans-serif;font-size:.92rem}'+
+'.tb-meta{font-size:.82rem;color:#cbd5e1;font-family:Tajawal,sans-serif}'+
+'.tb-cite{margin:12px 0 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:10px 13px;border-radius:12px;line-height:1.8;font-size:.78rem;font-family:Tajawal,sans-serif}'+
+'.tb-cite a{color:#f4d58d}'+
+'.tb-sheikhs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0}'+
+'.tb-card{display:flex;flex-direction:column;gap:4px;text-align:right;border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:16px 15px;background:var(--panel-card-bg,rgba(255,255,255,.06));color:inherit;cursor:pointer;font-family:Tajawal,sans-serif}'+
+'.tb-card:hover{filter:brightness(1.12)}.tb-card .tb-ci{font-size:1.5rem}.tb-card .tb-cn{font-weight:800;font-size:1.02rem;color:var(--text-primary,#eef2f7)}'+
+'.tb-card .tb-cs{font-size:.76rem;color:var(--text-secondary,#94a3b8)}.tb-card .tb-cc{font-size:.74rem;color:#f1d18a;margin-top:4px;font-weight:700}'+
+'.tb-sheikh-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;font-family:Tajawal,sans-serif}'+
+'.tb-sheikh-head h2{margin:0;font-size:1.15rem;color:#f1d18a}.tb-sheikh-head span{font-size:.78rem;color:var(--text-secondary,#94a3b8)}'+
+'.tb-chips{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}'+
+'.tb-chip{border:1px solid rgba(212,175,55,.35);border-radius:999px;background:rgba(212,175,55,.08);color:var(--text-primary,#e5e7eb);padding:8px 13px;font:700 .78rem Tajawal,sans-serif;white-space:nowrap;cursor:pointer}'+
+'.tb-chip.on{background:#caa95c;color:#14221c}'+
+'.tb-search{width:100%;margin:4px 0 12px;border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:11px 12px;background:var(--panel-input-bg,#fff);color:var(--panel-input-text,#14202b);font:inherit}'+
+'.tb-now{position:sticky;top:6px;z-index:12;border-radius:14px;padding:10px;margin:10px 0;background:rgba(11,31,28,.97);border:1px solid rgba(212,175,55,.45);color:#f6edda;box-shadow:0 8px 20px #0002}'+
+'.tb-now[hidden]{display:none}.tb-now audio{width:100%;height:38px}'+
+'.tb-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}'+
+'.tb-now-head strong{flex:1;min-width:0;font-size:.84rem;font-family:Tajawal,sans-serif}'+
+'.tb-car-btn{border:1px solid rgba(212,175,55,.45);border-radius:999px;background:rgba(212,175,55,.14);color:inherit;font:800 .74rem Tajawal,sans-serif;padding:6px 12px;cursor:pointer;white-space:nowrap}'+
+'.tb-list{display:grid;gap:9px;margin:10px 0}'+
+'.tb-item{padding:12px;border:1px solid rgba(148,163,184,.22);border-radius:14px;background:var(--panel-card-bg,rgba(255,255,255,.055));display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}'+
+'.tb-title{font-family:Tajawal,sans-serif;font-weight:800;font-size:.92rem;line-height:1.6}'+
+'.tb-sub{font-size:.73rem;color:var(--text-secondary,#94a3b8);font-family:Tajawal,sans-serif;margin-top:3px}'+
+'.tb-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}'+
+'.tb-btn{border:1px solid rgba(212,175,55,.4);border-radius:10px;background:rgba(16,185,129,.14);color:inherit;font:800 .76rem Tajawal,sans-serif;padding:8px 11px;cursor:pointer;white-space:nowrap}'+
+'.tb-btn.save{background:rgba(212,175,55,.14)}.tb-btn.saved{background:rgba(16,185,129,.3);border-color:rgba(16,185,129,.6)}.tb-btn:disabled{opacity:.55;cursor:wait}'+
+'.tb-empty{padding:16px;text-align:center;color:var(--text-secondary,#94a3b8);font-family:Tajawal,sans-serif}'+
+'.tb-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0;font-family:Tajawal,sans-serif;font-size:.82rem}'+
+'.tb-pager button{border:1px solid rgba(212,175,55,.35);border-radius:10px;background:rgba(212,175,55,.08);color:inherit;font:800 .78rem Tajawal,sans-serif;padding:7px 12px;cursor:pointer}'+
+'.tb-pager button:disabled{opacity:.4;cursor:default}'+
+'.tb-status{font-size:.78rem;color:#f1d18a;font-family:Tajawal,sans-serif;text-align:center;min-height:18px;margin:8px 0}'+
+'.tb-storage{font-size:.72rem;color:var(--text-secondary,#94a3b8);font-family:Tajawal,sans-serif;text-align:center;line-height:1.8;margin:10px 0}'+
+'html[data-rafiq-theme="light"] .tb-card{background:#fffdf8;border-color:rgba(163,120,19,.22)}'+
+'html[data-rafiq-theme="light"] .tb-card .tb-cn,html[data-rafiq-theme="light"] .tb-title{color:#2b2115}'+
+'html[data-rafiq-theme="light"] .tb-btn,html[data-rafiq-theme="light"] .tb-chip{color:#2b2115}'+
+'@media(max-width:560px){.tb-item{grid-template-columns:1fr}.tb-actions{justify-content:flex-start}}';
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function mb(n){return n?(n/1048576).toFixed(1)+' ميجابايت':''}
+function dbOpen(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'u'})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function tx(mode,fn){return dbOpen().then(function(d){return new Promise(function(res,rej){var t=d.transaction(STORE,mode),s=t.objectStore(STORE),r=fn(s);t.oncomplete=function(){d.close();res(r&&r.result)};t.onerror=function(){d.close();rej(t.error)};t.onabort=function(){d.close();rej(t.error)}})})}
+function getSaved(u){return tx('readonly',function(s){return s.get(u)}).then(function(v){return v||null})}
+function refreshSaved(){return tx('readonly',function(s){return s.getAllKeys()}).then(function(k){saved=new Set(k);renderList()}).catch(function(){})}
+function status(t){var e=document.getElementById('tbStatus');if(e)e.textContent=t||''}
+function notifyOther(){try{if(typeof window.rfqNotifyAudioStart==='function')window.rfqNotifyAudioStart('tarbeya')}catch(e){}}
+
+function sheikh(){if(!curSheikh)return null;for(var i=0;i<DATA.sheikhs.length;i++)if(DATA.sheikhs[i].id===curSheikh)return DATA.sheikhs[i];return null}
+function episodes(){
+  var sh=sheikh();if(!sh)return [];
+  var out=[];
+  for(var i=0;i<sh.series.length;i++){
+    var s=sh.series[i];
+    if(ser!=='all'&&s.n!==ser)continue;
+    for(var j=0;j<s.e.length;j++)out.push({t:s.e[j].t,u:s.e[j].u,s:s.e[j].s||0,series:s.n});
+  }
+  var q=query.trim().toLocaleLowerCase('ar');
+  if(q)out=out.filter(function(x){return (x.t+' '+x.series).toLocaleLowerCase('ar').indexOf(q)>=0});
+  return out;
+}
+
+function renderHome(){
+  var host=document.getElementById('tbBody');if(!host)return;
+  host.removeAttribute('data-sh');
+  host.innerHTML='<div class="tb-sheikhs">'+DATA.sheikhs.map(function(s){
+    return '<button type="button" class="tb-card" data-sheikh="'+s.id+'"><span class="tb-ci">'+s.icon+'</span><span class="tb-cn">'+esc(s.name)+'</span><span class="tb-cs">'+esc(s.sub||'')+'</span><span class="tb-cc">'+s.count+' حلقة · '+s.series.length+' سلسلة</span></button>';
+  }).join('')+'</div>';
+  var back=document.getElementById('tbBack');if(back)back.textContent='← رجوع للرئيسية';
+  var cnt=document.getElementById('tbCount');if(cnt)cnt.textContent=DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات';
+}
+
+function renderSheikhHead(){
+  var sh=sheikh();if(!sh)return '';
+  var chips='<button type="button" class="tb-chip'+(ser==='all'?' on':'')+'" data-ser="all">كل السلاسل ('+sh.count+')</button>'+
+    sh.series.map(function(s){return '<button type="button" class="tb-chip'+(ser===s.n?' on':'')+'" data-ser="'+esc(s.n)+'">'+esc(s.n)+' ('+s.e.length+')</button>'}).join('');
+  return '<div class="tb-sheikh-head"><span style="font-size:1.3rem">'+sh.icon+'</span><h2>'+esc(sh.name)+'</h2><span>'+esc(sh.sub||'')+'</span></div>'+
+    '<input class="tb-search" id="tbSearch" type="search" placeholder="ابحث في حلقات '+esc(sh.name)+'…" aria-label="ابحث في الحلقات" value="'+esc(query)+'">'+
+    '<div class="tb-chips" id="tbChips">'+chips+'</div>';
+}
+
+function renderList(){
+  if(view!=='sheikh'){renderHome();return}
+  var host=document.getElementById('tbBody');if(!host)return;
+  if(host.getAttribute('data-sh')!==curSheikh){host.setAttribute('data-sh',curSheikh);host.innerHTML=renderSheikhHead()+'<div class="tb-list" id="tbList"></div><div class="tb-pager"><button type="button" id="tbPrev">السابق</button><span id="tbPageLabel">1 / 1</span><button type="button" id="tbNext">التالي</button></div>'}
+  var list=document.getElementById('tbList');var arr=episodes();
+  var max=Math.max(0,Math.ceil(arr.length/PAGE_SIZE)-1);page=Math.min(page,max);
+  var sub=arr.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+  list.innerHTML=sub.map(function(x,i){
+    var isSaved=saved.has(x.u),idx=page*PAGE_SIZE+i;
+    return '<article class="tb-item"><div><div class="tb-title">'+esc(x.t)+'</div><div class="tb-sub">'+esc(x.series)+(x.s?' · '+mb(x.s):'')+'</div></div><div class="tb-actions">'+
+      '<button type="button" class="tb-btn" data-act="play" data-i="'+idx+'">▶ استماع</button>'+
+      '<button type="button" class="tb-btn" data-act="download" data-i="'+idx+'">⬇ تنزيل للجهاز</button>'+
+      '<button type="button" class="tb-btn save '+(isSaved?'saved':'')+'" data-act="save" data-i="'+idx+'">'+(isSaved?'✓ محفوظة دون إنترنت':'حفظ دون إنترنت')+'</button>'+
+      '</div></article>';
+  }).join('')||'<div class="tb-empty">لا توجد حلقات مطابقة للبحث.</div>';
+  document.getElementById('tbPageLabel').textContent=(page+1)+' / '+(max+1);
+  document.getElementById('tbPrev').disabled=page<=0;
+  document.getElementById('tbNext').disabled=page>=max;
+  var cnt=document.getElementById('tbCount');
+  if(cnt){var sh=sheikh();cnt.textContent=arr.length.toLocaleString('en-US')+' حلقة معروضة من '+sh.count+' — '+DATA.total.toLocaleString('en-US')+' حلقة في المكتبة كلها'}
+}
+
+function showNow(title){var t=document.getElementById('tbNowTitle');if(t)t.textContent=title;var n=document.getElementById('tbNow');if(n)n.hidden=false}
+function playLocal(blob,title){currentEp=null;notifyOther();var src=URL.createObjectURL(blob);if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}}currentUrl=src;audio.src=src;audio.play().catch(function(){status('اضغط تشغيل من المشغّل لبدء الاستماع.')});showNow(title)}
+function playEp(x){
+  lastEp=x;
+  getSaved(x.u).then(function(rec){
+    if(rec&&rec.blob){saved.add(x.u);playLocal(rec.blob,x.t);status('تشغيل النسخة المحفوظة داخل التطبيق — تعمل دون إنترنت.');return}
+    notifyOther();
+    if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}currentUrl=null}
+    currentEp=x;audio.src=x.u;audio.load();audio.play().catch(function(){status('اضغط تشغيل من المشغّل، أو تحقق من الاتصال.')});showNow(x.t);
+    status('تشغيل مباشر من أرشيف الإنترنت.');
+  }).catch(function(){notifyOther();currentEp=x;audio.src=x.u;audio.play().catch(function(){});showNow(x.t);status('تشغيل مباشر من المصدر.')});
+}
+function stepEp(dir){var arr=episodes();if(!arr.length)return;var idx=lastEp?arr.findIndex(function(e){return e.u===lastEp.u}):-1;if(idx<0)idx=dir<0?0:-1;var nx=arr[(idx+dir+arr.length)%arr.length];if(nx)playEp(nx)}
+function saveEp(x,btn){
+  btn.disabled=true;btn.textContent='جارٍ الحفظ…';
+  status('يتم تنزيل الحلقة'+(x.s?' ('+mb(x.s)+')':'')+' وحفظها على جهازك. لا تغلق الصفحة حتى يكتمل.');
+  var persist=Promise.resolve(false);try{if(navigator.storage&&navigator.storage.persist)persist=navigator.storage.persist()}catch(e){}
+  Promise.resolve(persist).catch(function(){return false}).then(function(p){
+    return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(blob){
+      if(!blob.size)throw new Error('ملف فارغ');
+      return tx('readwrite',function(s){return s.put({u:x.u,t:x.t,series:x.series,blob:blob,size:blob.size,savedAt:Date.now()})}).then(function(){return p});
+    });
+  }).then(function(){saved.add(x.u);status('تم حفظ الحلقة داخل التطبيق. تقدر تسمعها بعد كده من غير إنترنت.');renderList()})
+    .catch(function(e){btn.disabled=false;btn.textContent='حفظ دون إنترنت';status('تعذر الحفظ داخل التطبيق ('+(e.message||'خطأ')+'). استخدم «تنزيل للجهاز».')});
+}
+function downloadEp(x,btn){
+  btn.disabled=true;btn.textContent='جارٍ التجهيز…';
+  getSaved(x.u).catch(function(){return null}).then(function(rec){
+    if(rec&&rec.blob)return rec.blob;
+    return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()});
+  }).then(function(blob){
+    var u=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=u;a.download=(x.t||'lesson').replace(/[\\/:*?"<>|]/g,'-')+'.mp3';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},60000);
+    btn.disabled=false;btn.textContent='⬇ تنزيل للجهاز';status('بدأ تنزيل الحلقة إلى مجلد التنزيلات.');
+  }).catch(function(e){
+    btn.disabled=false;btn.textContent='⬇ تنزيل للجهاز';
+    status('تعذر التنزيل داخل الصفحة؛ فتحنا المصدر مباشرة. '+(e.message||''));
+    window.open(x.u+'?download=1','_blank','noopener');
+  });
+}
+function tbCarState(){var sh=sheikh();return {title:lastEp?lastEp.t:'اختر حلقة من القائمة',sub:lastEp?lastEp.series:(sh?sh.name:''),playing:!!(audio&&!audio.paused),time:audio?audio.currentTime:0,duration:audio?audio.duration:0}}
+function tbCarToggle(){if(!audio||!audio.src)return;if(audio.paused)audio.play().catch(function(){});else audio.pause()}
+function openCar(){if(!window.RafiqCar)return;RafiqCar.open({audio:audio,getState:tbCarState,prev:function(){stepEp(-1)},next:function(){stepEp(1)},toggle:tbCarToggle})}
+
+function openSheikh(id){
+  curSheikh=id;view='sheikh';ser='all';query='';page=0;
+  var sh=sheikh();if(!sh)return;
+  renderList();
+  var back=document.getElementById('tbBack');if(back)back.textContent='← كل المشايخ';
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+}
+
+function ensureUI(){
+  if(document.getElementById('tarbeya'))return;
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var p=document.createElement('section');p.id='tarbeya';p.className='container page';
+  p.innerHTML='<div class="tb-wrap"><button class="tb-back" type="button" id="tbBack">← رجوع للرئيسية</button>'+
+    '<header class="tb-head"><div class="tb-em">📚</div><h1>التربية الإسلامية</h1>'+
+    '<p>مكتبة صوتية مختارة: د. إبراهيم الفقي (الطريق إلى النجاح — 28 حلقة)، د. راغب السرجاني (الخلافة الراشدة والسيرة والتاريخ)، د. طارق السويدان (السيرة وقصص الأنبياء وتاريخ القدس)، د. محمد الغليظ، وأ. أحمد الشقيري. اختر الشيخ ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
+    '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
+    '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت (Internet Archive)</a>. ملفات الصوت تُشغَّل وتُنزَّل من المصدر مباشرة ولا تُضمَّن في تحديث التطبيق.</div></header>'+
+    '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
+    '<div id="tbBody"></div>'+
+    '<div class="tb-status" id="tbStatus" aria-live="polite"></div>'+
+    '<div class="tb-storage">الحلقات المحفوظة تبقى في مساحة هذا المتصفح بعد تحديث التطبيق ما دام على النطاق نفسه ولم تُمسح بيانات الموقع. لتنزيل دائم خارج التطبيق اختر «تنزيل للجهاز».</div></div>';
+  var main=document.getElementById('mainApp');
+  if(main&&main.parentNode)main.parentNode.insertBefore(p,main.nextSibling);else document.body.appendChild(p);
+
+  audio=document.getElementById('tbAudio');
+  audio.addEventListener('ended',function(){stepEp(1)});
+  document.getElementById('tbBack').addEventListener('click',function(){
+    if(view==='sheikh'){view='home';curSheikh=null;ser='all';query='';page=0;this.textContent='← رجوع للرئيسية';renderHome();window.scrollTo({top:0,left:0,behavior:'auto'})}
+    else if(typeof shPg==='function')shPg('mainApp');
+  });
+  document.getElementById('tbCarBtn').addEventListener('click',openCar);
+  var body=document.getElementById('tbBody');
+  body.addEventListener('click',function(e){
+    var card=e.target.closest&&e.target.closest('[data-sheikh]');
+    if(card){openSheikh(card.getAttribute('data-sheikh'));return}
+    var chip=e.target.closest&&e.target.closest('.tb-chip');
+    if(chip){ser=chip.getAttribute('data-ser')||'all';page=0;
+      [].forEach.call(document.querySelectorAll('#tbChips .tb-chip'),function(c){c.classList.toggle('on',c===chip)});
+      renderList();return}
+    var b=e.target.closest&&e.target.closest('[data-act]');
+    if(!b)return;
+    var arr=episodes(),x=arr[parseInt(b.getAttribute('data-i'),10)];
+    if(!x)return;
+    var act=b.getAttribute('data-act');
+    if(act==='play')playEp(x);else if(act==='download')downloadEp(x,b);else if(act==='save')saveEp(x,b);
+  });
+  body.addEventListener('input',function(e){
+    if(e.target.id!=='tbSearch')return;
+    query=e.target.value||'';page=0;
+    var pos=e.target.selectionStart;
+    renderList();
+    var s=document.getElementById('tbSearch');if(s){s.focus();try{s.setSelectionRange(pos,pos)}catch(err){}}
+  });
+  body.addEventListener('click',function(e){
+    var id=e.target&&e.target.id;
+    if(id==='tbPrev'&&page>0){page--;renderList();}
+    if(id==='tbNext'){page++;renderList();}
+  });
+  renderHome();
+}
+
+window.openTarbeya=function(){
+  try{ensureUI()}catch(e){if(window.console)console.error('[tarbeya]',e)}
+  if(typeof shPg==='function')shPg('tarbeya');
+};
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#btnTarbeya'):null;
+  if(!t)return;
+  e.preventDefault();
+  window.openTarbeya();
+});
+function init(){try{ensureUI()}catch(e){if(window.console)console.error('[tarbeya]',e)}refreshSaved()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+window.addEventListener('beforeunload',function(){if(currentUrl)try{URL.revokeObjectURL(currentUrl)}catch(e){}});
+})();
