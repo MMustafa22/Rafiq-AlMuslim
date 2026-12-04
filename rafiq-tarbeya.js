@@ -50,6 +50,13 @@ var css=
 'html[data-rafiq-theme="light"] .tb-card{background:#fffdf8;border-color:rgba(163,120,19,.22)}'+
 'html[data-rafiq-theme="light"] .tb-card .tb-cn,html[data-rafiq-theme="light"] .tb-title{color:#2b2115}'+
 'html[data-rafiq-theme="light"] .tb-btn,html[data-rafiq-theme="light"] .tb-chip{color:#2b2115}'+
+'html[data-rafiq-theme="light"] .tb-sheikh-head{background:#fffdf8;border:1px solid rgba(163,120,19,.28);border-radius:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(43,33,21,.06)}'+
+'html[data-rafiq-theme="light"] .tb-sheikh-head h2{color:#1f4b3f}'+
+'html[data-rafiq-theme="light"] .tb-sheikh-head span{color:#6b5a44}'+
+'html[data-rafiq-theme="light"] .tb-sheikh-head span[style]{color:#8a6a1f!important}'+
+'html[data-rafiq-theme="light"] .tb-card .tb-cc{color:#8a6a1f}'+
+'html[data-rafiq-theme="light"] .tb-status{color:#7a5c14}'+
+'html[data-rafiq-theme="light"] .tb-sub{color:#6b5a44}'+
 '@media(max-width:560px){.tb-item{grid-template-columns:1fr}.tb-actions{justify-content:flex-start}}';
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
