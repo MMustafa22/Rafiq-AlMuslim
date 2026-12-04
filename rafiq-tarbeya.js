@@ -82,7 +82,7 @@ function renderHome(){
     return '<button type="button" class="tb-card" data-sheikh="'+s.id+'"><span class="tb-ci">'+s.icon+'</span><span class="tb-cn">'+esc(s.name)+'</span><span class="tb-cs">'+esc(s.sub||'')+'</span><span class="tb-cc">'+s.count+' حلقة · '+s.series.length+' سلسلة</span></button>';
   }).join('')+'</div>';
   var back=document.getElementById('tbBack');if(back)back.textContent='← رجوع للرئيسية';
-  var cnt=document.getElementById('tbCount');if(cnt)cnt.textContent=DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات';
+  var cnt=document.getElementById('tbCount');if(cnt)cnt.textContent=DATA.total.toLocaleString('en-US')+'حلقة في '+DATA.sheikhs.length+' مكتبات صوتية';
 }
 
 function renderSheikhHead(){
@@ -175,7 +175,7 @@ function ensureUI(){
   var p=document.createElement('section');p.id='tarbeya';p.className='container page';
   p.innerHTML='<div class="tb-wrap"><button class="tb-back" type="button" id="tbBack">← رجوع للرئيسية</button>'+
     '<header class="tb-head"><div class="tb-em">📚</div><h1>التربية الإسلامية</h1>'+
-    '<p>مكتبة صوتية مختارة: د. إبراهيم الفقي (الطريق إلى النجاح — 28 حلقة)، د. راغب السرجاني (الخلافة الراشدة والسيرة والتاريخ)، د. طارق السويدان (السيرة وقصص الأنبياء وتاريخ القدس)، د. محمد الغليظ، وأ. أحمد الشقيري. اختر الشيخ ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
+    '<p>مكتبة صوتية: د. إبراهيم الفقي (الطريق إلى النجاح — 28 حلقة)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين، والمكتبة الصوتية)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، ود. محمد الغليظ (فضفضة الأحد، تخيل، الخطوة 248، وسلسلة للكبار فقط). اختر الشيخ ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
     '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
     '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت (Internet Archive)</a>. ملفات الصوت تُشغَّل وتُنزَّل من المصدر مباشرة ولا تُضمَّن في تحديث التطبيق.</div></header>'+
     '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
