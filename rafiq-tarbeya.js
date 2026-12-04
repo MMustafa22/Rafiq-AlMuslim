@@ -1,4 +1,4 @@
-/* التربية الإسلامية — مكتبة صوتية: د. إبراهيم الفقي، د. راغب السرجاني، د. طارق السويدان، د. محمد الغليظ، أ. أحمد الشقيري.
+/* الرفيق الإسلامي — مكتبة صوتية: د. إبراهيم الفقي، د. راغب السرجاني، د. طارق السويدان، د. محمد الغليظ، د. عمر عبد الكافي، د. جاسم المطوع، أ. هالة سمير.
    الفهرس في rafiq-tarbeya-data.js، وملفات الصوت تُشغَّل وتُنزَّل من أرشيف الإنترنت مباشرة. */
 (function(){
 'use strict';
@@ -172,7 +172,7 @@ function openSheikh(id){
   curSheikh=id;view='sheikh';ser='all';query='';page=0;
   var sh=sheikh();if(!sh)return;
   renderList();
-  var back=document.getElementById('tbBack');if(back)back.textContent='← كل المشايخ';
+  var back=document.getElementById('tbBack');if(back)back.textContent='← كل المحاضرين';
   window.scrollTo({top:0,left:0,behavior:'auto'});
 }
 
@@ -181,8 +181,8 @@ function ensureUI(){
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   var p=document.createElement('section');p.id='tarbeya';p.className='container page';
   p.innerHTML='<div class="tb-wrap"><button class="tb-back" type="button" id="tbBack">← رجوع للرئيسية</button>'+
-    '<header class="tb-head"><div class="tb-em">📚</div><h1>التربية الإسلامية</h1>'+
-    '<p>مكتبة صوتية: د. إبراهيم الفقي (الطريق إلى النجاح — 28 حلقة)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين، والمكتبة الصوتية)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، ود. محمد الغليظ (فضفضة الأحد، تخيل، الخطوة 248، وسلسلة للكبار فقط). اختر الشيخ ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
+    '<header class="tb-head"><div class="tb-em">📚</div><h1>الرفيق الإسلامي</h1>'+
+    '<p>مكتبة صوتية لأشهر الدعاة والمحاضرين: د. إبراهيم الفقي (الطريق إلى النجاح)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، د. محمد الغليظ (فضفضة الأحد، تخيل، الخطة 248، وسلسلة للكبار فقط)، د. عمر عبد الكافي (صفوة الصفوة، الموسوعة الصوتية، الوعد الحق، الدار الآخرة، عجائب القلوب، والأحاديث القدسية)، د. جاسم المطوع (بيوت النبي ﷺ، أسرار البيوت، إدارة الوقت العائلي، والاستشارات الزوجية)، وأ. هالة سمير (بيوت منورة بمواسمه الثلاثة). اختر المحاضر ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
     '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
     '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت (Internet Archive)</a>. ملفات الصوت تُشغَّل وتُنزَّل من المصدر مباشرة ولا تُضمَّن في تحديث التطبيق.</div></header>'+
     '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
