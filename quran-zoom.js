@@ -140,7 +140,12 @@
     if (on) { enterFS(); setZoom(1, true); }
     else if (was) { exitFS(); setZoom(zoomBeforeFit, true); }
     try { if (window.RafiqV13 && typeof window.RafiqV13.setBig === 'function') window.RafiqV13.setBig(on); } catch (e) {}
+    /* ملء الشاشة الحقيقي في تطبيق أندرويد: يخفي شريط الحالة وأزرار التنقل أيضًا */
+    try { if (window.RafiqNative && typeof window.RafiqNative.setImmersive === 'function') window.RafiqNative.setImmersive(on); } catch (e) {}
   };
+  window.addEventListener('pagehide', function () {
+    try { if (window.RafiqNative && typeof window.RafiqNative.setImmersive === 'function') window.RafiqNative.setImmersive(false); } catch (e) {}
+  });
 
   function togglePageFit(fromTouch) {
     var rv = $('readerView'); if (!rv || rv.style.display === 'none') return;

@@ -76,7 +76,7 @@ function notifyOther(){try{if(window.rfqNotifyAudioStart==='function')window.rfq
 function showNow(title){document.getElementById('fkNowTitle').textContent=title;var now=document.getElementById('fkNow');now.hidden=false;try{now.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}
 
 function playLocalBlob(blob,title){currentEpisode=null;notifyOther();var src=URL.createObjectURL(blob);if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}}currentUrl=src;audio.src=src;audio.play().catch(function(){status('تم تجهيز الحلقة؛ اضغط تشغيل من المشغّل لبدء الاستماع.')});showNow(title)}
-function playItem(x){
+var lastItem=null,_autoCount=0;function _autoNext(){try{if(!lastItem)return;var arr=filtered(),i=-1;for(var k=0;k<arr.length;k++){if(arr[k].file===lastItem.file){i=k;break}}if(i<0||i>=arr.length-1)return;var nx=arr[i+1];setTimeout(function(){try{playItem(nx);if(typeof status==='function')status('تم الانتقال تلقائيًا للحلقة التالية: '+(nx.ep||nx.title||nx.file))}catch(e){}},700)}catch(e){}}function playItem(x){lastItem=x;
   getSaved(x.file).then(function(rec){
     if(rec&&rec.blob){saved.add(x.file);playLocalBlob(rec.blob,x.file);status('تشغيل النسخة المحفوظة داخل التطبيق — تعمل دون إنترنت.');return}
     notifyOther();
@@ -213,7 +213,7 @@ function ensureUI(){
   document.body.appendChild(p);
 
   audio=document.getElementById('fkAudio');
-  audio.addEventListener('ended',function(){var x=currentEpisode;currentEpisode=null;if(x)cacheFinishedEpisode(x)});
+  audio.addEventListener('ended',function(){var x=currentEpisode;currentEpisode=null;if(x)cacheFinishedEpisode(x);_autoNext()});
   document.getElementById('fkDownloadAll').addEventListener('click',downloadAllEpisodes);
   var carBtn=document.getElementById('fkCarBtn');if(carBtn)carBtn.addEventListener('click',openFkCar);
   document.getElementById('fkSearch').addEventListener('input',function(){query=this.value;page=0;render()});
@@ -251,3 +251,16 @@ window.addEventListener('beforeunload',function(){if(currentUrl)try{URL.revokeOb
 
 /* تفويض أحداث صفحة الفقي — بديل المعالجات المضمّنة (CSP) */
 document.addEventListener("click",function(ev){var n=ev.target;while(n&&n.nodeType===1){if(n.getAttribute&&n.getAttribute("data-fek")){if(typeof shPg==="function")shPg("mainApp");return}n=n.parentNode}},true);
+
+/* الوضع النهاري: أزرار الصفحة بنفس ستايل أزرار الابتهالات (نص داكن مقروء بدل النعناعي/الذهبي الفاتح) */
+(function(){try{
+  var P='fk',L='html[data-rafiq-theme="light"] ';
+  var css=
+   L+'.'+P+'-action,'+L+'.'+P+'-car-btn{border:1px solid rgba(212,175,55,.4);border-radius:10px;background:rgba(16,185,129,.14);color:#2b2115;font-weight:800}'+
+   L+'.'+P+'-action.play{background:rgba(16,185,129,.14);border-color:rgba(212,175,55,.4);color:#2b2115}'+
+   L+'.'+P+'-action.save{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.4);color:#2b2115}'+
+   L+'.'+P+'-action.saved{background:rgba(16,185,129,.3);border-color:rgba(16,185,129,.6);color:#2b2115}'+
+   L+'.'+P+'-pill,'+L+'.'+P+'-pagebtn,'+L+'.'+P+'-back{color:#2b2115;border-color:rgba(212,175,55,.4)}';
+  var st=document.createElement('style');st.setAttribute('data-rfq','light-btns-'+P);st.textContent=css;
+  (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();

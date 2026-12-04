@@ -88,15 +88,9 @@
       }
       openOv();
     });
-    /* الترتيب المطلوب: مباشرة بعد «كنز الأدعية» وقبل «المسلم الصغير» */
-    var anchor = null, tiles = grid.querySelectorAll(".home-tile");
-    for (var i = 0; i < tiles.length; i++) {
-      var t = tiles[i];
-      if (t.id === "btnNoor") { anchor = t; break; }
-      var lb = t.querySelector(".ht-label");
-      if (lb && lb.textContent.indexOf("المسلم الصغير") !== -1) { anchor = t; break; }
-    }
-    if (anchor && anchor.parentNode === grid) grid.insertBefore(b, anchor);
+    var noor = grid.querySelector(".home-tile.t-noor"), duas = grid.querySelector(".home-tile.t-duas");
+    if (noor) grid.insertBefore(b, noor);              /* بعد كنز الأدعية وقبل المسلم الصغير */
+    else if (duas && duas.nextSibling) grid.insertBefore(b, duas.nextSibling);
     else grid.appendChild(b);
     label(b);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) label(b); });

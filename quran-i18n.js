@@ -210,6 +210,10 @@
     }
     function saveCurrentQuranPage(p) {
       try {
+        if (p == null) { /* لا نكتب فوق مكان القراءة المحفوظ إلا لو المستخدم فعلاً داخل شاشة القراءة */
+          const ic = document.getElementById('indexContainer');
+          if (!ic || ic.offsetHeight > 0) return; /* الفهرس ظاهر = لا قراءة جارية */
+        }
         const page = Number(p != null ? p : currentPageNumber());
         if (Number.isInteger(page) && page >= 1 && page <= 604) {
           localStorage.setItem('rm_quran_last', String(page));
@@ -300,8 +304,7 @@
             window.setTimeout(function () { restoreLastAyahOnPage(page); }, 900);
           }
         };
-        // أُزيل زر «استكمال القراءة» المكرر: البطاقة الرئيسية في الفهرس تتولّى ذلك.
-        resume.style.display = 'none';
+        resume.style.display = 'inline-flex';
 
         // 2. زر استكمال من آخر آية مسموعة — يبقى دائمًا موجودًا وظاهرًا في مكانه بجوار زر استكمال القراءة
         let audioResume = $('rfqResumeInline');

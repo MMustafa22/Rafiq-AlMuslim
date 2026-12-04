@@ -1,187 +1,170 @@
+/* رفيق المسلم — شاشة فهرس المصحف المبسّطة
+   1) بطاقة «أكمل القراءة»  2) خانة «اذهب إلى» (صفحة / سورة وآية / جزء)
+   3) صف «الأخيرة والمفضلة»  4) أزرار يومية ظاهرة والباقي في «المزيد» */
 (function () {
-  'use strict';
-  if (window.__RFQ_QURAN_HOME) return;
-  window.__RFQ_QURAN_HOME = true;
+  "use strict";
 
-  var CSS = '' +
-    '#quranHome{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;font-family:Tajawal,sans-serif}' +
-    '#quranHome .qh-card{position:relative;border-radius:22px;padding:16px 18px;background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(16,185,129,.05));border:1px solid rgba(212,175,55,.45);box-shadow:0 8px 26px rgba(0,0,0,.28)}' +
-    '#quranHome .qh-live{position:absolute;top:12px;left:14px;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.16)}' +
-    '#quranHome .qh-eyebrow{font-size:.72rem;font-weight:800;color:#c9b079;letter-spacing:.2px}' +
-    '#quranHome .qh-surah{font-family:Amiri,serif;font-size:1.5rem;font-weight:700;color:#f4c95d;margin:4px 0 2px;line-height:1.5}' +
-    '#quranHome .qh-meta{font-size:.76rem;color:#c9d6e6;line-height:1.7}' +
-    '#quranHome .qh-go{margin-top:12px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:14px;background:linear-gradient(135deg,#e8c37a,#c9a227);color:#231503;font-family:Tajawal,sans-serif;font-weight:900;font-size:.95rem;cursor:pointer;box-shadow:0 6px 16px rgba(201,162,39,.28)}' +
-    '#quranHome .qh-go:active{transform:scale(.98)}' +
-    '#quranHome .qh-two{display:flex;gap:10px}' +
-    '#quranHome .qh-big{flex:1;min-height:52px;border-radius:16px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.1);color:#f4c95d;font-family:Tajawal,sans-serif;font-weight:900;font-size:.95rem;cursor:pointer}' +
-    '#quranHome .qh-big:active{transform:scale(.985)}' +
-    '#quranHome .qh-chips{display:flex;gap:8px;flex-wrap:wrap}' +
-    '#quranHome .qh-chip{flex:1 1 auto;min-width:calc(25% - 8px);min-height:44px;padding:6px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#e7eefb;font-family:Tajawal,sans-serif;font-weight:800;font-size:.78rem;cursor:pointer}' +
-    '#quranHome .qh-chip:active{background:rgba(212,175,55,.18)}' +
-    '#quranHome .qh-more{display:none;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:1px solid rgba(212,175,55,.32);background:rgba(8,18,28,.96)}' +
-    '#quranHome .qh-more.open{display:flex}' +
-    '#quranHome .qh-more button{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#f4c95d;font-family:Tajawal,sans-serif;font-weight:800;font-size:.85rem;text-align:right;padding:0 14px;cursor:pointer}' +
-    '#quranHome .qh-row{display:flex;gap:10px}' +
-    '#quranHome .qh-soft{flex:1;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:#dbe7f5;font-family:Tajawal,sans-serif;font-weight:800;font-size:.8rem;cursor:pointer}' +
-    '#quranHome .qh-soft b{color:#f4c95d}' +
-    'body:not(.dark-mode) #quranHome .qh-surah,html[data-rafiq-theme="light"] #quranHome .qh-surah{color:#8a6408}' +
-    'body:not(.dark-mode) #quranHome .qh-card,html[data-rafiq-theme="light"] #quranHome .qh-card{background:linear-gradient(135deg,#fffdf7,#f7efd8);border-color:rgba(160,120,32,.4)}' +
-    'body:not(.dark-mode) #quranHome .qh-eyebrow,html[data-rafiq-theme="light"] #quranHome .qh-eyebrow{color:#8a6408}' +
-    'body:not(.dark-mode) #quranHome .qh-meta,html[data-rafiq-theme="light"] #quranHome .qh-meta{color:#4a3a12}';
+  function $(id) { return document.getElementById(id); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ar(n) { try { return typeof toArabicNum === "function" ? toArabicNum(n) : String(n); } catch (e) { return String(n); } }
+  /* ---------- بيانات مشتقة من خريطة الصفحات ---------- */
+  var surahAyat = null;      // عدد آيات كل سورة
+  var ayahPage = null;       // "s:a" -> رقم الصفحة
+  function buildMaps() {
+    if (surahAyat) return true;
+    var K = window.RFQ_PAGE_KEYS;
+    if (!K || !K.length) return false;
+    surahAyat = {}; ayahPage = {};
+    for (var p = 0; p < K.length; p++) {
+      for (var i = 0; i < K[p].length; i++) {
+        var s = K[p][i][0], a = K[p][i][1];
+        ayahPage[s + ":" + a] = p + 1;
+        if (!surahAyat[s] || a > surahAyat[s]) surahAyat[s] = a;
+      }
+    }
+    return true;
+  }
+  function firstKeyOnPage(p) {
+    var K = window.RFQ_PAGE_KEYS;
+    return K && K[p - 1] && K[p - 1][0] ? K[p - 1][0] : null;
+  }
+  function surahOfPage(p) {
+    try { return PAGE_TO_SURAH[p] || 1; } catch (e) { return 1; }
+  }
+  function nameOf(n) { try { return SURAH_NAMES[n] || ""; } catch (e) { return ""; } }
+  function lastPage() {
+    var p = parseInt(lsGet("rm_quran_last") || "0", 10) || 0;
+    return p >= 1 && p <= 604 ? p : 0;
+  }
 
-  function style() {
-    if (document.getElementById('rfqQuranHomeCss')) return;
-    var st = document.createElement('style');
-    st.id = 'rfqQuranHomeCss';
-    st.textContent = CSS;
+  function openPage(p) { if (p >= 1 && p <= 604) loadPage(p); }
+
+  /* ---------- الواجهة ---------- */
+  var CSS =
+    "#rfqResumePageInline{display:none!important}" +
+    "#rfqHome{margin:0 0 14px;display:flex;flex-direction:column;gap:10px}" +
+    ".rfq-cont{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:18px;" +
+    "background:linear-gradient(135deg,rgba(212,175,55,.22),rgba(212,175,55,.08));border:1px solid rgba(212,175,55,.5)}" +
+    ".rfq-cont-t{min-width:0}.rfq-cont-k{font-size:.74rem;opacity:.75;margin-bottom:2px}" +
+    ".rfq-cont-n{font-size:1.25rem;font-weight:800;color:var(--gold,#d4af37);line-height:1.4}" +
+    ".rfq-cont-s{font-size:.8rem;opacity:.85;margin-top:2px}" +
+    ".rfq-cont-b{flex:0 0 auto;min-height:48px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;font:800 1rem Tajawal,sans-serif;" +
+    "background:var(--gold,#d4af37);color:#1a1405}" +
+    "#indexContainer .index-top-row{display:flex;flex-direction:column;align-items:stretch;gap:10px}" +
+    "#indexContainer .index-top-row .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}" +
+    "#indexContainer .index-top-row .tabs button{width:100%;min-height:44px;margin:0}" +
+    "#indexContainer .index-toolbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}" +
+    "#indexContainer .index-toolbar>.btn-icon,#rfqMoreBtn{width:100%;min-height:44px;margin:0;padding:0 4px;justify-content:center;text-align:center;font-size:.8rem;white-space:nowrap}" +
+    "#indexContainer .index-toolbar>#cacheStatus{grid-column:1/-1;order:9;text-align:center;font-size:.7rem;opacity:.75;min-height:0;padding:0;background:none;border:0}" +
+    "#rfqMoreWrap{width:100%}" +
+    "#indexContainer .qf-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}" +
+    "#indexContainer .qf-filter-row>*{width:100%;min-height:42px;margin:0;justify-content:center;text-align:center}" +
+    "#indexContainer .qf-filter-row #rfqResumeInline{grid-column:1/-1}" +
+    ".rfq-more{position:relative;display:inline-block}" +
+    "#rfqMorePanel{display:none;position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:50;min-width:210px;flex-direction:column;gap:6px;" +
+    "padding:10px;border-radius:14px;background:var(--panel-bg,#0f1b2d);border:1px solid rgba(212,175,55,.4);box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
+    "#rfqMorePanel.open{display:flex}#rfqMorePanel .btn-icon,#rfqMorePanel label{width:100%;text-align:right;justify-content:flex-start}";
+
+  function injectCss() {
+    if ($("rfqHomeCss")) return;
+    var st = document.createElement("style");
+    st.id = "rfqHomeCss"; st.textContent = CSS;
     document.head.appendChild(st);
   }
 
-  function $(id) { return document.getElementById(id); }
-  function num(v) { var n = parseInt(v, 10); return isFinite(n) ? n : 0; }
-
-  function lastPage() {
-    try {
-      var p = num(localStorage.getItem('rm_quran_last'));
-      if (p >= 1 && p <= 604) return p;
-      p = num(localStorage.getItem('rm_quran_resume'));
-      if (p >= 1 && p <= 604) return p;
-    } catch (e) {}
-    try { if (typeof currentPage === 'number' && currentPage >= 1 && currentPage <= 604) return currentPage; } catch (e) {}
-    return 1;
-  }
-
-  function surahOf(page) {
-    try { if (window.PAGE_TO_SURAH && PAGE_TO_SURAH[page]) return PAGE_TO_SURAH[page]; } catch (e) {}
-    try { if (typeof PAGE_TO_SURAH !== 'undefined' && PAGE_TO_SURAH[page]) return PAGE_TO_SURAH[page]; } catch (e) {}
-    return 1;
-  }
-
-  function surahName(n) {
-    try { if (typeof SURAH_NAMES !== 'undefined' && SURAH_NAMES[n]) return SURAH_NAMES[n]; } catch (e) {}
-    return 'سورة ' + n;
-  }
-
-  function favoritesCount() {
-    var keys = ['rafiq_quran_surah_favorites_v1', 'rm_quran_favorites', 'quran_favorites', 'quranFavorites'];
-    for (var i = 0; i < keys.length; i++) {
-      try {
-        var v = JSON.parse(localStorage.getItem(keys[i]) || '[]');
-        if (Array.isArray(v)) return v.length;
-      } catch (e) {}
+  function renderCard() {
+    var box = $("rfqContBox");
+    if (!box) return;
+    var p = lastPage();
+    var html;
+    if (!p) {
+      html = '<div class="rfq-cont-t"><div class="rfq-cont-k">ابدأ رحلتك</div><div class="rfq-cont-n">سورة الفاتحة</div>' +
+        '<div class="rfq-cont-s">أول صفحة في المصحف</div></div><button class="rfq-cont-b" id="rfqContGo" data-p="1">ابدأ القراءة</button>';
+    } else {
+      var s = surahOfPage(p), sub = "صفحة " + ar(p) + " من ٦٠٤";
+      if (buildMaps()) {
+        var fk = firstKeyOnPage(p);
+        if (fk && surahAyat[fk[0]]) {
+          var left = surahAyat[fk[0]] - fk[1] + 1;
+          sub += " • باقي " + ar(left) + " آية في السورة";
+          s = fk[0];
+        }
+      }
+      html = '<div class="rfq-cont-t"><div class="rfq-cont-k">أكمل القراءة</div><div class="rfq-cont-n">سورة ' + nameOf(s) + '</div>' +
+        '<div class="rfq-cont-s">' + sub + '</div></div><button class="rfq-cont-b" id="rfqContGo" data-p="' + p + '">أكمل ←</button>';
     }
-    return 0;
+    box.innerHTML = html;
+    var b = $("rfqContGo");
+    if (b) b.onclick = function () { openPage(parseInt(b.getAttribute("data-p"), 10)); };
   }
 
-  function lastReadCount() {
-    var keys = ['rafiq_quran_surah_recent_v1', 'rm_quran_recent', 'quran_recent', 'rm_recent_surahs'];
-    for (var i = 0; i < keys.length; i++) {
-      try {
-        var v = JSON.parse(localStorage.getItem(keys[i]) || '[]');
-        if (Array.isArray(v)) return v.length;
-      } catch (e) {}
-    }
-    return 0;
-  }
+  function buildMore() {
+    var tb = document.querySelector("#indexContainer .index-toolbar");
+    if (!tb || $("rfqMoreWrap")) return;
+    var daily = ["ختمة مخصصة", "بحث في الآيات", "العلامات المرجعية"];
+    var wrap = document.createElement("div");
+    wrap.className = "rfq-more"; wrap.id = "rfqMoreWrap";
+    var btn = document.createElement("button");
+    btn.className = "btn-icon"; btn.id = "rfqMoreBtn"; btn.textContent = "⋯ المزيد";
+    btn.setAttribute("aria-expanded", "false");
+    var panel = document.createElement("div");
+    panel.id = "rfqMorePanel";
+    wrap.appendChild(btn); wrap.appendChild(panel);
 
-  function click(selector) {
-    var el = document.querySelector(selector);
-    if (el) el.click();
-  }
-
-  function openResume() {
-    var page = lastPage();
-    try {
-      if (typeof window.loadPage === 'function') { window.loadPage(page); return; }
-    } catch (e) {}
-    click('#rfqResumePageInline');
+    var kids = Array.prototype.slice.call(tb.children);
+    kids.forEach(function (el) {
+      if (el.id === "cacheStatus") return;
+      if (el.classList.contains("btn-icon") || el.tagName === "LABEL") {
+        var t = el.getAttribute("title") || "";
+        if (daily.indexOf(t) === -1) panel.appendChild(el); // يحتفظ بمستمعاته (تفويض الأحداث)
+      }
+    });
+    tb.appendChild(wrap);
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var o = panel.classList.toggle("open");
+      btn.setAttribute("aria-expanded", o ? "true" : "false");
+    };
+    document.addEventListener("click", function (e) {
+      if (!wrap.contains(e.target)) { panel.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+    });
+    // اختيار أي عنصر يغلق القائمة (إلا قائمة اللغة نفسها)
+    panel.addEventListener("click", function (e) {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "OPTION") return;
+      setTimeout(function () { panel.classList.remove("open"); }, 50);
+    });
   }
 
   function build() {
-    var host = $('indexContainer');
-    if (!host || $('quranHome')) return;
-    var page = lastPage();
-    var surah = surahName(surahOf(page));
-    var favs = favoritesCount();
-    var recent = lastReadCount();
-
-    var wrap = document.createElement('div');
-    wrap.id = 'quranHome';
-    wrap.innerHTML =
-      '<div class="qh-card">' +
-        '<span class="qh-live"></span>' +
-        '<div class="qh-eyebrow">أكمل القراءة</div>' +
-        '<div class="qh-surah" id="qhSurah">' + surah + '</div>' +
-        '<div class="qh-meta" id="qhMeta">صفحة ' + page + ' من 604 · المصحف الشريف</div>' +
-        '<button type="button" class="qh-go" id="qhGo">أكمل ←</button>' +
-      '</div>' +
-      '<div class="qh-two">' +
-        '<button type="button" class="qh-big" data-qh="surahs">السور (114)</button>' +
-        '<button type="button" class="qh-big" data-qh="juzs">الأجزاء (30)</button>' +
-      '</div>' +
-      '<div class="qh-chips">' +
-        '<button type="button" class="qh-chip" data-qh="khatma">🎯 ختمة</button>' +
-        '<button type="button" class="qh-chip" data-qh="ayat">🔍 بحث الآيات</button>' +
-        '<button type="button" class="qh-chip" data-qh="marks">🔖 علاماتي</button>' +
-        '<button type="button" class="qh-chip" data-qh="more">⋯ المزيد</button>' +
-      '</div>' +
-      '<div class="qh-more" id="qhMore">' +
-        '<button type="button" data-qh="hifz">💎 حفظ القرآن</button>' +
-        '<button type="button" data-qh="stats">📊 إحصائياتي</button>' +
-        '<button type="button" data-qh="mushaf">📖 اختيار المصحف</button>' +
-        '<button type="button" data-qh="download">⬇ تحميل للقراءة بدون إنترنت</button>' +
-      '</div>' +
-      '<div class="qh-row">' +
-        '<button type="button" class="qh-soft" data-qh="recent">آخر قراءة <b>' + recent + '</b></button>' +
-        '<button type="button" class="qh-soft" data-qh="fav">المفضلة <b>' + favs + '</b></button>' +
-      '</div>';
-
-    host.insertBefore(wrap, host.firstChild);
-
-    wrap.addEventListener('click', function (ev) {
-      var b = ev.target && ev.target.closest ? ev.target.closest('[data-qh]') : null;
-      var id = b ? b.getAttribute('data-qh') : '';
-      if (id === 'surahs') { click('#tabSurahs'); }
-      else if (id === 'juzs') { click('#tabJuzs'); }
-      else if (id === 'khatma') { click('[data-rfq-h="h4"]'); }
-      else if (id === 'ayat') { click('[data-rfq-h="h6"]'); }
-      else if (id === 'marks') { click('[data-rfq-h="h7"]'); }
-      else if (id === 'more') { var m = $('qhMore'); if (m) m.classList.toggle('open'); }
-      else if (id === 'hifz') { click('[data-rfq-h="h5"]'); }
-      else if (id === 'stats') { click('[data-rfq-h="h8"]'); }
-      else if (id === 'mushaf') { click('#mushafPickerBtn'); }
-      else if (id === 'download') { click('[data-rfq-h="h10"]'); }
-      else if (id === 'search') { click('#tabSearch'); setTimeout(function () { var i = $('searchInput'); if (i) { i.focus(); i.click(); } }, 220); }
-      else if (id === 'recent' || id === 'fav') { click('#tabSurahs'); }
-    });
-
-    var go = $('qhGo');
-    if (go) go.addEventListener('click', openResume);
+    var ic = $("indexContainer");
+    if (!ic || $("rfqHome")) return;
+    injectCss();
+    var home = document.createElement("section");
+    home.id = "rfqHome";
+    home.innerHTML =
+      '<div class="rfq-cont" id="rfqContBox"></div>';
+    ic.insertBefore(home, ic.firstChild);
+    buildMore();
+    renderCard();
   }
 
-  function refresh() {
-    var page = lastPage();
-    var s = $('qhSurah');
-    var m = $('qhMeta');
-    if (s) s.textContent = surahName(surahOf(page));
-    if (m) m.textContent = 'صفحة ' + page + ' من 604 · المصحف الشريف';
-  }
-
-  function boot() {
-    style();
-    build();
-    refresh();
-    var host = $('indexContainer');
-    if (host && window.MutationObserver) {
-      new MutationObserver(function () {
-        if (host.style.display !== 'none') refresh();
-      }).observe(host, { attributes: true, attributeFilter: ['style'] });
+  /* تحديث تلقائي عند فتح أي صفحة وعند العودة للفهرس */
+  function hook() {
+    if (typeof window.backToIndex === "function" && !window.__rfqHomeHooked2) {
+      window.__rfqHomeHooked2 = true;
+      var ob = window.backToIndex;
+      var nb = function () {
+        var r = ob.apply(this, arguments);
+        try { renderCard(); } catch (e) {}
+        return r;
+      };
+      window.backToIndex = nb; window.goToIndex = nb;
     }
-    window.addEventListener('rfq:quran-index', refresh);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-  window.setTimeout(boot, 600);
-  window.setTimeout(build, 1600);
+  function init() { hook(); build(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  window.addEventListener("load", function () { hook(); build(); renderCard(); });
 })();
