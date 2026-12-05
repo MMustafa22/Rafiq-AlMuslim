@@ -1,4 +1,4 @@
-/* رفيق التطوير — مكتبة صوتية: د. إبراهيم الفقي، د. راغب السرجاني، د. طارق السويدان، د. محمد الغليظ، د. عمر عبد الكافي، د. جاسم المطوع، أ. هالة سمير.
+/* رفيق التطوير — مكتبة صوتية: د. إبراهيم الفقي، د. راغب السرجاني، د. طارق السويدان، د. محمد الغليظ، د. عمر عبد الكافي، د. محمد العريفي، د. جاسم المطوع، د. هالة سمير.
    الفهرس في rafiq-tarbeya-data.js، وملفات الصوت تُشغَّل وتُنزَّل من أرشيف الإنترنت مباشرة. */
 (function(){
 'use strict';
@@ -12,7 +12,9 @@ var view='home',curSheikh=null,ser='all',query='',page=0,saved=new Set(),audio=n
 
 var css=
 '#tarbeya.page{padding-bottom:40px}.tb-wrap{max-width:960px;margin:0 auto;padding:18px 14px 32px;direction:rtl}'+
-'.tb-back{border:1px solid rgba(212,175,55,.4);border-radius:999px;background:rgba(212,175,55,.1);color:inherit;font:800 .82rem Tajawal,sans-serif;padding:8px 14px;cursor:pointer;margin-bottom:12px}'+
+'.tb-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}'+
+'.tb-back{border:1px solid rgba(212,175,55,.4);border-radius:999px;background:rgba(212,175,55,.1);color:inherit;font:800 .82rem Tajawal,sans-serif;padding:8px 14px;cursor:pointer}'+
+'.tb-idx{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45)}.tb-idx[hidden]{display:none}'+
 '.tb-head{border-radius:22px;padding:24px 20px;text-align:center;background:linear-gradient(145deg,rgba(24,73,58,.96),rgba(12,30,44,.97));border:1px solid rgba(214,177,92,.38);box-shadow:0 14px 36px rgba(0,0,0,.18);color:#f8edce}'+
 '.tb-head .tb-em{font-size:2.1rem}.tb-head h1{font-family:Tajawal,sans-serif;font-size:1.6rem;margin:6px 0;color:#f1d18a}'+
 '.tb-head p{margin:5px auto;line-height:1.9;max-width:680px;color:#e5e7eb;font-family:Tajawal,sans-serif;font-size:.92rem}'+
@@ -88,7 +90,7 @@ function renderHome(){
   host.innerHTML='<div class="tb-sheikhs">'+DATA.sheikhs.map(function(s){
     return '<button type="button" class="tb-card" data-sheikh="'+s.id+'"><span class="tb-ci">'+s.icon+'</span><span class="tb-cn">'+esc(s.name)+'</span><span class="tb-cs">'+esc(s.sub||'')+'</span><span class="tb-cc">'+s.count+' حلقة · '+s.series.length+' سلسلة</span></button>';
   }).join('')+'</div>';
-  var back=document.getElementById('tbBack');if(back)back.textContent='← رجوع للرئيسية';
+  var idx=document.getElementById('tbIndex');if(idx)idx.hidden=true;
   var cnt=document.getElementById('tbCount');if(cnt)cnt.textContent=DATA.total.toLocaleString('en-US')+'حلقة في '+DATA.sheikhs.length+' مكتبات صوتية';
 }
 
@@ -172,7 +174,7 @@ function openSheikh(id){
   curSheikh=id;view='sheikh';ser='all';query='';page=0;
   var sh=sheikh();if(!sh)return;
   renderList();
-  var back=document.getElementById('tbBack');if(back)back.textContent='← كل المحاضرين';
+  var idx=document.getElementById('tbIndex');if(idx)idx.hidden=false;
   window.scrollTo({top:0,left:0,behavior:'auto'});
 }
 
@@ -180,9 +182,9 @@ function ensureUI(){
   if(document.getElementById('tarbeya'))return;
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   var p=document.createElement('section');p.id='tarbeya';p.className='container page';
-  p.innerHTML='<div class="tb-wrap"><button class="tb-back" type="button" id="tbBack">← رجوع للرئيسية</button>'+
+  p.innerHTML='<div class="tb-wrap"><div class="tb-nav"><button class="tb-back" type="button" id="tbBack">🏠 الرئيسية</button><button class="tb-back tb-idx" type="button" id="tbIndex" hidden>📑 الفهرس</button></div>'+
     '<header class="tb-head"><div class="tb-em">📚</div><h1>رفيق التطوير</h1>'+
-    '<p>مكتبة صوتية لأشهر الدعاة والمحاضرين: د. إبراهيم الفقي (الطريق إلى النجاح)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، د. محمد الغليظ (فضفضة الأحد، تخيل، الخطة 248، وسلسلة للكبار فقط)، د. عمر عبد الكافي (صفوة الصفوة، الموسوعة الصوتية، الوعد الحق، الدار الآخرة، عجائب القلوب، والأحاديث القدسية)، د. جاسم المطوع (بيوت النبي ﷺ، أسرار البيوت، إدارة الوقت العائلي، والاستشارات الزوجية)، وأ. هالة سمير (بيوت منورة بمواسمه الثلاثة). اختر المحاضر ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
+    '<p>مكتبة صوتية لأشهر الدعاة والمحاضرين: د. إبراهيم الفقي (الطريق إلى النجاح)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، د. محمد الغليظ (فضفضة الأحد، تخيل، الخطة 248، وسلسلة للكبار فقط)، د. عمر عبد الكافي (صفوة الصفوة، الموسوعة الصوتية، الوعد الحق، الدار الآخرة، عجائب القلوب، والأحاديث القدسية)، د. محمد العريفي (استمتع بحياتك، وموسوعة المحاضرات والدروس)، د. جاسم المطوع (بيوت النبي ﷺ، أسرار البيوت، إدارة الوقت العائلي، والاستشارات الزوجية)، ود. هالة سمير (بيوت منورة بمواسمه الثلاثة). اختر المحاضر ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
     '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
     '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت (Internet Archive)</a>. ملفات الصوت تُشغَّل وتُنزَّل من المصدر مباشرة ولا تُضمَّن في تحديث التطبيق.</div></header>'+
     '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
@@ -195,8 +197,11 @@ function ensureUI(){
   audio=document.getElementById('tbAudio');
   audio.addEventListener('ended',function(){stepEp(1)});
   document.getElementById('tbBack').addEventListener('click',function(){
-    if(view==='sheikh'){view='home';curSheikh=null;ser='all';query='';page=0;this.textContent='← رجوع للرئيسية';renderHome();window.scrollTo({top:0,left:0,behavior:'auto'})}
-    else if(typeof shPg==='function')shPg('mainApp');
+    if(typeof shPg==='function')shPg('mainApp');
+  });
+  document.getElementById('tbIndex').addEventListener('click',function(){
+    view='home';curSheikh=null;ser='all';query='';page=0;
+    this.hidden=true;renderHome();window.scrollTo({top:0,left:0,behavior:'auto'});
   });
   document.getElementById('tbCarBtn').addEventListener('click',openCar);
   var body=document.getElementById('tbBody');
