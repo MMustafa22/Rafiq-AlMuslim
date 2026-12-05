@@ -8,3 +8,7 @@ rafiq-challenge-*.json
 
 # مخرجات فحص الروابط
 reports/
+
+# مخرجات wrangler المحلية
+.wrangler/
+.adhan-url.txt
