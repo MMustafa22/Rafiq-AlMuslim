@@ -1,4 +1,4 @@
-/* رفيق المسلم — زرار «رمضان»: مقفول حتى أول يوم من رمضان (حسب التاريخ الهجري الظاهر في التطبيق) */
+/* رفيق المسلم — زرار «رفيق رمضان»: مقفول حتى أول يوم من رمضان (حسب التاريخ الهجري الظاهر في التطبيق) */
 (function () {
   "use strict";
   var PREVIEW_KEY = "rfq_ramadan_preview"; // للتجربة فقط: localStorage.rfq_ramadan_preview="1"
@@ -79,7 +79,7 @@
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     var b = document.createElement("button");
     b.className = "home-tile t-ramadan"; b.id = "btnRamadan";
-    b.innerHTML = '<span class="ht-star">✦</span><span class="ht-lock"></span><span class="ht-icon">🌙</span><span class="ht-label">رمضان</span><span class="ht-sub"></span>';
+    b.innerHTML = '<span class="ht-star">✦</span><span class="ht-lock"></span><span class="ht-icon">🌙</span><span class="ht-label">رفيق رمضان</span><span class="ht-sub"></span>';
     b.addEventListener("click", function () {
       if (!unlocked()) {
         var n = daysUntilRamadan();
