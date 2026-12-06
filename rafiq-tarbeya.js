@@ -7,9 +7,6 @@ window.__RFQ_TARBEYA_UI__=true;
 
 var DATA=window.RFQ_TARBEYA||{sheikhs:[],total:0};
 var DB='rafiq-tarbeya-offline-v1',STORE='tracks',PAGE_SIZE=40;
-var LAST_KEY='rafiq-tarbeya-last-sheikh';
-function rememberSheikh(id){try{if(id)localStorage.setItem(LAST_KEY,id);else localStorage.removeItem(LAST_KEY)}catch(e){}}
-function savedSheikh(){try{var id=localStorage.getItem(LAST_KEY)||'';if(!id)return null;for(var i=0;i<DATA.sheikhs.length;i++){if(DATA.sheikhs[i].id===id)return id}return null}catch(e){return null}}
 
 var view='home',curSheikh=null,ser='all',query='',page=0,saved=new Set(),audio=null,currentUrl=null,currentEp=null,lastEp=null;
 
@@ -174,7 +171,7 @@ function tbCarToggle(){if(!audio||!audio.src)return;if(audio.paused)audio.play()
 function openCar(){if(!window.RafiqCar)return;RafiqCar.open({audio:audio,getState:tbCarState,prev:function(){stepEp(-1)},next:function(){stepEp(1)},toggle:tbCarToggle})}
 
 function openSheikh(id){
-  curSheikh=id;view='sheikh';ser='all';query='';page=0;rememberSheikh(id);
+  curSheikh=id;view='sheikh';ser='all';query='';page=0;
   var sh=sheikh();if(!sh)return;
   renderList();
   var idx=document.getElementById('tbIndex');if(idx)idx.hidden=false;
@@ -203,7 +200,7 @@ function ensureUI(){
     if(typeof shPg==='function')shPg('mainApp');
   });
   document.getElementById('tbIndex').addEventListener('click',function(){
-    view='home';curSheikh=null;ser='all';query='';page=0;rememberSheikh('');
+    view='home';curSheikh=null;ser='all';query='';page=0;
     this.hidden=true;renderHome();window.scrollTo({top:0,left:0,behavior:'auto'});
   });
   document.getElementById('tbCarBtn').addEventListener('click',openCar);
@@ -239,7 +236,12 @@ function ensureUI(){
 
 window.openTarbeya=function(){
   try{ensureUI()}catch(e){if(window.console)console.error('[tarbeya]',e)}
-  try{var _last=savedSheikh();if(_last&&view!=='sheikh')openSheikh(_last)}catch(e){}
+  /* يفتح دائمًا على فهرس المحاضرين، لا على آخر محاضرة */
+  try{
+    view='home';curSheikh=null;ser='all';query='';page=0;
+    var idx=document.getElementById('tbIndex');if(idx)idx.hidden=true;
+    renderHome();
+  }catch(e){}
   if(typeof shPg==='function')shPg('tarbeya');
 };
 document.addEventListener('click',function(e){

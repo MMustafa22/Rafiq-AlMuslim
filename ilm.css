@@ -572,35 +572,3 @@ html[data-ilm-page="seerah"] #app,html[data-ilm-page="anbiya"] #app,html[data-il
 .book-head .idx-btn{color:var(--teal);background:rgba(15,93,67,.10);border-color:rgba(15,93,67,.28)}
 html[data-theme="dark"] .book-head .idx-btn{color:var(--gold);background:rgba(232,196,122,.12);border-color:rgba(232,196,122,.3)}
 html[data-theme="dark"] .book-head .home-btn{color:var(--gold);background:rgba(232,196,122,.12);border-color:rgba(232,196,122,.3)}
-
-/* ============================================================
-   لوحة المكتبة الإيمانية:
-   الوضع النهاري = زمرد وذهب، الوضع الليلي = رمل وعود
-   ============================================================ */
-:root{
-  --gold:#a37813; --gold-2:#c9a227; --gold-3:#f1f7f0;
-  --teal:#0f5d43; --teal-2:#1f8a63;
-  --ink:#1f2b22; --ink-2:#41584a; --muted:#6b7d70;
-  --cream:#f3f8f2; --sand:#e9f1e6; --bg:#f3f8f2; --bg2:#fbfdf9;
-  --field:rgba(255,255,255,.9);
-  --glass:rgba(255,255,255,.78); --glass-2:rgba(255,255,255,.62);
-  --line:rgba(15,93,67,.24); --line-2:rgba(15,93,67,.2);
-  --quote-bg:linear-gradient(180deg,rgba(15,93,67,.07),rgba(163,120,19,.04));
-  --scrim:rgba(243,248,242,.86);
-}
-html[data-theme="dark"]{
-  --gold:#e8c47a; --gold-2:#f3d79a; --gold-3:#2b2014;
-  --teal:#d9b98a; --teal-2:#bf9a6b;
-  --ink:#f6ead2; --ink-2:#dbc6a4; --muted:#b0936d;
-  --cream:#171008; --sand:#241a10; --bg:#171008; --bg2:#221809;
-  --field:rgba(43,31,19,.8);
-  --glass:rgba(43,31,19,.74); --glass-2:rgba(36,26,16,.64);
-  --line:rgba(214,177,110,.24); --line-2:rgba(214,177,110,.18);
-  --quote-bg:linear-gradient(180deg,rgba(232,196,122,.10),rgba(232,196,122,.02));
-  --scrim:rgba(23,16,8,.88);
-}
-html[data-theme="dark"] body{
-  background-image:
-    radial-gradient(900px 520px at 12% -8%,rgba(232,196,122,.08),transparent 62%),
-    radial-gradient(900px 520px at 92% 6%,rgba(120,84,44,.20),transparent 60%);
-}
