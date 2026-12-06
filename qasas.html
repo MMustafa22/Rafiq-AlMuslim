@@ -471,8 +471,10 @@ aside h3,.panel-head h4{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif!importa
   window.addEventListener('message', function(e){if(e.origin!==location.origin)return;
     var d=e.data||{};
     if(d && d.type==='rafiq:theme') setTheme(d.mode==='dark'?'dark':'light', true);
+    if((d && d.type==='rafiq:cover') || e.data==='qasas:cover') showCover();
   });
   function goHome(){
+    showCover();
     if(window.parent && window.parent!==window){
       try{ window.parent.postMessage('qasas:close','*'); return; }catch(e){}
     }
@@ -559,6 +561,8 @@ aside h3,.panel-head h4{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif!importa
   window.showCover=showCover;
   function continueReading(){ openChapter(S.ch||0); }
   window.continueReading=continueReading;
+  /* العودة إلى الغلاف عند إعادة فتح الصفحة (رجوع من الكاش أو من التطبيق) */
+  window.addEventListener('pageshow', function(e){ if(e.persisted) showCover(); });
 
   function toggleBm(i){
     var k=S.bm.indexOf(i);

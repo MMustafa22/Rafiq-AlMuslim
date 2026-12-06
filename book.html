@@ -466,9 +466,10 @@ html[data-mode="light"] .gold{color:#8a6408}
   window.toggleTheme=toggleTheme;
   setTheme(document.documentElement.getAttribute('data-mode')==='dark'?'dark':'light',true);
   window.addEventListener('storage',function(e){if(e.key==='rm_theme'&&e.newValue)setTheme(e.newValue==='dark'?'dark':'light',true)});
-  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d&&d.type==='rafiq:theme')setTheme(d.mode==='dark'?'dark':'light',true)});
+  window.addEventListener('message',function(e){if(e.origin!==location.origin)return;var d=e.data||{};if(d&&d.type==='rafiq:theme')setTheme(d.mode==='dark'?'dark':'light',true);if((d&&d.type==='rafiq:cover')||e.data==='book:cover')showCover()});
 
   function goHome(){
+    showCover();
     if(window.parent&&window.parent!==window){try{window.parent.postMessage('book:close','*');return}catch(e){}}
     location.href='index.html';
   }
@@ -534,6 +535,8 @@ html[data-mode="light"] .gold{color:#8a6408}
   window.showCover=showCover;
   function continueReading(){openChapter(S.ch||0)}
   window.continueReading=continueReading;
+  /* العودة إلى الغلاف عند إعادة فتح الصفحة (رجوع من الكاش أو من التطبيق) */
+  window.addEventListener('pageshow',function(e){if(e.persisted)showCover()});
 
   function toggleBm(i){var k=S.bm.indexOf(i);if(k>-1){S.bm.splice(k,1);toast('أُزيلت العلامة')}else{S.bm.push(i);toast('🔖 حُفظت العلامة')}save();renderChapter(i)}
   window.toggleBm=toggleBm;

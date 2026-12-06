@@ -33,8 +33,10 @@
       fr._loaded = true;
       var t = '';
       try { t = '&theme=' + (localStorage.getItem('rm_theme') === 'dark' ? 'dark' : 'light'); } catch (e) {}
-      fr.src = 'book.html?book=' + which + t + '&v=4';
+      fr.src = 'book.html?book=' + which + t + '&v=5';
     }
+    /* الكتاب يبدأ دائمًا من صفحة الغلاف عند فتحه */
+    try { if (fr.contentWindow) fr.contentWindow.postMessage({ type: 'rafiq:cover' }, '*'); } catch (e) {}
   }
 
   function closeBook(which) {

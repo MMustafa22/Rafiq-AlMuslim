@@ -1,7 +1,7 @@
 /* ربط كتاب «قصص الأنبياء لابن كثير» بالصفحة الرئيسية لرفيق المسلم */
 (function () {
   'use strict';
-  var SRC = 'qasas.html?v=1';
+  var SRC = 'qasas.html?v=2';
 
   function build() {
     if (document.getElementById('qasasOverlay')) return;
@@ -29,6 +29,8 @@
       try { t = (localStorage.getItem('rm_theme') === 'light') ? '&theme=light' : '&theme=dark'; } catch (e) {}
       fr.src = SRC + t;
     }
+    /* الكتاب يبدأ دائمًا من صفحة الغلاف عند فتحه */
+    try { if (fr.contentWindow) fr.contentWindow.postMessage({ type: 'rafiq:cover' }, '*'); } catch (e) {}
   }
 
   function closeQasasApp() {
