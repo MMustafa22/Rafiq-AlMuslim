@@ -671,3 +671,14 @@ html[data-rfq-light] .sb-tab{background:rgba(255,255,255,.72)!important;border-c
 html[data-rfq-light] .sb-tab.active{background:linear-gradient(135deg,rgba(15,125,91,.20),rgba(15,125,91,.08))!important;border-color:rgba(15,125,91,.45)!important;color:#0f5d43!important}
 html[data-rfq-light] .sb-tab.sb-tab-idx{background:rgba(29,95,184,.12)!important;border-color:rgba(29,95,184,.34)!important;color:#1d5fb8!important}
 html[data-rfq-light] .sb-tab.sb-tab-fav{background:rgba(201,162,39,.18)!important;border-color:rgba(163,120,19,.42)!important;color:#7d5a12!important}
+
+/* ---------- قراءة أوضح: عناوين أبواب وفصول حياة الصحابة في الوضع النهاري ---------- */
+html[data-rfq-light] .sb-section-header{border-bottom-color:rgba(15,93,67,.26)!important}
+html[data-rfq-light] .sb-section-header-title,
+html[data-rfq-light] .sb-lessons .sb-section-header-title,
+html[data-rfq-light] .sb-takhreej .sb-section-header-title{color:#0f5d43!important;font-weight:900!important}
+html[data-rfq-light] .sb-section-header-icon{background:rgba(15,93,67,.12)!important;color:#0f6b4f!important;border-color:rgba(15,93,67,.25)!important}
+html[data-rfq-light] .sb-idx-era{background:linear-gradient(135deg,#eef7f0,#f8f0dc)!important;color:#0f5d43!important;border-color:rgba(15,93,67,.35)!important;box-shadow:none!important;font-weight:900!important}
+html[data-rfq-light] .sb-idx-t{color:#22321f!important}
+html[data-rfq-light] .sb-idx-row{color:#2b2115!important}
+html[data-rfq-light] .sb-story-title{color:#22321f!important}

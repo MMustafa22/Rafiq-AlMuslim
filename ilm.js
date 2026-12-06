@@ -113,6 +113,7 @@
   function setActive(viewName) {
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('is-active', k === viewName); });
     $$('.nav-pill').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-go') === viewName); });
+    root.setAttribute('data-ilm-page', viewName);
     current = viewName;
   }
 
@@ -184,7 +185,7 @@
   function showStationList() {
     $('#stationList').hidden = false;
     $('#seerahReader').hidden = true;
-    $('#seerahAll').hidden = true;
+    $('#seerahAll').hidden = false;
   }
 
   function renderStations() {
@@ -240,7 +241,7 @@
     $('#anbiyaGrid').hidden = false;
     $('#anbiyaReader').hidden = true;
     $('#anbiyaBar').hidden = false;
-    $('#anbiyaAll').hidden = true;
+    $('#anbiyaAll').hidden = false;
     renderAnbiyaGrid();
   }
 
@@ -305,7 +306,7 @@
   /* ---------------- الفقه ---------------- */
   function renderFiqh(chapterId, openIndex, setHash) {
     if (setHash !== false && chapterId) { go('#/fiqh/' + chapterId); return; }
-    $('#fiqhClose').hidden = !chapterId;
+    $('#fiqhClose').hidden = false;
     var chips = [{ id: '', title: 'كل الأبواب' }].concat(FIQH.chapters.map(function (c) { return { id: c.id, title: c.title }; }));
     $('#fiqhBar').innerHTML = chips.map(function (c) {
       return '<button class="topic' + ((c.id || '') === (chapterId || '') ? ' is-active' : '') + '" type="button" data-chapter="' + c.id + '">' + esc(c.title) + '</button>';

@@ -7,6 +7,9 @@ window.__RFQ_TARBEYA_UI__=true;
 
 var DATA=window.RFQ_TARBEYA||{sheikhs:[],total:0};
 var DB='rafiq-tarbeya-offline-v1',STORE='tracks',PAGE_SIZE=40;
+var LAST_KEY='rafiq-tarbeya-last-sheikh';
+function rememberSheikh(id){try{if(id)localStorage.setItem(LAST_KEY,id);else localStorage.removeItem(LAST_KEY)}catch(e){}}
+function savedSheikh(){try{var id=localStorage.getItem(LAST_KEY)||'';if(!id)return null;for(var i=0;i<DATA.sheikhs.length;i++){if(DATA.sheikhs[i].id===id)return id}return null}catch(e){return null}}
 
 var view='home',curSheikh=null,ser='all',query='',page=0,saved=new Set(),audio=null,currentUrl=null,currentEp=null,lastEp=null;
 
@@ -15,11 +18,11 @@ var css=
 '.tb-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}'+
 '.tb-back{border:1px solid rgba(212,175,55,.4);border-radius:999px;background:rgba(212,175,55,.1);color:inherit;font:800 .82rem Tajawal,sans-serif;padding:8px 14px;cursor:pointer}'+
 '.tb-idx{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.45)}.tb-idx[hidden]{display:none}'+
-'.tb-head{border-radius:22px;padding:24px 20px;text-align:center;background:linear-gradient(145deg,rgba(24,73,58,.96),rgba(12,30,44,.97));border:1px solid rgba(214,177,92,.38);box-shadow:0 14px 36px rgba(0,0,0,.18);color:#f8edce}'+
-'.tb-head .tb-em{font-size:2.1rem}.tb-head h1{font-family:Tajawal,sans-serif;font-size:1.6rem;margin:6px 0;color:#f1d18a}'+
-'.tb-head p{margin:5px auto;line-height:1.9;max-width:680px;color:#e5e7eb;font-family:Tajawal,sans-serif;font-size:.92rem}'+
+'.tb-head{border-radius:20px;padding:14px 16px 12px;text-align:center;background:linear-gradient(145deg,rgba(24,73,58,.96),rgba(12,30,44,.97));border:1px solid rgba(214,177,92,.38);box-shadow:0 10px 26px rgba(0,0,0,.16);color:#f8edce}'+
+'.tb-head .tb-em{font-size:1.25rem;line-height:1}.tb-head h1{font-family:Tajawal,sans-serif;font-size:1.15rem;margin:2px 0 3px;color:#f1d18a}'+
+'.tb-head p{margin:2px auto;line-height:1.7;max-width:640px;color:#e5e7eb;font-family:Tajawal,sans-serif;font-size:.8rem}'+
 '.tb-meta{font-size:.82rem;color:#cbd5e1;font-family:Tajawal,sans-serif}'+
-'.tb-cite{margin:12px 0 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:10px 13px;border-radius:12px;line-height:1.8;font-size:.78rem;font-family:Tajawal,sans-serif}'+
+'.tb-cite{margin:8px 0 0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8px 10px;border-radius:12px;line-height:1.65;font-size:.7rem;font-family:Tajawal,sans-serif}'+
 '.tb-cite a{color:#f4d58d}'+
 '.tb-sheikhs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0}'+
 '.tb-card{display:flex;flex-direction:column;gap:4px;text-align:right;border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:16px 15px;background:var(--panel-card-bg,rgba(255,255,255,.06));color:inherit;cursor:pointer;font-family:Tajawal,sans-serif}'+
@@ -171,7 +174,7 @@ function tbCarToggle(){if(!audio||!audio.src)return;if(audio.paused)audio.play()
 function openCar(){if(!window.RafiqCar)return;RafiqCar.open({audio:audio,getState:tbCarState,prev:function(){stepEp(-1)},next:function(){stepEp(1)},toggle:tbCarToggle})}
 
 function openSheikh(id){
-  curSheikh=id;view='sheikh';ser='all';query='';page=0;
+  curSheikh=id;view='sheikh';ser='all';query='';page=0;rememberSheikh(id);
   var sh=sheikh();if(!sh)return;
   renderList();
   var idx=document.getElementById('tbIndex');if(idx)idx.hidden=false;
@@ -184,9 +187,9 @@ function ensureUI(){
   var p=document.createElement('section');p.id='tarbeya';p.className='container page';
   p.innerHTML='<div class="tb-wrap"><div class="tb-nav"><button class="tb-back" type="button" id="tbBack">🏠 الرئيسية</button><button class="tb-back tb-idx" type="button" id="tbIndex" hidden>📑 الفهرس</button></div>'+
     '<header class="tb-head"><div class="tb-em">📚</div><h1>رفيق التطوير</h1>'+
-    '<p>مكتبة صوتية لأشهر الدعاة والمحاضرين: د. إبراهيم الفقي (الطريق إلى النجاح)، د. راغب السرجاني (الخلافة الراشدة، السيرة، الأندلس من الفتح إلى السقوط، الحروب الصليبية، التتار، فلسطين)، د. طارق السويدان (السيرة، قصص الأنبياء، عمر بن الخطاب، خالد بن الوليد، تاريخ القدس)، د. محمد الغليظ (فضفضة الأحد، تخيل، الخطة 248، وسلسلة للكبار فقط)، د. عمر عبد الكافي (صفوة الصفوة، الموسوعة الصوتية، الوعد الحق، الدار الآخرة، عجائب القلوب، والأحاديث القدسية)، د. محمد العريفي (استمتع بحياتك، وموسوعة المحاضرات والدروس)، د. جاسم المطوع (بيوت النبي ﷺ، أسرار البيوت، إدارة الوقت العائلي، والاستشارات الزوجية)، ود. هالة سمير (بيوت منورة بمواسمه الثلاثة). اختر المحاضر ليظهر لك كل حلقاته — استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
+    '<p>اختر المحاضر ليظهر لك كل حلقاته: استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
     '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
-    '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت (Internet Archive)</a>. ملفات الصوت تُشغَّل وتُنزَّل من المصدر مباشرة ولا تُضمَّن في تحديث التطبيق.</div></header>'+
+    '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت</a> — الملفات تُشغَّل وتُنزَّل من المصدر مباشرة.</div></header>'+
     '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
     '<div id="tbBody"></div>'+
     '<div class="tb-status" id="tbStatus" aria-live="polite"></div>'+
@@ -200,7 +203,7 @@ function ensureUI(){
     if(typeof shPg==='function')shPg('mainApp');
   });
   document.getElementById('tbIndex').addEventListener('click',function(){
-    view='home';curSheikh=null;ser='all';query='';page=0;
+    view='home';curSheikh=null;ser='all';query='';page=0;rememberSheikh('');
     this.hidden=true;renderHome();window.scrollTo({top:0,left:0,behavior:'auto'});
   });
   document.getElementById('tbCarBtn').addEventListener('click',openCar);
@@ -236,6 +239,7 @@ function ensureUI(){
 
 window.openTarbeya=function(){
   try{ensureUI()}catch(e){if(window.console)console.error('[tarbeya]',e)}
+  try{var _last=savedSheikh();if(_last&&view!=='sheikh')openSheikh(_last)}catch(e){}
   if(typeof shPg==='function')shPg('tarbeya');
 };
 document.addEventListener('click',function(e){
