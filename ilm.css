@@ -563,8 +563,8 @@ html[data-theme="dark"] .hero h1{color:var(--gold-2)!important;-webkit-text-fill
    ترويسة مبسّطة لصفحات السيرة وقصص الأنبياء والفقه:
    زر «الفهرس» + زر «الرئيسية» فقط (بدون الشرائط الثلاثة)
    ============================================================ */
-html[data-ilm-page]:not([data-ilm-page="home"]) .topbar{display:none!important}
-html[data-ilm-page]:not([data-ilm-page="home"]) #app{padding-top:12px}
+html[data-ilm-page="seerah"] .topbar,html[data-ilm-page="anbiya"] .topbar,html[data-ilm-page="fiqh"] .topbar{display:none!important}
+html[data-ilm-page="seerah"] #app,html[data-ilm-page="anbiya"] #app,html[data-ilm-page="fiqh"] #app{padding-top:12px}
 .book-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .book-head .vh-txt{flex:1 1 150px;min-width:0;text-align:center}
 .book-head .back,.book-head .mini{margin-inline-start:0;display:inline-flex;align-items:center;gap:6px;font-weight:800;min-height:38px}
