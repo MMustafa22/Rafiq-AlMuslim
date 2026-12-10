@@ -29,7 +29,7 @@ body:not(.dark-mode) .mp-reciter-btn:hover{color:#3f2b73;border-color:rgba(139,9
 .home-tile.t-ibtihalat{--tile-c:rgba(244,114,182,.6);--tile-bg:rgba(244,114,182,.16);--tile-glow:rgba(244,114,182,.45);border-color:rgba(244,114,182,.32);background:linear-gradient(165deg,rgba(244,114,182,.11),var(--bg-glass) 62%)}
 .home-tile.t-ibtihalat .ht-label{color:#f9a8d4;font-weight:800}
 
-.home-tile.t-salah{--tile-c:rgba(34,197,94,.6);--tile-bg:rgba(34,197,94,.14);--tile-glow:rgba(34,197,94,.45);border-color:rgba(34,197,94,.3);background:linear-gradient(165deg,rgba(34,197,94,.1),var(--bg-glass) 62%)}
+
 .home-tile.t-ayah{--tile-c:rgba(168,85,247,.6);--tile-bg:rgba(168,85,247,.14);--tile-glow:rgba(168,85,247,.45);border-color:rgba(168,85,247,.3);background:linear-gradient(165deg,rgba(168,85,247,.1),var(--bg-glass) 62%)}
 
 .home-tile.t-nawawi{--tile-c:rgba(96,165,250,.6);--tile-bg:rgba(96,165,250,.14);--tile-glow:rgba(96,165,250,.45);border-color:rgba(96,165,250,.3);background:linear-gradient(165deg,rgba(96,165,250,.1),var(--bg-glass) 62%)}
