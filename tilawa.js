@@ -8,8 +8,8 @@
   var statsKey = 'rfq_tilawa_v1';
 
   var st = {
-    s: 0, a: 1, count: 1, hidden: false, listening: false,
-    manualStop: false, selfMode: !SR, marked: {}, rec: null, finalText: '', restarts: 0
+    s: 0, a: 1, mode: '5', hidden: false, listening: false,
+    manualStop: false, selfMode: !SR, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0
   };
 
   function toast(msg) {
@@ -88,13 +88,68 @@
     return map;
   }
 
+  /* ===== نطاق التلاوة: 5 آيات / صفحة / صفحتان / ربع حزب ===== */
+  var PK = window.RFQ_PAGE_KEYS || [];
+  var ORD = [], POS = {}, PAGE_OF = {}, built = false;
+  var JUZ_START = [1, 22, 42, 62, 82, 102, 121, 142, 161, 181, 201, 221, 241, 261, 281, 301, 321, 341, 361, 381, 401, 421, 441, 461, 481, 501, 521, 541, 561, 581];
+  function buildOrd() {
+    if (built || !PK.length) return;
+    built = true;
+    for (var p = 0; p < PK.length; p++) {
+      for (var i = 0; i < PK[p].length; i++) {
+        var k = PK[p][i][0] + ':' + PK[p][i][1];
+        if (POS[k] == null) { POS[k] = ORD.length; ORD.push([PK[p][i][0], PK[p][i][1]]); PAGE_OF[k] = p + 1; }
+      }
+    }
+  }
+  /* آخر صفحة في ربع الحزب الذي تقع فيه هذه الصفحة (حدود تقريبية على أجزاء المصحف) */
+  function quarterEndPage(page) {
+    var j = 0;
+    for (var i = JUZ_START.length - 1; i >= 0; i--) { if (page >= JUZ_START[i]) { j = i; break; } }
+    var start = JUZ_START[j], end = JUZ_START[j + 1] || (PK.length + 1);
+    var step = (end - start) / 4;
+    var qi = Math.min(3, Math.max(0, Math.floor((page - start) / step)));
+    return Math.min(PK.length, Math.max(page, Math.round(start + step * (qi + 1)) - 1));
+  }
+  function endKeyPos(page) {
+    var row = PK[page - 1]; if (!row || !row.length) return null;
+    var k = row[row.length - 1];
+    return POS[k[0] + ':' + k[1]];
+  }
+  function rangePos() {
+    buildOrd();
+    if (!ORD.length) return null;
+    var sn = st.s + 1;
+    var key = sn + ':' + st.a, pos = POS[key];
+    if (pos == null) {
+      for (var i = st.a; i >= 1; i--) { if (POS[sn + ':' + i] != null) { pos = POS[sn + ':' + i]; break; } }
+    }
+    if (pos == null) return null;
+    if (st.mode === '5') return { from: pos, to: Math.min(ORD.length - 1, pos + 4) };
+    var page = PAGE_OF[key] || PAGE_OF[ORD[pos][0] + ':' + ORD[pos][1]] || 1;
+    var endPage = st.mode === 'page' ? page : st.mode === '2pages' ? page + 1 : quarterEndPage(page);
+    endPage = Math.min(PK.length, Math.max(page, endPage));
+    var last = endKeyPos(endPage);
+    if (last == null || last < pos) last = pos;
+    return { from: pos, to: last };
+  }
+
   /* ===== عرض الآيات ===== */
   function ayahList() {
     var out = [];
-    var s = Q[st.s]; if (!s) return out;
-    for (var k = 0; k < st.count; k++) {
-      var idx = st.a - 1 + k;
-      if (idx < s.ayahs.length) out.push({ text: s.ayahs[idx], n: idx + 1 });
+    var r = rangePos();
+    if (!r) {
+      var s0 = Q[st.s]; if (!s0) return out;
+      for (var k = 0; k < 5; k++) {
+        var idx = st.a - 1 + k; if (idx >= s0.ayahs.length) break;
+        out.push({ text: s0.ayahs[idx], n: idx + 1, s: st.s + 1, name: s0.name });
+      }
+      return out;
+    }
+    for (var i = r.from; i <= r.to; i++) {
+      var kk = ORD[i], ss = Q[kk[0] - 1]; if (!ss) continue;
+      var t = ss.ayahs[kk[1] - 1]; if (t == null) continue;
+      out.push({ text: t, n: kk[1], s: kk[0], name: ss.name });
     }
     return out;
   }
@@ -110,9 +165,14 @@
       }).join(' ');
       return '<div class="ayah">' + inner + ' <span class="num">' + Number(a.n) + '</span></div>';
     }).join('');
-    $('swRange').textContent = 'سورة ' + Q[st.s].name + ' — الآية ' + Number(st.a) +
-      (st.count > 1 ? ' إلى ' + Number(st.a + list.length - 1) : '') +
-      ' • ' + Number(e) + ' كلمة';
+    var f = list[0], l = list[list.length - 1];
+    var label = '—';
+    if (f && l) {
+      label = f.s === l.s
+        ? 'سورة ' + f.name + ' — الآية ' + Number(f.n) + (list.length > 1 ? ' إلى ' + Number(l.n) : '')
+        : 'من ' + f.name + ' ' + Number(f.n) + ' إلى ' + l.name + ' ' + Number(l.n);
+    }
+    $('swRange').textContent = label + ' • ' + Number(e) + ' كلمة';
   }
   function expectedWords() {
     var out = [];
@@ -225,8 +285,9 @@
     rec.lang = 'ar-SA';
     rec.continuous = true;
     rec.interimResults = true;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 3;
     st.finalText = '';
+    st.chunks = [];
     st.listening = true;
     $('swMic').classList.add('on');
     $('swMicIcon').textContent = '⏹';
@@ -239,8 +300,11 @@
       var interim = '';
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var r = ev.results[i];
-        if (r.isFinal) st.finalText += ' ' + r[0].transcript;
-        else interim += r[0].transcript;
+        if (r.isFinal) {
+          var alts = [];
+          for (var j = 0; j < r.length && j < 3; j++) alts.push(r[j].transcript);
+          if (alts.length) { st.chunks.push(alts); st.finalText += ' ' + alts[0]; }
+        } else interim += r[0].transcript;
       }
       $('swLive').textContent = (st.finalText + ' ' + interim).trim().slice(-180);
     };
@@ -280,8 +344,20 @@
     $('swMicLbl').textContent = 'ابدأ';
     $('swListen').textContent = 'انتهى التسميع. النتيجة بالأسفل.';
     var text = st.finalText.trim();
-    if (!text) { toast('لم أسمع كلامًا — جرّب مرة أخرى'); return; }
-    var res = evaluate(text);
+    if (!text && !st.chunks.length) { toast('لم أسمع كلامًا — جرّب مرة أخرى'); return; }
+    /* نجرّب كل بدائل المحرك ونأخذ أعلى دقة — يفهم التلاوة أفضل */
+    var cands = [], maxAlt = 1;
+    st.chunks.forEach(function (c) { if (c.length > maxAlt) maxAlt = c.length; });
+    for (var ai = 0; ai < maxAlt; ai++) {
+      var t = st.chunks.map(function (c) { return c[ai] || c[0]; }).join(' ');
+      if (t.trim()) cands.push(t);
+    }
+    if (!cands.length) cands.push(text);
+    var res = evaluate(cands[0]);
+    for (var ci = 1; ci < cands.length; ci++) {
+      var r2 = evaluate(cands[ci]);
+      if (r2.acc > res.acc) res = r2;
+    }
     paint(res);
     showResult(res);
     vibrate(res.acc >= 85 ? 40 : 15);
@@ -309,7 +385,7 @@
   function clampAyah() {
     var s = Q[st.s];
     var max = s.ayahs.length;
-    st.a = Math.min(Math.max(1, parseInt($('swAyah').value, 10) || 1), Math.max(1, max - st.count + 1));
+    st.a = Math.min(Math.max(1, parseInt($('swAyah').value, 10) || 1), max);
     $('swAyah').value = st.a;
   }
   function bind() {
@@ -322,8 +398,8 @@
       clampAyah(); renderText(); paint(null); $('swResult').style.display = 'none';
     });
     $('swCount').addEventListener('change', function () {
-      st.count = parseInt(this.value, 10) || 1;
-      clampAyah(); renderText(); paint(null); $('swResult').style.display = 'none';
+      st.mode = this.value;
+      renderText(); paint(null); $('swResult').style.display = 'none';
     });
     $('swHide').addEventListener('click', function () {
       st.hidden = !st.hidden;
@@ -347,9 +423,13 @@
       if (st.selfMode) toast('علّم الكلمات الخطأ ثم اضغط احسب'); else startListen();
     });
     $('swNext').addEventListener('click', function () {
-      var s = Q[st.s];
-      st.a = Math.min(st.a + st.count, Math.max(1, s.ayahs.length - st.count + 1));
-      $('swAyah').value = st.a;
+      var r = rangePos();
+      if (r) {
+        buildOrd();
+        var next = Math.min(r.to + 1, ORD.length - 1);
+        st.s = ORD[next][0] - 1; st.a = ORD[next][1];
+        $('swSurah').value = st.s; $('swAyah').value = st.a;
+      }
       renderText(); paint(null); $('swResult').style.display = 'none';
       document.querySelectorAll('#swText .w').forEach(function (w) { w.classList.remove('bad'); });
       window.scrollTo({ top: 0, behavior: 'smooth' });

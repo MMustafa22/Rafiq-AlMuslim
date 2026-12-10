@@ -31,9 +31,17 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spread{justify-content:space-between}
 .muted{color:var(--ink2);font-size:.85rem}
-select,input[type=number]{font-family:inherit;font-size:.9rem;color:var(--ink);background:rgba(255,255,255,.06);
-  border:1px solid var(--line2);border-radius:11px;padding:10px 12px;outline:none;min-width:0}
-select{flex:1}
+select,input[type=number]{font-family:inherit;font-size:.9rem;color:var(--ink);background-color:#101d31;
+  border:1px solid rgba(231,193,74,.3);border-radius:11px;padding:10px 12px;outline:none;min-width:0}
+select{flex:1;appearance:none;-webkit-appearance:none;padding-inline-end:30px;
+  background-image:linear-gradient(45deg,transparent 50%,#e7c14a 50%),linear-gradient(135deg,#e7c14a 50%,transparent 50%);
+  background-position:calc(0% + 16px) calc(50% + 2px),calc(0% + 21px) calc(50% + 2px);
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+select option{background-color:#101d31;color:#f1f5fb}
+select:focus,input[type=number]:focus{border-color:#e7c14a;box-shadow:0 0 0 3px rgba(231,193,74,.18)}
+html[data-rafiq-theme="light"] select,html[data-rafiq-theme="light"] input[type=number]{background-color:#fff8e6;color:#20170a;border-color:rgba(160,120,32,.45)}
+html[data-rafiq-theme="light"] select option{background-color:#fff8e6;color:#20170a}
+html[data-rafiq-theme="light"] select{background-image:linear-gradient(45deg,transparent 50%,#8a6408 50%),linear-gradient(135deg,#8a6408 50%,transparent 50%)}
 .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px}
 .field label{font-size:.75rem;color:var(--ink2);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;font-weight:900;font-size:.9rem;

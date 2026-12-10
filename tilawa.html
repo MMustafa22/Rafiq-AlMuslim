@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="stylesheet" href="./rafiq-fonts.css?v=1">
-<link rel="stylesheet" href="./tilawa.css?v=1">
+<link rel="stylesheet" href="./tilawa.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -39,12 +39,12 @@
         <input id="swAyah" type="number" min="1" value="1" inputmode="numeric">
       </div>
       <div class="field">
-        <label for="swCount">عدد الآيات</label>
+        <label for="swCount">مقدار التلاوة</label>
         <select id="swCount">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="5">5</option>
+          <option value="5">5 آيات</option>
+          <option value="page">صفحة</option>
+          <option value="2pages">صفحتان</option>
+          <option value="quarter">ربع حزب</option>
         </select>
       </div>
     </div>
@@ -97,6 +97,7 @@
   </div>
 </div>
 <div class="toast" id="swToast"></div>
+<script src="./data/quran-pages.js"></script>
 <script src="./data/quran-text.js?v=1"></script>
-<script src="./tilawa.js?v=1"></script>
+<script src="./tilawa.js?v=2"></script>
 </body></html>
