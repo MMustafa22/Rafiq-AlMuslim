@@ -67,3 +67,49 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice); else notice();
 })();
+
+/* ═══ أرقام إنجليزية في كل الواجهة (٠١٢٣ → 0123) ═══
+   يعمل على أي صفحة تحمّل هذا الملف. لا يلمس الحقول أو الأكواد. */
+(function () {
+  if (window.__rfqLatinDigits) return;
+  window.__rfqLatinDigits = true;
+  var MAP = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4', '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9', '\u06F0': '0', '\u06F1': '1', '\u06F2': '2', '\u06F3': '3', '\u06F4': '4', '\u06F5': '5', '\u06F6': '6', '\u06F7': '7', '\u06F8': '8', '\u06F9': '9' };
+  var RE = /[\u0660-\u0669\u06F0-\u06F9]/;
+  function fix(str) { return str.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) { return MAP[c]; }); }
+  function skip(el) {
+    if (!el) return true;
+    var tag = el.nodeType === 1 ? el.tagName : '';
+    return tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'NOSCRIPT';
+  }
+  function walk(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      if (RE.test(node.nodeValue) && !skip(node.parentNode)) node.nodeValue = fix(node.nodeValue);
+      return;
+    }
+    if (node.nodeType !== 1 || skip(node)) return;
+    var kids = node.childNodes;
+    for (var i = 0; i < kids.length; i++) walk(kids[i]);
+  }
+  function run() {
+    try { walk(document.body); } catch (e) {}
+    try { if (document.title && RE.test(document.title)) document.title = fix(document.title); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  window.addEventListener('pageshow', run);
+  try {
+    var pending = false;
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        if (m.type === 'characterData') {
+          if (RE.test(m.target.nodeValue) && !skip(m.target.parentNode)) m.target.nodeValue = fix(m.target.nodeValue);
+        } else {
+          for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+        }
+      }
+    });
+    var start = function () { try { mo.observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  } catch (e) {}
+})();
