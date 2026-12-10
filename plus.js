@@ -325,9 +325,12 @@
     }).join('');
   }
   function rpLoad() {
+    /* الأسبوع يبدأ السبت وينتهي الجمعة */
     var days = [];
-    for (var i = 6; i >= 0; i--) {
-      var d = addDays(new Date(), -i);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var start = addDays(today, -((today.getDay() + 1) % 7));
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(start, i);
       days.push({ key: dk(d), date: d, label: new Intl.DateTimeFormat('ar-EG', { weekday: 'narrow' }).format(d), p: 0, q: 0 });
     }
     report = { prayers: 0, pages: 0, days: 0, per: days };
@@ -357,7 +360,7 @@
           });
           rpRender();
           $('rpNote').textContent = report.prayers || report.pages
-            ? 'المصدر: سجل «الرفيق اليومي» في التطبيق — آخر 7 أيام.'
+            ? 'المصدر: سجل «الرفيق اليومي» في التطبيق — من السبت إلى الجمعة.'
             : 'لا يوجد سجل كافٍ بعد. سجّل صلواتك وقراءتك في «الرفيق اليومي» وستجد تقريرك هنا.';
           db.close();
         };
@@ -371,41 +374,10 @@
     else toast('النسخ غير متاح');
   });
 
-  /* ================= 7) المناسبات ================= */
-  var EVENTS = [
-    { key: 'ramadan', m: 9, d: 1, ic: '🌙', n: 'رمضان' },
-    { key: 'fitr', m: 10, d: 1, ic: '🎉', n: 'عيد الفطر' },
-    { key: 'arafah', m: 12, d: 9, ic: '🕋', n: 'يوم عرفة' },
-    { key: 'adha', m: 12, d: 10, ic: '🐑', n: 'عيد الأضحى' },
-    { key: 'newyear', m: 1, d: 1, ic: '🗓️', n: 'رأس السنة الهجرية' }
-  ];
-  function evFind() {
-    var found = {}, today = new Date(); today.setHours(0, 0, 0, 0);
-    for (var i = 0; i <= 420; i++) {
-      var d = addDays(today, i), h = hijri(d);
-      if (!h) continue;
-      EVENTS.forEach(function (e) {
-        if (!found[e.key] && h.m === e.m && h.d === e.d) found[e.key] = { e: e, date: d, h: h, left: i };
-      });
-      if (Object.keys(found).length === EVENTS.length) break;
-    }
-    return EVENTS.map(function (e) { return found[e.key]; }).filter(Boolean).sort(function (a, b) { return a.left - b.left; });
-  }
-  function evRender() {
-    var list = evFind();
-    if (!list.length) { $('evList').innerHTML = '<p class="muted">تعذّر حساب التواريخ على هذا الجهاز.</p>'; return; }
-    $('evList').innerHTML = list.map(function (x, i) {
-      var show = x.left === 0 ? 'اليوم' : (x.left === 1 ? 'غدًا' : Number(x.left) + ' يومًا');
-      return '<div class="ev' + (i === 0 ? ' next' : '') + '"><span class="ic">' + x.e.ic + '</span>' +
-        '<span class="nm">' + x.e.n + '<small>' + esc(fmtDate(x.date)) + ' • ' + Number(x.h.d) + ' ' + esc(hm(x.h.m)) + ' ' + Number(x.h.y) + ' هـ</small></span>' +
-        '<span class="cd"><b>' + Number(x.left) + '</b><span>' + esc(show === 'اليوم' || show === 'غدًا' ? show : 'يومًا') + '</span></span></div>';
-    }).join('');
-  }
-
   /* ================= بدء ================= */
   fillSurahs($('khSurah'));
   fillSurahs($('hfSurah'));
-  khPreview(); khRender(); hfRender(); chRender(); fsRender(); evRender(); rpLoad();
+  khPreview(); khRender(); hfRender(); chRender(); fsRender(); rpLoad();
 
   if (location.hash) {
     var target = document.querySelector(location.hash);
@@ -416,5 +388,5 @@
     if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  window.RFQ_PLUS = { report: report, fasts: fasts, events: evFind };
+  window.RFQ_PLUS = { report: report, fasts: fasts };
 })();

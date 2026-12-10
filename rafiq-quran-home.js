@@ -64,7 +64,7 @@
     ".rfq-more{position:relative;display:inline-block}" +
     "#rfqMorePanel{display:none;position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:50;min-width:210px;flex-direction:column;gap:6px;" +
     "padding:10px;border-radius:14px;background:var(--panel-bg,#0f1b2d);border:1px solid rgba(212,175,55,.4);box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
-    "#rfqMorePanel.open{display:flex}#rfqMorePanel .btn-icon,#rfqMorePanel label{width:100%;text-align:right;justify-content:flex-start}";
+    "#rfqMorePanel.open{display:flex}#rfqMorePanel .btn-icon,#rfqMorePanel label{width:100%;text-align:right;justify-content:flex-start;display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit}";
 
   function injectCss() {
     if ($("rfqHomeCss")) return;
@@ -120,6 +120,10 @@
         if (daily.indexOf(t) === -1) panel.appendChild(el); // يحتفظ بمستمعاته (تفويض الأحداث)
       }
     });
+    var tl = document.createElement("a");
+    tl.className = "btn-icon"; tl.href = "./tilawa.html"; tl.target = "_top";
+    tl.textContent = "🎙️ تصحيح التلاوة";
+    panel.appendChild(tl);
     tb.appendChild(wrap);
     btn.onclick = function (e) {
       e.stopPropagation();

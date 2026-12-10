@@ -3,9 +3,9 @@
 <meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="./rafiq-storage-shim.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>رفيق بلس — خواطر ومراجعة وتحدي وختمة</title>
+<title>رفيق بلس — أدوات يومية</title>
 <meta name="theme-color" content="#050b14">
-<meta name="description" content="خواطرك مع الآيات، مراجعة الحفظ الذكية، تحدي النجوم اليومي، تقويم صيام السنة، ختمة جماعية لأهلك، تقرير أسبوعي، وعد تنازلي للمناسبات.">
+<meta name="description" content="خواطرك مع الآيات، مراجعة الحفظ الذكية، تحدي النجوم اليومي، تقويم صيام السنة، ختمة جماعية لأهلك، وتقرير أسبوعي.">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -22,13 +22,7 @@
 
   <header class="hero">
     <h1>رفيق <span>بلس</span></h1>
-    <p>سبع أدوات تعمل معك كل يوم: خواطرك، مراجعة حفظك، نجوم أعمالك، صيام السنة، ختمة لأهلك، تقريرك، ومواعيدك.</p>
-    <div class="badges">
-      <span class="badge">مجاني</span>
-      <span class="badge g">يعمل أوفلاين</span>
-      <span class="badge g">بلا حساب</span>
-      <span class="badge">أرقام إنجليزية</span>
-    </div>
+    <p>ست أدوات تعمل معك كل يوم: خواطرك، مراجعة حفظك، نجوم أعمالك، صيام السنة، ختمة لأهلك، وتقريرك.</p>
   </header>
 
   <nav class="plus-grid" aria-label="الأدوات">
@@ -38,7 +32,6 @@
     <a href="#fasting"><span>🌙</span><b>صيام السنة</b><small>الاثنين والخميس</small></a>
     <a href="#khatma"><span>🤝</span><b>ختمة جماعية</b><small>وزّع 30 جزءًا</small></a>
     <a href="#report"><span>📊</span><b>تقرير أسبوعي</b><small>صلوات وصفحات</small></a>
-    <a href="#events"><span>⏳</span><b>المناسبات</b><small>عد تنازلي</small></a>
   </nav>
 
   <!-- ============ خواطري ============ -->
@@ -124,7 +117,7 @@
   <!-- ============ تقرير أسبوعي ============ -->
   <section class="card" id="report">
     <h2>📊 تقريرك الأسبوعي</h2>
-    <p class="muted" style="margin:0 0 10px">آخر 7 أيام: عدد الصلوات وصفحات القرآن من سجلّك في التطبيق.</p>
+    <p class="muted" style="margin:0 0 10px">أسبوعك من السبت إلى الجمعة: عدد الصلوات وصفحات القرآن من سجلّك في التطبيق.</p>
     <div class="kpi">
       <div><b id="rpPrayers">0</b><span>صلاة</span></div>
       <div><b id="rpPages">0</b><span>صفحة قرآن</span></div>
@@ -138,16 +131,9 @@
     <p class="muted" id="rpNote" style="margin:8px 0 0"></p>
   </section>
 
-  <!-- ============ المناسبات ============ -->
-  <section class="card" id="events">
-    <h2>⏳ العد التنازلي للمناسبات</h2>
-    <p class="muted" style="margin:0 0 10px">بتقويم أم القرى: رمضان، عيد الفطر، عرفة، عيد الأضحى، ورأس السنة الهجرية.</p>
-    <div id="evList" class="ev-list"></div>
-  </section>
-
-  <p class="muted" style="text-align:center;margin-top:18px">رفيق بلس — كل شيء يبقى على جهازك، بلا حساب وبلا إعلانات.</p>
+  <p class="muted" style="text-align:center;margin-top:18px">رفيق بلس — كل شيء يبقى على جهازك.</p>
 </div>
 <div class="toast" id="toast"></div>
 <script src="./data/quran-text.js?v=1"></script>
-<script src="./plus.js?v=1"></script>
+<script src="./plus.js?v=2"></script>
 </body></html>
