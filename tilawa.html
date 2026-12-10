@@ -1,0 +1,104 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="./rafiq-storage-shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تصحيح التلاوة — مسمّع ذكي</title>
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="اقرأ الآية بصوتك، والتطبيق يسمعك ويصحح كلماتك: أين أخطأت وأين نسيت، ونسبة دقتك في كل محاولة.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="stylesheet" href="./rafiq-fonts.css?v=1">
+<link rel="stylesheet" href="./tilawa.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./index.html"><span>→</span> الرئيسية</a>
+    <div class="brand"><span class="dot">🎙️</span> رفيق المسلم</div>
+  </div>
+
+  <header class="hero">
+    <h1>تصحيح <span>التلاوة</span> بالصوت</h1>
+    <p>اقرأ الآية بصوتك. التطبيق يسمعك، يقارن كلماتك بنص المصحف، ويقول لك: أين أخطأت، وأين نسيت كلمة، وما نسبة دقتك.</p>
+    <div class="badges">
+      <span class="badge">مجاني بالكامل</span>
+      <span class="badge g">نص المصحف داخل التطبيق</span>
+      <span class="badge g">أرقام إنجليزية</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>١) اختر ما تقرأ</h2>
+    <div class="row">
+      <div class="field" style="flex:2">
+        <label for="swSurah">السورة</label>
+        <select id="swSurah"></select>
+      </div>
+      <div class="field">
+        <label for="swAyah">من الآية</label>
+        <input id="swAyah" type="number" min="1" value="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="swCount">عدد الآيات</label>
+        <select id="swCount">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+    </div>
+    <p class="muted" id="swRange" style="margin:8px 0 0">—</p>
+  </div>
+
+  <div class="card">
+    <div class="row spread" style="margin-bottom:8px">
+      <h3 style="margin:0">٢) اقرأ بصوت واضح</h3>
+      <button class="btn ghost sm" id="swHide">إخفاء النص 👁</button>
+    </div>
+    <div id="swText"></div>
+    <div class="mic-wrap">
+      <button class="mic" id="swMic" aria-label="ابدأ التسميع"><span id="swMicIcon">🎙️</span><small id="swMicLbl">ابدأ</small></button>
+    </div>
+    <div class="listen" id="swListen">اضغط الميكروفون ثم اقرأ بهدوء وترتيل.</div>
+    <div class="live" id="swLive"></div>
+    <div class="note" id="swSupport" style="display:none"></div>
+  </div>
+
+  <div class="card" id="swResult" style="display:none">
+    <div class="row" style="align-items:flex-start;gap:14px">
+      <div class="ring" id="swRing" style="--p:0"><b id="swPct">0%<small>الدقة</small></b></div>
+      <div style="flex:1;min-width:170px">
+        <p class="verdict" id="swVerdict">—</p>
+        <p class="muted" id="swDetail" style="margin:0"></p>
+        <div class="chips" id="swChips"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="swAgain">↻ أعد المحاولة</button>
+      <button class="btn ghost" id="swNext">الآية التالية ›</button>
+      <button class="btn ghost sm" id="swCopy">نسخ النتيجة</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>حصيلتك</h3>
+    <div class="kpi">
+      <div><b id="swTries">0</b><span>محاولة</span></div>
+      <div><b id="swBest">0%</b><span>أفضل دقة</span></div>
+      <div><b id="swStreak">0</b><span>أيام متتابعة</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>كيف يعمل التصحيح؟</h3>
+    <p class="muted" style="margin:0 0 8px">التطبيق يستخدم محرّك التعرف على الصوت العربي الموجود في متصفحك (Chrome على أندرويد أو الكمبيوتر). يحوّل صوتك إلى كلمات، ثم يقارنها بكلمات الآية حرفًا بحرف مع تجاهل التشكيل، فيحدد الكلمات الصحيحة والقريبة والمنسية.</p>
+    <p class="muted" style="margin:0">🔒 صوتك لا يُرسل إلى خادمنا — لا يوجد خادم لنا. يعمل التحويل داخل المتصفح/النظام. ولو كان محرّك الصوت غير متاح، يتحول التطبيق إلى «التسميع الذاتي»: تضغط على الكلمة التي أخطأت فيها ليحسب دقتك.</p>
+  </div>
+</div>
+<div class="toast" id="swToast"></div>
+<script src="./data/quran-text.js?v=1"></script>
+<script src="./tilawa.js?v=1"></script>
+</body></html>
