@@ -40,8 +40,6 @@
       "html[data-rafiq-theme=\"light\"] #rfqDailyPanel .row button{border-color:rgba(163,120,19,.45);background:rgba(201,162,39,.18);color:#3b2c05}" +
       "html[data-rafiq-theme=\"light\"] #rfqDailyPanel .x{border-color:rgba(163,120,19,.45);background:rgba(201,162,39,.14);color:#3b2c05}" +
       "html[data-rafiq-theme=\"light\"] .hub-btn-daily .hub-ic{color:#8a6408}" +
-      "#rsDailyTime{width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(255,255,255,.06);color:inherit;font:700 .9rem Tajawal,sans-serif}" +
-      "html[data-rafiq-theme=\"light\"] #rsDailyTime{background:#fffdf8;color:#2b2115;border-color:rgba(163,120,19,.4)}";
     document.head.appendChild(st);
   }
 
@@ -212,38 +210,36 @@
   setInterval(function () { if (notifyOn()) showDaily(false); }, 60000);
   setTimeout(function () { if (notifyOn()) showDaily(false); }, 4000);
 
-  /* ---------- قسم في الإعدادات ---------- */
+  /* ---------- سطر داخل «الأذكار والإشعارات» ---------- */
   function injectSettings() {
     var box = document.querySelector(".rs-box");
-    if (!box || document.getElementById("rsDailySec")) return !!box;
-    var sec = document.createElement("details");
-    sec.className = "rs-sec";
-    sec.id = "rsDailySec";
-    sec.open = true;
-    sec.innerHTML = '<summary>🔔 آية وحديث اليوم</summary><div class="rs-in">' +
-      '<div class="rs-row"><span>🔔 إشعار يومي بالآية والحديث</span>' +
-      '<label class="rs-sw"><input type="checkbox" id="rsDailyToggle"' + (notifyOn() ? " checked" : "") + '><i></i></label></div>' +
-      '<div class="rs-row" style="flex-direction:column;align-items:stretch"><span>⏰ وقت الإشعار</span>' +
-      '<input id="rsDailyTime" type="time" value="' + (ls(TIME_KEY) || "08:30") + '"></div>' +
-      '<div class="rs-row" style="border:0"><span id="rsDailyState" style="font-size:.78rem;opacity:.8">' +
-      (notifyOn() ? "الإشعار مفعّل" : "الإشعار متوقف") + "</span></div></div>";
-    box.appendChild(sec);
+    if (!box) return false;
+    if (document.getElementById("rsDailyRow")) return true;
+    var target = null;
+    var secs = box.querySelectorAll("details.rs-sec");
+    for (var i = 0; i < secs.length; i++) {
+      var h = (secs[i].querySelector("summary") || {}).textContent || "";
+      if (h.indexOf("الأذكار") > -1 && h.indexOf("الإشعارات") > -1) { target = secs[i].querySelector(".rs-in"); break; }
+    }
+    if (!target) return false;
+    var row = document.createElement("div");
+    row.className = "rs-row";
+    row.id = "rsDailyRow";
+    row.innerHTML = '<span>🔔 إشعار آية وحديث اليوم</span>' +
+      '<label class="rs-sw"><input type="checkbox" id="rsDailyToggle"' + (notifyOn() ? " checked" : "") + '><i></i></label>';
+    target.appendChild(row);
 
-    var tg = sec.querySelector("#rsDailyToggle");
+    var tg = row.querySelector("#rsDailyToggle");
+    var label = row.querySelector("span");
     tg.addEventListener("change", async function () {
-      var st = sec.querySelector("#rsDailyState");
       if (tg.checked) {
         var r = await enableNotify();
-        st.textContent = r.msg;
+        label.textContent = r.ok ? "🔔 إشعار آية وحديث اليوم — مفعّل" : "🔔 " + r.msg;
         if (!r.ok) tg.checked = false;
       } else {
         ls(NOTIF_KEY, "off");
-        st.textContent = "الإشعار متوقف";
+        label.textContent = "🔔 إشعار آية وحديث اليوم";
       }
-    });
-    var tm = sec.querySelector("#rsDailyTime");
-    tm.addEventListener("change", function () {
-      if (tm.value) { ls(TIME_KEY, tm.value); sec.querySelector("#rsDailyState").textContent = "وقت الإشعار: " + tm.value; }
     });
     return true;
   }
