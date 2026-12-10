@@ -180,7 +180,7 @@
     var p = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (p !== "granted") return { ok: false, msg: "الإذن مرفوض من النظام" };
     ls(NOTIF_KEY, "on");
-    if (!ls(TIME_KEY)) ls(TIME_KEY, "8:30");
+    if (!ls(TIME_KEY)) ls(TIME_KEY, "08:30");
     showDaily(true);
     return { ok: true, msg: "تم تفعيل الإشعار اليومي" };
   }
@@ -241,7 +241,24 @@
         label.textContent = "🔔 إشعار آية وحديث اليوم";
       }
     });
+
+    var trow = document.createElement("div");
+    trow.className = "rs-row";
+    trow.id = "rsDailyTimeRow";
+    trow.innerHTML = '<span>⏰ وقت إشعار آية وحديث اليوم</span>' +
+      '<input id="rsDailyTime" class="rs-sel rs-time" type="time" value="' + hhmm(ls(TIME_KEY) || "08:30") + '">';
+    target.appendChild(trow);
+    var tm = trow.querySelector("#rsDailyTime");
+    tm.addEventListener("change", function () {
+      if (tm.value) ls(TIME_KEY, tm.value);
+    });
     return true;
+  }
+
+  function hhmm(v) {
+    var p = String(v).split(":");
+    var h = Number(p[0] || 8), m = Number(p[1] || 0);
+    return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m);
   }
 
   var mo = new MutationObserver(function () {
