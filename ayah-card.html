@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بطاقة آية — رفيق المسلم</title>
+<meta name="theme-color" content="#050b14">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon-32.png">
+<link rel="stylesheet" href="./rafiq-fonts.css?v=1">
+<script src="./rafiq-storage-shim.js"></script>
+<style>
+:root{--gold:#d4af37;--bg:#070e1a;--panel:#0f1b2d;--line:rgba(212,175,55,.35);--txt:#f8fafc;--muted:#9fb0c7}
+html[data-light]{--bg:#fbf7ee;--panel:#fffdf8;--line:rgba(163,120,19,.28);--txt:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Tajawal,system-ui,sans-serif;padding:16px 14px 40px}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-size:1.2rem;margin:0;color:var(--gold)}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:700;background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
+select,input{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font:700 .95rem Tajawal,sans-serif}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.act{flex:1 1 auto;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(212,175,55,.14);color:var(--txt);font:800 .9rem Tajawal,sans-serif;cursor:pointer;padding:0 14px}
+button.act.p{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+canvas{width:100%;height:auto;border-radius:14px;display:block;background:#0b1524}
+.hint{font-size:.76rem;color:var(--muted);line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🖼️ بطاقة آية</h1>
+    <a class="back" href="./index.html">→ الرئيسية</a>
+  </div>
+
+  <div class="card">
+    <div class="grid2">
+      <div><label for="surah">السورة</label><select id="surah"></select></div>
+      <div><label for="ayah">الآية</label><select id="ayah"></select></div>
+    </div>
+    <div class="row">
+      <button class="act" id="prev">◀ السابقة</button>
+      <button class="act" id="next">التالية ▶</button>
+    </div>
+    <div class="hint" id="status">جارٍ تحميل نص القرآن…</div>
+  </div>
+
+  <div class="card">
+    <canvas id="card" width="1080" height="1350" aria-label="معاينة بطاقة الآية"></canvas>
+    <div class="row">
+      <button class="act p" id="save">⬇ حفظ الصورة</button>
+      <button class="act" id="share">📤 مشاركة</button>
+      <button class="act" id="copy">📋 نسخ النص</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var LIGHT = (function(){ try { return localStorage.getItem("rm_theme") === "light"; } catch(e){ return false; } })();
+  if (LIGHT) document.documentElement.setAttribute("data-light","");
+
+  function clean(s){ return String(s||"").replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,"").replace(/^سُورَةُ\s*/,"").trim(); }
+  var surahSel = document.getElementById("surah"), ayahSel = document.getElementById("ayah");
+  var cv = document.getElementById("card"), ctx = cv.getContext("2d");
+  var data = null, sIdx = 0, aIdx = 0;
+
+  function ar(n){ return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+
+  function loadText(){
+    return new Promise(function(res){
+      if (window.RFQ_QURAN_TEXT) return res(window.RFQ_QURAN_TEXT);
+      var s = document.createElement("script");
+      s.src = "./data/quran-text.js?v=1";
+      s.onload = function(){ res(window.RFQ_QURAN_TEXT || []); };
+      s.onerror = function(){ res([]); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function fillAyahs(){
+    var s = data[sIdx], h = "";
+    for (var i = 1; i <= s.ayahs.length; i++) h += '<option value="' + i + '">' + ar(i) + "</option>";
+    ayahSel.innerHTML = h;
+    aIdx = 0; ayahSel.value = "1";
+    draw();
+  }
+
+  function wrapText(text, maxWidth, font){
+    ctx.font = font;
+    var words = text.split(/\s+/), lines = [], line = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function draw(){
+    if (!data || !data[sIdx]) return;
+    var s = data[sIdx], text = s.ayahs[aIdx] || "";
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#0a1727");
+    g.addColorStop(.55, "#0d1d31");
+    g.addColorStop(1, "#081322");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    var rg = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, W * .75);
+    rg.addColorStop(0, "rgba(212,175,55,.16)");
+    rg.addColorStop(1, "rgba(212,175,55,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(212,175,55,.75)"; ctx.lineWidth = 6;
+    ctx.strokeRect(34, 34, W - 68, H - 68);
+    ctx.strokeStyle = "rgba(212,175,55,.28)"; ctx.lineWidth = 2;
+    ctx.strokeRect(52, 52, W - 104, H - 104);
+
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#d4af37";
+    ctx.font = "600 46px Tajawal, sans-serif";
+    ctx.fillText("﷽", W / 2, 140);
+
+    var size = 62, font, lines;
+    for (;;) {
+      font = "700 " + size + "px Tajawal, sans-serif";
+      lines = wrapText(text, W - 220, font);
+      if (lines.length * (size * 1.55) <= H - 480 || size <= 34) break;
+      size -= 4;
+    }
+    ctx.font = font; ctx.fillStyle = "#f6f2e7";
+    ctx.direction = "rtl";
+    var lh = size * 1.55, startY = H / 2 - ((lines.length - 1) * lh) / 2;
+    for (var i = 0; i < lines.length; i++) ctx.fillText(lines[i], W / 2, startY + i * lh);
+
+    ctx.fillStyle = "#d4af37";
+    ctx.font = "700 38px Tajawal, sans-serif";
+    ctx.fillText("سورة " + clean(s.name) + " — الآية " + ar(aIdx + 1), W / 2, H - 160);
+
+    ctx.fillStyle = "rgba(248,250,252,.55)";
+    ctx.font = "600 28px Tajawal, sans-serif";
+    ctx.fillText("رفيق المسلم · رفيقك اليومي", W / 2, H - 96);
+  }
+
+  function fileName(){
+    return "ayah-" + (sIdx + 1) + "-" + (aIdx + 1) + ".png";
+  }
+
+  function toBlob(){
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, "image/png"); });
+  }
+
+  function saveFile(blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName();
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  document.getElementById("save").onclick = async function(){
+    var b = await toBlob();
+    if (b) saveFile(b);
+  };
+
+  document.getElementById("share").onclick = async function(){
+    var b = await toBlob();
+    if (!b) return;
+    var f = new File([b], fileName(), { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: "بطاقة آية", text: "من رفيق المسلم" }); return; } catch (e) {}
+    }
+    saveFile(b);
+    document.getElementById("status").textContent = "المشاركة غير متاحة هنا — نُزّلت الصورة بدلًا منها.";
+  };
+
+  document.getElementById("copy").onclick = async function(){
+    if (!data) return;
+    var s = data[sIdx], txt = s.ayahs[aIdx] + " ﴿" + ar(aIdx + 1) + "﴾ سورة " + s.name;
+    try { await navigator.clipboard.writeText(txt); document.getElementById("status").textContent = "📋 تم نسخ الآية"; }
+    catch (e) { document.getElementById("status").textContent = "تعذّر النسخ"; }
+  };
+
+  surahSel.onchange = function(){ sIdx = Number(surahSel.value) - 1; fillAyahs(); };
+  ayahSel.onchange = function(){ aIdx = Number(ayahSel.value) - 1; draw(); };
+  document.getElementById("prev").onclick = function(){ if (aIdx > 0) { aIdx--; ayahSel.value = String(aIdx + 1); draw(); } };
+  document.getElementById("next").onclick = function(){ if (data && aIdx < data[sIdx].ayahs.length - 1) { aIdx++; ayahSel.value = String(aIdx + 1); draw(); } };
+
+  loadText().then(function(d){
+    data = d || [];
+    if (!data.length) { document.getElementById("status").textContent = "تعذّر تحميل نص القرآن — تأكد من الاتصال أول مرة."; return; }
+    var h = "";
+    for (var i = 0; i < data.length; i++) h += '<option value="' + (i + 1) + '">' + clean(data[i].name) + "</option>";
+    surahSel.innerHTML = h;
+    document.getElementById("status").textContent = "اختر السورة والآية، ثم احفظ البطاقة أو شاركها.";
+    try {
+      var saved = JSON.parse(localStorage.getItem("rfq_ayah_card_pos") || "null");
+      if (saved && data[saved.s - 1]) { sIdx = saved.s - 1; surahSel.value = String(saved.s); }
+    } catch (e) {}
+    fillAyahs();
+    document.fonts && document.fonts.ready && document.fonts.ready.then(draw);
+  });
+})();
+</script>
+</body>
+</html>

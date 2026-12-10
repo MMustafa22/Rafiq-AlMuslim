@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>سجل صلواتي — رفيق المسلم</title>
+<meta name="theme-color" content="#050b14">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon-32.png">
+<link rel="stylesheet" href="./rafiq-fonts.css?v=1">
+<script src="./rafiq-storage-shim.js"></script>
+<style>
+:root{--gold:#d4af37;--bg:#070e1a;--panel:#0f1b2d;--line:rgba(212,175,55,.35);--txt:#f8fafc;--muted:#9fb0c7}
+html[data-light]{--bg:#fbf7ee;--panel:#fffdf8;--line:rgba(163,120,19,.28);--txt:#1f2937;--muted:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Tajawal,system-ui,sans-serif;padding:16px 14px 40px;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-size:1.25rem;margin:0;color:var(--gold)}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:700;background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:.98rem;color:var(--gold)}
+.date{font-size:.82rem;color:var(--muted);margin:-4px 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.15)}
+.row:last-child{border:0}
+.row .n{font-weight:800;font-size:.95rem}
+.btns{display:flex;gap:6px}
+.btns button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:10px;padding:7px 10px;font:700 .78rem Tajawal,sans-serif;cursor:pointer;min-width:44px}
+.btns button.on{background:rgba(74,222,128,.22);border-color:rgba(74,222,128,.7);color:#bbf7d0}
+.btns button.on-late{background:rgba(251,191,36,.22);border-color:rgba(251,191,36,.7);color:#fde68a}
+.btns button.on-miss{background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.65);color:#fecaca}
+html[data-light] .btns button.on{color:#065f46}
+html[data-light] .btns button.on-late{color:#92400e}
+html[data-light] .btns button.on-miss{color:#991b1b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:rgba(212,175,55,.1);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+.stat b{display:block;font-size:1.2rem;color:var(--gold)}
+.stat span{font-size:.72rem;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:.72rem}
+.day i{display:block;font-style:normal;font-size:.95rem;margin-bottom:2px}
+.day.full{background:rgba(74,222,128,.18);border-color:rgba(74,222,128,.55)}
+.day.part{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5)}
+.day.none{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4)}
+.qada{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.qada button{border:1px solid var(--line);background:rgba(212,175,55,.12);color:var(--txt);border-radius:10px;padding:8px 12px;font:700 .8rem Tajawal,sans-serif;cursor:pointer}
+.hint{font-size:.76rem;color:var(--muted);line-height:1.7;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🕌 سجل صلواتي</h1>
+    <a class="back" href="./index.html">→ الرئيسية</a>
+  </div>
+
+  <div class="card">
+    <h2>اليوم</h2>
+    <div class="date" id="todayDate">—</div>
+    <div id="prayers"></div>
+  </div>
+
+  <div class="card">
+    <h2>ملخّص</h2>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">٠</b><span>أيام متتابعة</span></div>
+      <div class="stat"><b id="stWeek">٠</b><span>صلوات هذا الأسبوع</span></div>
+      <div class="stat"><b id="stQada">٠</b><span>فائتة متبقية</span></div>
+    </div>
+    <div class="hint">«فائتة» = صلاة سجّلتها «لم أصلِّ». لو قضيتها اضغط الزر تحت.</div>
+    <div class="qada" id="qadaBtns"></div>
+  </div>
+
+  <div class="card">
+    <h2>آخر ٧ أيام</h2>
+    <div class="week" id="week"></div>
+  </div>
+
+  <div class="card">
+    <h2>ملاحظة</h2>
+    <div class="hint">بياناتك محفوظة على جهازك فقط. لا حساب ولا إرسال لأي مكان.</div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var KEY = "rfq_salah_log_v1";
+  var NAMES = [["fajr","الفجر"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
+  var LIGHT = (function(){ try { return localStorage.getItem("rm_theme") === "light"; } catch(e){ return false; } })();
+  if (LIGHT) document.documentElement.setAttribute("data-light","");
+
+  function ar(n){ return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function key(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)||"{}")||{}; } catch(e){ return {}; } }
+  function save(o){ try { localStorage.setItem(KEY,JSON.stringify(o)); } catch(e){} }
+
+  function hijri(){
+    try {
+      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+    } catch(e){ return ""; }
+  }
+  function greg(){
+    try { return new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date()); } catch(e){ return ""; }
+  }
+
+  var db = load(), today = key(new Date());
+
+  function dayRec(dk){ return db[dk] || (db[dk] = {}); }
+
+  function statusOf(v){ return v === "done" ? 1 : v === "late" ? 0.5 : 0; }
+
+  function countQada(){
+    var n = 0;
+    Object.keys(db).forEach(function(d){
+      NAMES.forEach(function(p){ if (db[d][p[0]] === "miss") n++; });
+    });
+    return n;
+  }
+
+  function renderToday(){
+    document.getElementById("todayDate").textContent = greg() + (hijri() ? " — " + hijri().replace(/\s*هـ$/,"") + " هـ" : "");
+    var rec = dayRec(today), box = document.getElementById("prayers"), h = "";
+    NAMES.forEach(function(p){
+      var v = rec[p[0]] || "";
+      h += '<div class="row"><div class="n">' + p[1] + '</div><div class="btns" data-p="' + p[0] + '">' +
+        '<button data-v="done" class="' + (v==="done"?"on":"") + '" title="صلّيتها في وقتها">✔ صلّيت</button>' +
+        '<button data-v="late" class="' + (v==="late"?"on-late":"") + '" title="صلّيتها بعد الوقت">⏰ متأخرة</button>' +
+        '<button data-v="miss" class="' + (v==="miss"?"on-miss":"") + '" title="لم أصلِّها">✖ فائتة</button>' +
+        '</div></div>';
+    });
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll(".btns"), function(g){
+      var p = g.getAttribute("data-p");
+      g.addEventListener("click", function(ev){
+        var b = ev.target.closest("button"); if (!b) return;
+        var v = b.getAttribute("data-v");
+        var r = dayRec(today);
+        r[p] = (r[p] === v) ? "" : v;
+        if (!r[p]) delete r[p];
+        save(db);
+        renderAll();
+      });
+    });
+  }
+
+  function renderStats(){
+    var streak = 0, d = new Date();
+    for (;;) {
+      var k = key(d), rec = db[k] || {};
+      var full = NAMES.every(function(p){ return rec[p[0]] === "done" || rec[p[0]] === "late"; });
+      if (!full) break;
+      streak++;
+      d.setDate(d.getDate() - 1);
+      if (streak > 400) break;
+    }
+    var week = 0;
+    for (var i = 0; i < 7; i++) {
+      var dd = new Date(); dd.setDate(dd.getDate() - i);
+      var rec = db[key(dd)] || {};
+      NAMES.forEach(function(p){ var v = rec[p[0]]; if (v === "done" || v === "late") week++; });
+    }
+    document.getElementById("stStreak").textContent = ar(streak);
+    document.getElementById("stWeek").textContent = ar(week);
+    document.getElementById("stQada").textContent = ar(countQada());
+  }
+
+  function renderWeek(){
+    var box = document.getElementById("week"), h = "";
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var rec = db[key(d)] || {};
+      var done = 0;
+      NAMES.forEach(function(p){ done += statusOf(rec[p[0]]); });
+      var cls = done >= 5 ? "full" : done > 0 ? "part" : "none";
+      var nm = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"][d.getDay()];
+      h += '<div class="day ' + cls + '"><i>' + (done >= 5 ? "✅" : done > 0 ? "🟡" : "—") + "</i>" + nm + "</div>";
+    }
+    box.innerHTML = h;
+  }
+
+  function renderQada(){
+    var box = document.getElementById("qadaBtns");
+    var q = countQada();
+    if (!q) { box.innerHTML = '<div class="hint">لا فائتات مسجّلة. الحمد لله.</div>'; return; }
+    box.innerHTML = '<button id="qadaOne">قضيت فائتة (−١)</button><button id="qadaAll">مسح كل الفائتات</button>';
+    document.getElementById("qadaOne").onclick = function(){
+      var keys = Object.keys(db).sort();
+      for (var i = 0; i < keys.length; i++) {
+        for (var j = 0; j < NAMES.length; j++) {
+          if (db[keys[i]][NAMES[j][0]] === "miss") { db[keys[i]][NAMES[j][0]] = "done"; save(db); renderAll(); return; }
+        }
+      }
+    };
+    document.getElementById("qadaAll").onclick = function(){
+      if (!confirm("تحويل كل الفائتات إلى «صلّيت»؟")) return;
+      Object.keys(db).forEach(function(d){ NAMES.forEach(function(p){ if (db[d][p[0]] === "miss") db[d][p[0]] = "done"; }); });
+      save(db); renderAll();
+    };
+  }
+
+  function renderAll(){ renderToday(); renderStats(); renderWeek(); renderQada(); }
+  renderAll();
+})();
+</script>
+</body>
+</html>
