@@ -51,7 +51,8 @@
     "#rfqAdl .x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;cursor:pointer}" +
     "#rfqAdl .card{background:#16233a;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:12px;margin-bottom:12px}" +
     "#rfqAdl label{display:block;font-size:.82rem;opacity:.85;margin-bottom:6px}" +
-    "#rfqAdl select{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:#0f1b2d;color:#f1f5f9;font-family:inherit;font-size:.95rem}" +
+    "#rfqAdl select{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:#0f1b2d;color:#f1f5f9;font-family:inherit;font-size:.95rem;color-scheme:dark}" +
+    "#rfqAdl select option{background:#0f1b2d;color:#f1f5f9}" +
     "#rfqAdl .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:280px;overflow-y:auto;margin-top:10px;padding:2px}" +
     "#rfqAdl .s{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e8eef7;border-radius:10px;padding:7px 4px;font:700 .78rem Tajawal,sans-serif;cursor:pointer;line-height:1.25;text-align:center}" +
     "#rfqAdl .s.on{background:rgba(212,175,55,.28);border-color:#d4af37;color:#fff}" +
@@ -70,7 +71,8 @@
     "body:not(.dark-mode) #rfqAdl{background:rgba(248,246,240,.98)}" +
     "body:not(.dark-mode) #rfqAdl .b{color:#1f2937}" +
     "body:not(.dark-mode) #rfqAdl .card{background:#fffdf8;border-color:rgba(163,120,19,.3)}" +
-    "body:not(.dark-mode) #rfqAdl select{background:#fffdf8;color:#1f2937;border-color:rgba(163,120,19,.35)}" +
+    "body:not(.dark-mode) #rfqAdl select{background:#fffdf8;color:#1f2937;border-color:rgba(163,120,19,.35);color-scheme:light}" +
+    "body:not(.dark-mode) #rfqAdl select option{background:#fffdf8;color:#1f2937}" +
     "body:not(.dark-mode) #rfqAdl .s{background:#fff;color:#374151;border-color:rgba(163,120,19,.25)}" +
     "body:not(.dark-mode) #rfqAdl .s.on{background:rgba(212,175,55,.3);color:#3b2c05}" +
     "body:not(.dark-mode) #rfqAdl button.act{color:#3b2c05}";

@@ -20,7 +20,10 @@ h1{font-size:1.2rem;margin:0;color:var(--gold)}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.86rem;font-weight:700;background:var(--panel)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:.8rem;color:var(--muted);margin:0 0 6px}
-select,input{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font:700 .95rem Tajawal,sans-serif}
+select,input{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 .95rem Tajawal,sans-serif;color-scheme:dark}
+select option,select optgroup{background:var(--panel);color:var(--txt)}
+html[data-light] select,html[data-light] input{color-scheme:light}
+html[data-light] select option,html[data-light] select optgroup{background:#fffdf8;color:#1f2937}
 .grid2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 button.act{flex:1 1 auto;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(212,175,55,.14);color:var(--txt);font:800 .9rem Tajawal,sans-serif;cursor:pointer;padding:0 14px}
