@@ -85,7 +85,8 @@ if(mainApp&&!document.getElementById('dailyApp')){
     dailyTile.innerHTML='<span class="ht-star">✦</span><span class="ht-icon" aria-hidden="true">🪷</span><span class="ht-label">الرفيق اليومي</span>';
     dailyTile.setAttribute('aria-label','افتح الرفيق اليومي لمتابعة صلواتك وأورادك وتقييم اليوم');
     dailyTile.addEventListener('click',()=>window.shPg?.('dailyApp'));
-    riyad.insertAdjacentElement('afterend',dailyTile); // الترتيب: أسماء الله، القرآن، رياض الصالحين، الرفيق اليومي، أذكار الصباح…
+    const nawawiTile=mainApp.querySelector('#btnNawawi');
+    (nawawiTile||riyad).insertAdjacentElement('afterend',dailyTile); // الترتيب: أسماء الله، القرآن، رياض الصالحين، الأربعين النووية، الرفيق اليومي، أذكار الصباح…
   }
   const p1=document.getElementById('p1'),p2=document.getElementById('p2'),p3=document.getElementById('p3');
   if(p1&&p2&&p3){
