@@ -36,7 +36,7 @@ canvas{width:100%;height:auto;border-radius:14px;display:block;background:#0b152
 <div class="wrap">
   <div class="top">
     <h1>🖼️ بطاقة آية</h1>
-    <a class="back" href="./index.html">→ الرئيسية</a>
+    <button class="back" id="btnHome">→ الرئيسية</button>
   </div>
 
   <div class="card">
@@ -212,5 +212,5 @@ canvas{width:100%;height:auto;border-radius:14px;display:block;background:#0b152
   });
 })();
 </script>
-</body>
+<script>document.getElementById("btnHome").onclick=function(){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"rfq:close"},"*");return}}catch(e){}location.href="./index.html"};</script></body>
 </html>

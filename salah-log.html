@@ -51,7 +51,7 @@ html[data-light] .btns button.on-miss{color:#991b1b}
 <div class="wrap">
   <div class="top">
     <h1>🕌 سجل صلواتي</h1>
-    <a class="back" href="./index.html">→ الرئيسية</a>
+    <button class="back" id="btnHome">→ الرئيسية</button>
   </div>
 
   <div class="card">
@@ -202,5 +202,5 @@ html[data-light] .btns button.on-miss{color:#991b1b}
   renderAll();
 })();
 </script>
-</body>
+<script>document.getElementById("btnHome").onclick=function(){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"rfq:close"},"*");return}}catch(e){}location.href="./index.html"};</script></body>
 </html>

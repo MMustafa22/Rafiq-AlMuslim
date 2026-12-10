@@ -1,0 +1,86 @@
+/* رفيق المسلم — أقسام داخلية بدون إعادة تحميل
+   تفتح الصفحة داخل إطار يغطي الشاشة، وزر «الرئيسية» جوّه الصفحة يقفل الإطار فقط.
+   فالرئيسية تفضل محمّلة كما هي، والرجوع فوري. */
+(function () {
+  "use strict";
+  if (window.__rfqSections) return;
+  window.__rfqSections = true;
+
+  var ov = null, frame = null, openUrl = "", pushed = false;
+
+  function css() {
+    if (document.getElementById("rfqSecCss")) return;
+    var st = document.createElement("style");
+    st.id = "rfqSecCss";
+    st.textContent =
+      ".rfq-sec{position:fixed;inset:0;z-index:9995;display:none;background:#070e1a}" +
+      ".rfq-sec.open{display:block}" +
+      ".rfq-sec iframe{width:100%;height:100%;border:0;display:block;background:#070e1a}" +
+      "html[data-rafiq-theme=\"light\"] .rfq-sec{background:#fbf7ef}" +
+      "html[data-rafiq-theme=\"light\"] .rfq-sec iframe{background:#fbf7ef}" +
+      "body.rfq-sec-open{overflow:hidden}";
+    document.head.appendChild(st);
+  }
+
+  function build() {
+    css();
+    ov = document.createElement("div");
+    ov.className = "rfq-sec";
+    ov.id = "rfqSecOverlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    frame = document.createElement("iframe");
+    frame.id = "rfqSecFrame";
+    frame.setAttribute("allow", "microphone; clipboard-write");
+    frame.title = "قسم رفيق المسلم";
+    ov.appendChild(frame);
+    document.body.appendChild(ov);
+  }
+
+  function open(url) {
+    if (!ov) build();
+    openUrl = url;
+    frame.src = url;
+    ov.classList.add("open");
+    document.body.classList.add("rfq-sec-open");
+    try {
+      if (!pushed) { history.pushState({ rfqSec: url }, "", "#" + url.replace(/\.html$/, "")); pushed = true; }
+    } catch (e) {}
+    frame.focus();
+  }
+
+  function close(fromHistory) {
+    if (!ov || !ov.classList.contains("open")) return;
+    ov.classList.remove("open");
+    document.body.classList.remove("rfq-sec-open");
+    frame.src = "about:blank";
+    openUrl = "";
+    if (pushed && !fromHistory) {
+      pushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      pushed = false;
+    }
+    try { document.querySelector(".home-tile") && document.querySelector(".home-tile").focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (d && (d.type === "rfq:close" || d === "rfq:close")) close(false);
+    if (d && d.type === "rfq:open" && d.url) open(String(d.url));
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-rfq-sec]") : null;
+    if (!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open(t.getAttribute("data-rfq-sec"));
+  }, true);
+
+  window.addEventListener("popstate", function () {
+    if (ov && ov.classList.contains("open")) { pushed = false; close(true); }
+  });
+
+  window.rfqSections = { open: open, close: close };
+})();
