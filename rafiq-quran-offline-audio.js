@@ -29,16 +29,24 @@
   }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
 
-  function global(name) {
-    try { if (window[name] !== undefined) return window[name]; } catch (e) {}
-    try { return (0, eval)(name); } catch (e) { return undefined; }
+  /* القرّاء والدوال معرّفة بـ const/function داخل صفحة القرآن، وليست على window.
+     لا نستخدم eval لأن سياسة الأمان (CSP) تمنعه، فنقرأ الأسماء مباشرة. */
+  function pick(name) {
+    try { if (window[name] !== undefined && window[name] !== null) return window[name]; } catch (e) {}
+    try {
+      if (name === "RECITERS" && typeof RECITERS !== "undefined") return RECITERS;
+      if (name === "SURAH_NAMES" && typeof SURAH_NAMES !== "undefined") return SURAH_NAMES;
+      if (name === "buildAudioUrl" && typeof buildAudioUrl !== "undefined") return buildAudioUrl;
+      if (name === "audioMirrors" && typeof audioMirrors !== "undefined") return audioMirrors;
+    } catch (e) {}
+    return undefined;
   }
   function env() {
     return {
-      reciters: global("RECITERS") || [],
-      names: global("SURAH_NAMES") || [],
-      build: global("buildAudioUrl"),
-      mirrors: global("audioMirrors")
+      reciters: pick("RECITERS") || [],
+      names: pick("SURAH_NAMES") || [],
+      build: pick("buildAudioUrl"),
+      mirrors: pick("audioMirrors")
     };
   }
 
@@ -165,11 +173,19 @@
     var e = env(), cands = [];
     try { if (e.mirrors) cands = e.mirrors(recId, n) || []; } catch (err) {}
     if (!cands.length && e.build) cands = [e.build(recId, n)];
-    for (var i = 0; i < cands.length && i < 4; i++) {
+    if (e.build) { var own = e.build(recId, n); if (own && cands.indexOf(own) < 0) cands.unshift(own); }
+    for (var i = 0; i < cands.length && i < 6; i++) {
       try {
         var res = await fetch(cands[i], { mode: "cors", credentials: "omit", cache: "no-store" });
-        if (res && (res.ok || res.type === "opaque")) return res;
+        if (res && res.ok && res.type !== "opaque") return res;
       } catch (err) {}
+    }
+    /* بعض الخوادم لا تسمح بالقراءة عبر CORS؛ نجلبها كطلب عادي ونحفظها كما هي */
+    for (var j = 0; j < cands.length && j < 3; j++) {
+      try {
+        var r2 = await fetch(cands[j], { mode: "no-cors", credentials: "omit", cache: "no-store" });
+        if (r2 && (r2.type === "opaque" || r2.ok)) return r2;
+      } catch (err2) {}
     }
     return null;
   }
@@ -193,14 +209,21 @@
       if (res) {
         var bytes = 0;
         try {
-          var clone = res.clone();
-          var buf = await clone.arrayBuffer();
-          bytes = buf.byteLength;
           var key = canonical(n);
           if (!key) throw new Error("no url");
-          await cache.put(key, new Response(buf, { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(bytes) } }));
-          mark(state.recId, n, bytes);
-          done++;
+          if (res.type === "opaque") {
+            /* استجابة غير مقروءة (لا CORS): تُحفظ كما هي ويعمل تشغيلها بدون إنترنت */
+            await cache.put(key, res);
+            mark(state.recId, n, 0);
+            done++;
+          } else {
+            var buf = await res.arrayBuffer();
+            bytes = buf.byteLength;
+            if (bytes < 3000) throw new Error("ملف صغير");
+            await cache.put(key, new Response(buf, { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(bytes) } }));
+            mark(state.recId, n, bytes);
+            done++;
+          }
         } catch (err) { failed++; }
       } else failed++;
       setBar((i + 1) / list.length * 100);
@@ -227,9 +250,15 @@
     setStatus("🗑 تم حذف الصوت المحمّل لهذا القارئ");
   }
 
-  function open() {
+  var waitTries = 0;
+  function open(tries) {
     var e = env();
-    if (!e.build || !e.reciters.length) { alert("بيانات القرّاء لم تجهز بعد — جرّب بعد لحظة."); return; }
+    if (!e.build || !e.reciters.length) {
+      /* بيانات القرّاء تُبنى مع تحميل الصفحة — ننتظر قليلًا بدل رفض الفتح */
+      if ((tries || 0) < 30) { setTimeout(function () { open((tries || 0) + 1); }, 200); return; }
+      alert("بيانات القرّاء لم تجهز بعد — أعد تحميل الصفحة وجرّب مرة أخرى.");
+      return;
+    }
     if (!ov) buildUI();
     ov.classList.add("open");
     document.body.style.overflow = "hidden";
