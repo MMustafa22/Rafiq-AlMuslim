@@ -15,7 +15,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="./index.html"><span>→</span> الرئيسية</a>
+    <a class="back" id="swHome" href="./index.html"><span>→</span> الرئيسية</a>
     <div class="brand"><span class="dot">🎙️</span> رفيق المسلم</div>
   </div>
 
@@ -97,6 +97,29 @@
   </div>
 </div>
 <div class="toast" id="swToast"></div>
+<script>
+/* زر «الرئيسية»: لو الصفحة مفتوحة فوق التطبيق نقفلها ونرجع للرئيسية فورًا
+   بدون تحميل التطبيق من جديد. ولو صفحة مستقلة نرجع للصفحة السابقة. */
+(function () {
+  var a = document.getElementById("swHome");
+  if (!a) return;
+  a.addEventListener("click", function (e) {
+    try {
+      if (window.parent && window.parent !== window) {
+        e.preventDefault();
+        window.parent.postMessage({ type: "rfq:home" }, location.origin);
+        return;
+      }
+    } catch (err) {}
+    try {
+      if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+        e.preventDefault();
+        history.back();
+      }
+    } catch (err) {}
+  });
+})();
+</script>
 <script src="./data/quran-pages.js"></script>
 <script src="./data/quran-text.js?v=1"></script>
 <script src="./tilawa.js?v=2"></script>

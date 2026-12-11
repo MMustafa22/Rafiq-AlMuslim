@@ -124,8 +124,18 @@
       }
     });
     var tl = document.createElement("a");
-    tl.className = "btn-icon rfq-tilawa-item"; tl.href = "./tilawa.html"; tl.target = "_top";
+    tl.className = "btn-icon rfq-tilawa-item"; tl.href = "./tilawa.html";
     tl.innerHTML = "<b>🎙️ تصحيح التلاوة</b><small>اقرأ بصوتك ونصحّح لك</small>";
+    /* جوه التطبيق (المصحف في إطار): نطلب من الرئيسية تفتحها فوقها
+       بدل ما نغيّر الصفحة كلها — فلا يُعاد تحميل التطبيق. */
+    tl.addEventListener("click", function (e) {
+      try {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage({ type: "rfq:open", url: "tilawa.html" }, location.origin);
+        }
+      } catch (err) {}
+    });
     var after = null;
     Array.prototype.forEach.call(panel.children, function (el) {
       var t = (el.getAttribute && (el.getAttribute("title") || "")) || "";

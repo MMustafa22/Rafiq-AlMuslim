@@ -64,10 +64,22 @@
     try { document.querySelector(".home-tile") && document.querySelector(".home-tile").focus({ preventScroll: true }); } catch (e) {}
   }
 
+  /* الرجوع للرئيسية من صفحة مفتوحة فوق التطبيق: نقفل الإطار والمصحف
+     بدون إعادة تحميل، فالرئيسية موجودة تحت. */
+  function goHome() {
+    try { if (typeof window.closeQuranApp === "function") window.closeQuranApp(); } catch (e) {}
+    try { if (typeof window.closeIlmApp === "function") window.closeIlmApp(); } catch (e) {}
+    try { if (typeof window.shPg === "function") window.shPg("mainApp"); } catch (e) {}
+    try { if (typeof window.goTo === "function") window.goTo(1); } catch (e) {}
+    try { document.body.style.overflow = ""; } catch (e) {}
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+  }
+
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (d && (d.type === "rfq:close" || d === "rfq:close")) close(false);
     if (d && d.type === "rfq:open" && d.url) open(String(d.url));
+    if (d && d.type === "rfq:home") { close(true); goHome(); }
   });
 
   document.addEventListener("click", function (e) {
