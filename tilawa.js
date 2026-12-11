@@ -276,7 +276,66 @@
     $('swMicLbl').textContent = 'احسب';
     $('swListen').textContent = 'وضع التسميع الذاتي: علّم الكلمات التي أخطأت فيها.';
   }
+  /* ===== فحص الميكروفون: يقول للمستخدم إن كان مقفولًا وكيف يفتحه ===== */
+  function micGuide(kind) {
+    var el = $('swMicGuide');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'swMicGuide'; el.className = 'note';
+      var anchor = $('swListen');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    }
+    if (!el) return;
+    el.style.display = 'block';
+    if (kind === 'ok') {
+      el.className = 'note ok';
+      el.textContent = '✅ الميكروفون متاح وجاهز للتسميع.';
+    } else if (kind === 'denied' || kind === 'NotAllowedError' || kind === 'PermissionDeniedError' || kind === 'SecurityError') {
+      el.className = 'note';
+      el.innerHTML = '🔒 <b>الميكروفون مقفول.</b> افتحه كده:<br>' +
+        '• <b>على أندرويد:</b> الإعدادات ← التطبيقات ← رفيق المسلم ← الأذونات ← الميكروفون ← السماح.<br>' +
+        '• <b>في المتصفح:</b> اضغط أيقونة القفل 🔒 بجوار العنوان ← الميكروفون ← السماح، ثم أعِد تحميل الصفحة.<br>' +
+        'لو الميكروفون مقفول من إعدادات الجهاز، التصحيح الصوتي مش هيشتغل.';
+    } else if (kind === 'NotFoundError' || kind === 'DevicesNotFoundError') {
+      el.innerHTML = '🎙️ <b>لا يوجد ميكروفون متصل.</b> وصّل ميكروفون أو استخدم التسميع الذاتي بالضغط على الكلمات.';
+    } else if (kind === 'no-api') {
+      el.innerHTML = '⚠️ هذا المتصفح لا يسمح بفتح الميكروفون. استخدم <b>Chrome</b> على أندرويد أو الكمبيوتر.';
+    } else {
+      el.innerHTML = '⚠️ تعذّر فتح الميكروفون. تأكد من إذن الميكروفون وأنه غير مستخدم في تطبيق آخر، ثم جرّب تاني.';
+    }
+  }
+
+  function verifyMic() {
+    return new Promise(function (resolve) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micGuide('no-api'); resolve(false); return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        micGuide('ok'); resolve(true);
+      }).catch(function (err) {
+        micGuide(err && err.name ? err.name : 'error'); resolve(false);
+      });
+    });
+  }
+
+  function micStatusCheck() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micGuide('no-api'); return; }
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(function (p) {
+          if (p.state === 'denied') micGuide('denied');
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   function startListen() {
+    if (!SR || st.listening) return;
+    verifyMic().then(function (ok) { if (ok) startListenCore(); });
+  }
+
+  function startListenCore() {
     if (!SR || st.listening) return;
     st.manualStop = false;
     st.restarts = 0;
@@ -451,6 +510,7 @@
   fillSurahs();
   bind();
   supportNote();
+  micStatusCheck();
   renderText();
   renderStats();
 

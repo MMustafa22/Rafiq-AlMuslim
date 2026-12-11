@@ -1283,3 +1283,13 @@ html[data-rafiq-theme="light"] .dhikr-counter-btn .ring-bg{
 html[data-rafiq-theme="light"] .qibla-device-note{
   background:rgba(201,162,39,.14);border-color:rgba(163,120,19,.45);color:#7a5a12;
 }
+
+/* ===== نوافذ التنبيهات القديمة في الوضع النهاري (v15.54) ===== */
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-group{background:#f7f1e3;border-color:rgba(163,120,19,.35)}
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-group h3{color:#8a6408}
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-copy{color:#3b2d17}
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-copy small{color:#6b5a3a}
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-row{border-bottom-color:rgba(163,120,19,.22)}
+html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-status{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#065f46}
+html[data-rafiq-theme="light"] .rm-notif-slim #rfq-pre-min,
+html[data-rafiq-theme="light"] .rm-notif-slim #rfq-iqama-delay{background:#fffdf8;color:#2b2115;border-color:rgba(163,120,19,.45)}
