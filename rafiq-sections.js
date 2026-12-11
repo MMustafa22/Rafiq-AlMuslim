@@ -79,7 +79,13 @@
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (d && (d.type === "rfq:close" || d === "rfq:close")) close(false);
-    if (d && d.type === "rfq:open" && d.url) open(String(d.url));
+    if (d && d.type === "rfq:open" && d.url) {
+      var u = String(d.url);
+      /* «تصحيح التلاوة» تفتح تحت هيدر المصحف (رفيق المسلم/الفهرس) لا فوقه */
+      var plain = u.replace(/^\.\//, "");
+      if (/^tilawa(\.html)?$/i.test(plain) && typeof window.rfqTilawaOpen === "function" && window.rfqTilawaOpen(u)) return;
+      open(u);
+    }
     if (d && d.type === "rfq:home") { close(true); goHome(); }
   });
 

@@ -3,7 +3,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: geolocation=(self), notifications=(self), camera=(), microphone=()
+  Permissions-Policy: geolocation=(self), notifications=(self), camera=(), microphone=(self)
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 # HTML يُحدَّث فورًا (كتاب حياة الصحابة وتحديثات المحتوى) — الكاش يتولاه Service Worker

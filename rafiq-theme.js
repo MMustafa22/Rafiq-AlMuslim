@@ -25,7 +25,7 @@
   }
 
   function syncFrames(mode) {
-    var frames = ['ilmFrame', 'riyadFrame', 'qasasFrame', 'noorFrame', 'sahabaFrame', 'fr_seerah', 'fr_fiqh', 'quranFrame'];
+    var frames = ['ilmFrame', 'riyadFrame', 'qasasFrame', 'noorFrame', 'sahabaFrame', 'fr_seerah', 'fr_fiqh', 'quranFrame', 'tilawaFrame'];
     for (var i = 0; i < frames.length; i++) {
       var id = frames[i];
       var fr = document.getElementById(id);
