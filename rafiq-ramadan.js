@@ -32,6 +32,9 @@
     ".home-tile.t-ramadan.locked{filter:grayscale(.75);opacity:.62}" +
     ".home-tile.t-ramadan .ht-lock{position:absolute;top:8px;left:10px;font-size:.95rem}" +
     ".home-tile.t-ramadan .ht-sub{display:block;font-size:.62rem;opacity:.85;margin-top:2px}" +
+    ".home-tile.t-tasbih{--tile-c:rgba(52,211,153,.8);border-color:rgba(52,211,153,.45);background:linear-gradient(160deg,rgba(52,211,153,.18),rgba(251,191,36,.12) 60%,var(--bg-glass) 92%);position:relative}" +
+    ".home-tile.t-tasbih .ht-label{color:#6ee7b7;font-weight:900}" +
+    "html[data-rafiq-theme=\"light\"] .home-tile.t-tasbih .ht-label{color:#0b6b4d}" +
     "#rfqRamadanOv{position:fixed;inset:0;z-index:9500;background:#070d1a;display:none;flex-direction:column}" +
     "#rfqRamadanOv.open{display:flex}" +
     "#rfqRamadanOv .rr-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#0c1730;border-bottom:1px solid rgba(251,191,36,.35)}" +
@@ -93,6 +96,15 @@
     else if (duas && duas.nextSibling) grid.insertBefore(b, duas.nextSibling);
     else grid.appendChild(b);
     label(b);
+    /* زر «السبحة» بعد رفيق رمضان وقبل المسلم الصغير — يفتح السبحة نفسها الموجودة في الزر العائم */
+    var sb = document.createElement("button");
+    sb.className = "home-tile t-tasbih"; sb.id = "btnTasbih"; sb.type = "button";
+    sb.innerHTML = '<span class="ht-star">✦</span><span class="ht-icon">📿</span><span class="ht-label">السبحة</span>';
+    sb.addEventListener("click", function () {
+      if (typeof window.openTasbih === "function") window.openTasbih();
+      else if (typeof window.rafiqHubAction === "function") window.rafiqHubAction("tasbih");
+    });
+    if (noor) grid.insertBefore(sb, noor); else grid.appendChild(sb);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) label(b); });
     return true;
   }
