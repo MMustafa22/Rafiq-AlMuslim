@@ -13,7 +13,8 @@
     var st = document.createElement("style");
     st.id = "rfqSecCss";
     st.textContent =
-      ".rfq-sec{position:fixed;inset:0;z-index:9995;display:none;background:#070e1a}" +
+      /* فوق شاشة المصحف (#quranOverlay = 10000) وشاشة الرياض (10000) */
+      ".rfq-sec{position:fixed;inset:0;z-index:10060;display:none;background:#070e1a}" +
       ".rfq-sec.open{display:block}" +
       ".rfq-sec iframe{width:100%;height:100%;border:0;display:block;background:#070e1a}" +
       "html[data-rafiq-theme=\"light\"] .rfq-sec{background:#fbf7ef}" +

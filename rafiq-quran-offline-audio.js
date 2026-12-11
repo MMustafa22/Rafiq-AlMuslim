@@ -56,8 +56,6 @@
     "#rfqAdl .b{max-width:640px;margin:0 auto;color:#f1f5f9;font-family:Tajawal,sans-serif}" +
     "#rfqAdl .h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}" +
     "#rfqAdl h2{margin:0;font-size:1.05rem;color:#d4af37;line-height:1.35}" +
-    "#rfqAdl .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}" +
-    "#rfqAdl .nv{min-height:42px;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.15);color:#f1f5f9;font:800 .88rem Tajawal,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#rfqAdl .x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;cursor:pointer;flex:0 0 auto}" +
     "#rfqAdl .card{background:#16233a;border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:12px;margin-bottom:12px}" +
     "#rfqAdl label{display:block;font-size:.82rem;opacity:.85;margin-bottom:6px}" +
@@ -85,9 +83,7 @@
     "body:not(.dark-mode) #rfqAdl select option{background:#fffdf8;color:#1f2937}" +
     "body:not(.dark-mode) #rfqAdl .s{background:#fff;color:#374151;border-color:rgba(163,120,19,.25)}" +
     "body:not(.dark-mode) #rfqAdl .s.on{background:rgba(212,175,55,.3);color:#3b2c05}" +
-    "body:not(.dark-mode) #rfqAdl button.act{color:#3b2c05}" +
-    "body:not(.dark-mode) #rfqAdl .nv{color:#3b2c05}" +
-    "@media(max-width:360px){#rfqAdl .nv{font-size:.8rem}}";
+    "body:not(.dark-mode) #rfqAdl button.act{color:#3b2c05}";
 
   var ov = null, state = { recId: 0, sel: {} };
 
@@ -103,9 +99,6 @@
     document.body.appendChild(ov);
     ov.innerHTML = '<div class="b">' +
       '<div class="h"><h2>🎧 تحميل التلاوة أوفلاين</h2><button class="x" id="rfqAdlX" type="button" aria-label="إغلاق">×</button></div>' +
-      '<div class="nav">' +
-      '<button class="nv" id="rfqAdlHome" type="button">🏠 رفيق — الرئيسية</button>' +
-      '<button class="nv" id="rfqAdlIdx" type="button">📑 فهرس المصحف</button></div>' +
       '<div class="card"><label for="rfqAdlRec">القارئ</label><select id="rfqAdlRec"></select>' +
       '<div class="meta" id="rfqAdlInfo" style="margin-top:8px"></div>' +
       '<div class="bar"><i id="rfqAdlBar"></i></div>' +
@@ -122,8 +115,6 @@
       '</div>';
 
     document.getElementById("rfqAdlX").onclick = close;
-    document.getElementById("rfqAdlHome").onclick = goHome;
-    document.getElementById("rfqAdlIdx").onclick = goIndex;
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
     document.getElementById("rfqAdlRec").onchange = function () { state.recId = Number(this.value); state.sel = {}; renderGrid(); };
     document.getElementById("rfqAdlAll").onclick = function () { for (var i = 1; i <= 114; i++) state.sel[i] = 1; renderGrid(); };
@@ -284,28 +275,12 @@
     });
   }
 
-  /* الانتقال من داخل اللوحة: الصفحة الرئيسية أو فهرس المصحف.
-     اللوحة تغطي الشاشة، فأزرار الصفحة تحتها لا تُضغط — لذلك الزرّان هنا. */
-  function goHome() {
-    close();
-    try { if (typeof window.goAppHome === "function") { window.goAppHome(); return; } } catch (e) {}
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage("quran:close", "*");
-        window.parent.postMessage({ type: "rm-home" }, "*");
-        return;
-      }
-    } catch (e) {}
-    location.href = "./index.html";
-  }
-  function goIndex() {
-    var done = false;
-    try { if (typeof backToIndex === "function") { backToIndex(); done = true; } } catch (e) {}
-    try { if (!done && typeof window.backToIndex === "function") { window.backToIndex(); done = true; } } catch (e) {}
-    close();
-    try { if (typeof updateCrumbs === "function") updateCrumbs(); } catch (e) {}
-    if (!done) location.href = "./quran.html";
-  }
+  /* أزرار هيدر المصحف في التطبيق («رفيق المسلم» و«الفهرس») بتشتغل فوق اللوحة.
+     الرئيسية تبعت rfqAdlClose قبل ما تقفل المصحف، فنقفل اللوحة معها. */
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (d && d.type === "rfqAdlClose") close();
+  });
 
   function addButton() {
     if (document.getElementById("rfqAdlOpen")) return;
