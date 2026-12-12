@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="stylesheet" href="./rafiq-fonts.css?v=1">
-<link rel="stylesheet" href="./tilawa.css?v=6">
+<link rel="stylesheet" href="./tilawa.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -51,11 +51,13 @@
       <h3 style="margin:0">٢) اقرأ بصوت واضح</h3>
       <button class="btn ghost sm" id="swHide">إخفاء النص 👁</button>
     </div>
+    <div class="ayah-pick" id="swAyahPick"></div>
     <div id="swText"></div>
     <div class="mic-wrap">
       <button class="mic" id="swMic" aria-label="ابدأ التسميع"><span id="swMicIcon">🎙️</span><small id="swMicLbl">ابدأ</small></button>
     </div>
     <div class="listen" id="swListen">اضغط الميكروفون ثم اقرأ بهدوء وترتيل.</div>
+    <div class="meter" id="swMeter"><span class="track"><i id="swMeterBar"></i></span><b id="swMeterLbl">مستوى الصوت</b></div>
     <div class="live" id="swLive"></div>
     <div class="note" id="swSupport" style="display:none"></div>
   </div>
@@ -70,6 +72,10 @@
       </div>
     </div>
     <div class="row" style="margin-top:12px">
+      <button class="btn ghost" id="swPlayRef">🔊 استمع للتلاوة الصحيحة</button>
+      <button class="btn ghost off" id="swPlayRec" disabled>🎧 استمع لصوتك</button>
+    </div>
+    <div class="row" style="margin-top:8px">
       <button class="btn" id="swAgain">↻ أعد المحاولة</button>
       <button class="btn ghost" id="swNext">الآية التالية ›</button>
       <button class="btn ghost sm" id="swCopy">نسخ النتيجة</button>
@@ -94,5 +100,5 @@
 <div class="toast" id="swToast"></div>
 <script src="./data/quran-pages.js"></script>
 <script src="./data/quran-text.js?v=1"></script>
-<script src="./tilawa.js?v=8"></script>
+<script src="./tilawa.js?v=9"></script>
 </body></html>

@@ -22,7 +22,7 @@
   var statsKey = 'rfq_tilawa_v1';
 
   var st = {
-    s: 0, a: 1, mode: '5', hidden: false, listening: false,
+    s: 0, a: 1, mode: '5', hidden: false, listening: false, one: null,
     manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0
   };
 
@@ -149,7 +149,7 @@
   }
 
   /* ===== عرض الآيات ===== */
-  function ayahList() {
+  function baseList() {
     var out = [];
     var r = rangePos();
     if (!r) {
@@ -166,6 +166,23 @@
       out.push({ text: t, n: kk[1], s: kk[0], name: ss.name });
     }
     return out;
+  }
+  /* اختيار آية واحدة للتدريب المتكرر عليها */
+  function ayahList() {
+    var all = baseList();
+    if (!st.one) return all;
+    return all.filter(function (a) { return a.s === st.one.s && Number(a.n) === Number(st.one.n); });
+  }
+  function renderPicker() {
+    var host = $('swAyahPick'); if (!host) return;
+    var all = baseList();
+    if (all.length < 2) { host.innerHTML = ''; return; }
+    var h = '<button type="button" class="apick' + (st.one ? '' : ' on') + '" data-one="1">كل النطاق</button>';
+    all.forEach(function (a) {
+      var on = st.one && st.one.s === a.s && Number(st.one.n) === Number(a.n);
+      h += '<button type="button" class="apick' + (on ? ' on' : '') + '" data-s="' + a.s + '" data-n="' + a.n + '" title="تدرب على هذه الآية فقط">آية ' + Number(a.n) + '</button>';
+    });
+    host.innerHTML = h;
   }
   function renderText() {
     var host = $('swText'); if (!host) return;
@@ -187,6 +204,7 @@
         : 'من ' + f.name + ' ' + Number(f.n) + ' إلى ' + l.name + ' ' + Number(l.n);
     }
     $('swRange').textContent = label + ' • ' + Number(e) + ' كلمة';
+    renderPicker();
   }
   function expectedWords() {
     var out = [];
@@ -355,6 +373,90 @@
     if (NATIVE) { startNative(); return; }
     if (!SR) return;
     startListenCore();
+    if (!st.noMeter) startMeter();
+  }
+
+  /* ===== مؤشر مستوى الصوت الحي + تسجيل صوتك للمقارنة ===== */
+  var METER = { ctx: null, stream: null, analyser: null, raf: 0, rec: null, chunks: [], url: '' };
+  function meterEl() { return $('swMeter'); }
+  function stopMeter() {
+    if (METER.raf) { cancelAnimationFrame(METER.raf); METER.raf = 0; }
+    try { if (METER.rec && METER.rec.state !== 'inactive') METER.rec.stop(); } catch (e) {}
+    METER.rec = null;
+    try { if (METER.stream) METER.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    METER.stream = null;
+    try { if (METER.ctx) METER.ctx.close(); } catch (e) {}
+    METER.ctx = null; METER.analyser = null;
+    var el = meterEl(); if (el) el.classList.remove('on', 'low');
+    var bar = $('swMeterBar'); if (bar) bar.style.width = '3%';
+    var lbl = $('swMeterLbl'); if (lbl) lbl.textContent = 'مستوى الصوت';
+  }
+  function startMeter() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia && !navigator.mediaDevices.webkitGetUserMedia) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var el = meterEl(); if (el) el.classList.add('on');
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      if (!st.listening) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+      METER.stream = stream;
+      if (AC) {
+        try {
+          var ctx = new AC(); METER.ctx = ctx;
+          var src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+          an.fftSize = 1024; src.connect(an); METER.analyser = an;
+          var buf = new Uint8Array(an.fftSize);
+          var tick = function () {
+            if (!st.listening) { stopMeter(); return; }
+            an.getByteTimeDomainData(buf);
+            var sum = 0;
+            for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
+            var rms = Math.sqrt(sum / buf.length);
+            var pct = Math.min(100, Math.round(rms * 420));
+            var bar = $('swMeterBar'); if (bar) bar.style.width = Math.max(3, pct) + '%';
+            var lbl = $('swMeterLbl');
+            if (lbl) lbl.textContent = pct < 6 ? 'الصوت منخفض جدًا — اقترب من الميكروفون' : pct > 92 ? 'الصوت عالٍ — ابعد قليلًا' : 'مستوى صوتك واضح';
+            if (el) el.classList.toggle('low', pct < 6);
+            METER.raf = requestAnimationFrame(tick);
+          };
+          tick();
+        } catch (e) {}
+      }
+      /* تسجيل صوتك مرة واحدة ليمكنك سماعه ومقارنته */
+      try {
+        if (window.MediaRecorder) {
+          METER.chunks = [];
+          METER.rec = new MediaRecorder(stream);
+          METER.rec.ondataavailable = function (e) { if (e.data && e.data.size) METER.chunks.push(e.data); };
+          METER.rec.onstop = function () {
+            try {
+              if (!METER.chunks.length) return;
+              if (METER.url) URL.revokeObjectURL(METER.url);
+              METER.url = URL.createObjectURL(new Blob(METER.chunks, { type: METER.chunks[0].type || 'audio/webm' }));
+              var b = $('swPlayRec'); if (b) { b.disabled = false; b.classList.remove('off'); }
+            } catch (e) {}
+          };
+          METER.rec.start();
+        }
+      } catch (e) {}
+    }).catch(function (err) {
+      var el2 = meterEl(); if (el2) el2.classList.remove('on');
+      micGuide(err && err.name ? err.name : 'error');
+    });
+  }
+  function playRecording() {
+    if (!METER.url) { toast('لم أسجّل صوتك بعد — ابدأ التسميع أولًا'); return; }
+    try { new Audio(METER.url).play(); } catch (e) { toast('تعذّر تشغيل التسجيل'); }
+  }
+  function speakRef() {
+    var list = ayahList();
+    if (!list.length) return;
+    var txt = list.map(function (a) { return a.text; }).join(' ');
+    if (!window.speechSynthesis) { toast('صوت القارئ غير متاح على هذا الجهاز'); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ar-SA'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) { toast('تعذّر تشغيل الصوت'); }
   }
 
   /* ===== التعرف على الصوت من نظام أندرويد (APK) ===== */
@@ -466,6 +568,13 @@
       $('swLive').textContent = (st.finalText + ' ' + interim).trim().slice(-180);
     };
     rec.onerror = function (ev) {
+      /* الميكروفون مشغول بمؤشر الصوت: أوقفه وأعد المحاولة مرة واحدة */
+      if (ev.error === 'audio-capture' && !st.noMeter) {
+        st.noMeter = true; stopMeter();
+        try { rec.abort(); } catch (e) {}
+        setTimeout(function () { if (st.listening) { try { rec.start(); } catch (e) {} } }, 300);
+        return;
+      }
       var map = {
         'not-allowed': 'لم تسمح بالوصول للميكروفون. افتح الإذن من إعدادات المتصفح.',
         'service-not-allowed': 'خدمة الصوت غير مسموحة على هذا الجهاز.',
@@ -499,6 +608,7 @@
   }
   function resetMicUI() {
     st.listening = false;
+    stopMeter();
     var mic = $('swMic');
     if (!mic) return;
     mic.classList.remove('on');
@@ -556,14 +666,17 @@
   }
   function bind() {
     $('swSurah').addEventListener('change', function () {
+      st.one = null;
       st.s = parseInt(this.value, 10) || 0;
       $('swAyah').value = 1; st.a = 1;
       clampAyah(); renderText(); paint(null); $('swResult').style.display = 'none';
     });
     $('swAyah').addEventListener('change', function () {
+      st.one = null;
       clampAyah(); renderText(); paint(null); $('swResult').style.display = 'none';
     });
     $('swCount').addEventListener('change', function () {
+      st.one = null;
       st.mode = this.value;
       renderText(); paint(null); $('swResult').style.display = 'none';
     });
@@ -572,6 +685,15 @@
       document.querySelectorAll('#swText .w').forEach(function (w) { w.classList.toggle('hidden', st.hidden); });
       this.textContent = st.hidden ? 'إظهار النص 👁' : 'إخفاء النص 👁';
     });
+    $('swAyahPick').addEventListener('click', function (e) {
+      var b = e.target.closest('.apick'); if (!b) return;
+      if (b.hasAttribute('data-one')) st.one = null;
+      else st.one = { s: parseInt(b.getAttribute('data-s'), 10), n: parseInt(b.getAttribute('data-n'), 10) };
+      renderText(); paint(null); $('swResult').style.display = 'none';
+      if (st.one) toast('تدريب على آية واحدة — اقرأها ثم كررها');
+    });
+    $('swPlayRef').addEventListener('click', speakRef);
+    $('swPlayRec').addEventListener('click', playRecording);
     $('swText').addEventListener('click', function (e) {
       var w = e.target.closest('.w'); if (!w) return;
       if (!st.selfMode) return;
@@ -589,7 +711,20 @@
       if (st.selfMode) toast('علّم الكلمات الخطأ ثم اضغط احسب'); else startListen();
     });
     $('swNext').addEventListener('click', function () {
+      var wasOne = st.one;
+      st.one = null;
       var r = rangePos();
+      if (wasOne) {
+        var all = baseList();
+        var cur = -1;
+        for (var q = 0; q < all.length; q++) if (all[q].s === wasOne.s && Number(all[q].n) === Number(wasOne.n)) { cur = q; break; }
+        var nx = all[cur + 1];
+        if (nx) { st.s = nx.s - 1; st.a = Number(nx.n); $('swSurah').value = st.s; $('swAyah').value = st.a; }
+        renderText(); paint(null); $('swResult').style.display = 'none';
+        document.querySelectorAll('#swText .w').forEach(function (w) { w.classList.remove('bad'); });
+        if (!st.selfMode) startListen();
+        return;
+      }
       if (r) {
         buildOrd();
         var next = Math.min(r.to + 1, ORD.length - 1);

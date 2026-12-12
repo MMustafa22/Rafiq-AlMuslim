@@ -8,6 +8,9 @@
   var BASE = 'https://cdn.jsdelivr.net/gh/Kiwifu/adhan-mp3@main/';
   var KEY = 'rfq_adhan_voice_v1';
   var FKEY = 'rfq_fajr_voice_v1';
+  var PKEY = 'rfq_adhan_voice_v1_';        /* مؤذن مستقل لكل صلاة */
+  var IKEY = 'rfq_iqama_minutes_v1';       /* وقت الإقامة لكل صلاة */
+  var PR = [['dhuhr', 'الظهر', '☀️'], ['asr', 'العصر', '🌤'], ['maghrib', 'المغرب', '🌇'], ['isha', 'العشاء', '🌙']];
 
   var ADHANS = [
     { id: 'qatami', name: 'ناصر القطامي', file: 'Nasser_Al_Qatami_2_-_Riyadh_(ناصر_القطامي_-_الرياض).mp3' },
@@ -47,11 +50,34 @@
     if (v === 'same') return normalEntry();
     return find(FAJRS, v) || normalEntry();
   }
-  function entry(isFajr) { return isFajr ? fajrEntry() : normalEntry(); }
+  function perEntry(prayer) {
+    if (!prayer || prayer === 'fajr') return null;
+    return find(ADHANS, lsGet(PKEY + prayer));
+  }
+  function entry(isFajr, prayer) {
+    var pe = perEntry(prayer);
+    if (pe) return pe;
+    return (isFajr || prayer === 'fajr') ? fajrEntry() : normalEntry();
+  }
   function urlOf(e) { return BASE + encodeURIComponent(e.file).replace(/%2F/g, '/'); }
-  function url(isFajr) { return urlOf(entry(isFajr)); }
-  function name(isFajr) { return entry(isFajr).name; }
-  function id(isFajr) { return entry(isFajr).id; }
+  function url(isFajr, prayer) { return urlOf(entry(isFajr, prayer)); }
+  function name(isFajr, prayer) { return entry(isFajr, prayer).name; }
+  function id(isFajr, prayer) { return entry(isFajr, prayer).id; }
+  function iqamaMap() {
+    var o = {};
+    try { o = JSON.parse(lsGet(IKEY) || '{}') || {}; } catch (e) { o = {}; }
+    return o;
+  }
+  function iqamaMinutes(prayer) {
+    var v = iqamaMap()[prayer];
+    return v == null ? null : Math.max(0, Math.min(60, Number(v) || 0));
+  }
+  function addMinutes(hm, mins) {
+    var p = String(hm || '').split(':');
+    if (p.length < 2) return '';
+    var t = (Number(p[0]) * 60 + Number(p[1]) + Number(mins) + 1440) % 1440;
+    return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  }
 
   /* ---------- التنسيق ---------- */
   var CSS =
@@ -81,6 +107,10 @@
     '.rfq-sp-prog.on{display:block}' +
     '.rfq-sp-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#f4d58d);transition:width .25s}' +
     '.rfq-sp-note{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.74rem;line-height:1.8;background:rgba(244,213,141,.08);border:1px solid rgba(244,213,141,.24);color:#cbbd97}' +
+    '.rfq-sp-iq{display:flex;align-items:center;gap:8px;margin:-2px 0 12px;padding:9px 11px;border-radius:12px;background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.18);font:700 .76rem Tajawal,sans-serif;color:#cbd5e1}' +
+    '.rfq-sp-iq span{flex:1}' +
+    '.rfq-sp-iq input{width:64px;padding:7px;border-radius:9px;border:1px solid rgba(244,213,141,.32);background:#0a1725;color:#f8fafc;font:800 .8rem Tajawal,sans-serif;text-align:center}' +
+    '.rfq-sp-iq small{display:block;color:#93a4ba;font-weight:700;font-size:.68rem}' +
     'html[data-rafiq-theme="light"] .rfq-sp-ov{background:linear-gradient(170deg,#fffdf8,#f6efdf 60%,#f2f8f4)}' +
     'html[data-rafiq-theme="light"] .rfq-sp-head{background:#fffdf8;border-bottom-color:rgba(163,120,19,.22);box-shadow:0 8px 18px rgba(120,88,23,.10)}' +
     'html[data-rafiq-theme="light"] .rfq-sp-head h2{color:#8a6408}' +
@@ -97,6 +127,9 @@
     'html[data-rafiq-theme="light"] .rfq-sp-status.ok{color:#0f6b4f}' +
     'html[data-rafiq-theme="light"] .rfq-sp-status.err{color:#9c3a30}' +
     'html[data-rafiq-theme="light"] .rfq-sp-note{background:rgba(201,162,39,.10);border-color:rgba(163,120,19,.26);color:#6b5a3e}' +
+    'html[data-rafiq-theme="light"] .rfq-sp-iq{background:rgba(201,162,39,.07);border-color:rgba(163,120,19,.2);color:#3a2f1e}' +
+    'html[data-rafiq-theme="light"] .rfq-sp-iq input{background:#fffdf8;color:#2b2115;border-color:rgba(163,120,19,.32)}' +
+    'html[data-rafiq-theme="light"] .rfq-sp-iq small{color:#7b6a4f}' +
     '@media(max-width:420px){.rfq-sp-actions{grid-template-columns:1fr}}';
 
   function css() {
@@ -137,6 +170,15 @@
       '<div class="rfq-sp-actions"><button type="button" class="rfq-sp-btn gold" id="rfqFajrTest">▶ تجربة صوت الفجر</button><button type="button" class="rfq-sp-btn" id="rfqFajrDl">⬇ تحميل للاستخدام بدون إنترنت</button></div>' +
       '<div class="rfq-sp-status" id="rfqFajrSt"></div></section>' +
 
+      '<section class="rfq-sp-card"><h3>🕌 مؤذن مستقل لكل صلاة</h3><p>اختر صوتًا مختلفًا لكل صلاة، وحدد وقت الإقامة التقريبي بعد الأذان. يُحفظ الاختيار فورًا.</p>' +
+      PR.map(function (p) {
+        var cur = lsGet(PKEY + p[0]) || '';
+        var iq = iqamaMinutes(p[0]);
+        return '<label class="rfq-sp-field"><span>' + p[2] + ' ' + p[1] + '</span><select id="rfqPP_' + p[0] + '"><option value=""' + (cur ? '' : ' selected') + '>نفس صوت الأذان</option>' + opts(ADHANS, cur) + '</select></label>' +
+          '<div class="rfq-sp-iq"><span>⏱ الإقامة بعد أذان ' + p[1] + '<small id="rfqTP_' + p[0] + '"></small></span><input type="number" inputmode="numeric" min="0" max="60" step="1" id="rfqIq_' + p[0] + '" value="' + (iq == null ? '' : iq) + '" placeholder="افتراضي"></div>';
+      }).join('') +
+      '</section>' +
+
       '<section class="rfq-sp-card"><h3>📢 الإقامة</h3><p>الإقامة تُشغَّل بصوت نفس المؤذن المختار، مع ظهور «قد قامت الصلاة» على الشاشة. جرّبها من الزر.</p>' +
       '<div class="rfq-sp-actions"><button type="button" class="rfq-sp-btn gold" id="rfqIqamaTest">▶ تجربة الإقامة</button><button type="button" class="rfq-sp-btn" id="rfqIqamaDl">⬇ تحميل صوت الإقامة</button></div>' +
       '<div class="rfq-sp-status" id="rfqIqamaSt"></div></section>' +
@@ -161,6 +203,23 @@
     var fsel = document.getElementById('rfqFajrSel');
     fsel.addEventListener('change', function () { lsSet(FKEY, fsel.value); refresh(); });
 
+    PR.forEach(function (p) {
+      var sel2 = document.getElementById('rfqPP_' + p[0]);
+      if (sel2) sel2.addEventListener('change', function () {
+        try { if (sel2.value) lsSet(PKEY + p[0], sel2.value); else localStorage.removeItem(PKEY + p[0]); } catch (e) {}
+        if (window.rfqAdhanVoice && window.rfqAdhanVoice.onChange) window.rfqAdhanVoice.onChange();
+        refresh();
+      });
+      var iq2 = document.getElementById('rfqIq_' + p[0]);
+      if (iq2) iq2.addEventListener('change', function () {
+        var m = iqamaMap();
+        if (String(iq2.value).trim() === '') delete m[p[0]];
+        else m[p[0]] = Math.max(0, Math.min(60, Number(iq2.value) || 0));
+        lsSet(IKEY, JSON.stringify(m));
+        refreshTimeout();
+      });
+    });
+
     document.getElementById('rfqAdhanTest').addEventListener('click', function () { preview(false); });
     document.getElementById('rfqFajrTest').addEventListener('click', function () { preview(true); });
     document.getElementById('rfqIqamaTest').addEventListener('click', previewIqama);
@@ -184,7 +243,21 @@
     return window.rfqAzanVoiceCached(isFajr, e.id).catch(function () { return false; });
   }
 
+  function refreshTimeout() {
+    var T = null;
+    try { T = window.__rmSettingsAPI && window.__rmSettingsAPI.timings ? window.__rmSettingsAPI.timings() : null; } catch (e) { T = null; }
+    PR.forEach(function (p) {
+      var box = document.getElementById('rfqTP_' + p[0]);
+      if (!box) return;
+      var t = T && T[p[0]] ? String(T[p[0]]) : '';
+      var iq = iqamaMinutes(p[0]);
+      if (!t) { box.textContent = iq == null ? '' : 'بعد ' + iq + ' دقيقة'; return; }
+      box.textContent = 'الأذان ' + t + (iq == null ? '' : ' • الإقامة ' + addMinutes(t, iq));
+    });
+  }
+
   function refresh() {
+    refreshTimeout();
     isCached(normalEntry(), false).then(function (ok) {
       setSt('rfqAdhanSt', ok ? '✅ محفوظ على الجهاز — يعمل بدون إنترنت.' : 'ℹ️ غير محفوظ بعد. اضغط «تحميل» لتشغيله بدون إنترنت.', ok ? 'ok' : '');
     });
@@ -297,6 +370,7 @@
     ov.classList.add('open');
     document.body.classList.add('rfq-sp-lock');
     refresh();
+    setTimeout(refreshTimeout, 900);
     try { ov.scrollTop = 0; } catch (e) {}
   }
 
@@ -320,6 +394,7 @@
 
   window.rfqAdhanVoice = {
     url: url, name: name, id: id, normal: normalEntry, fajr: fajrEntry,
+    perPrayer: perEntry, iqamaMinutes: iqamaMinutes, prayers: PR,
     preview: preview, open: open, close: close, __standalone: true
   };
   window.rfqOpenSoundSettings = open;

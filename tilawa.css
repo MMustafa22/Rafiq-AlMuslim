@@ -90,6 +90,20 @@ html[data-rafiq-theme="light"] select{background-image:linear-gradient(45deg,tra
   color:#fff;padding:10px 16px;border-radius:999px;font-size:.83rem;font-weight:700;transition:.3s;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .toast.show{transform:translate(-50%,0)}
 .live{font-size:.78rem;color:var(--ink2);text-align:center;min-height:38px;padding:0 6px}
+/* مؤشر مستوى الصوت الحي + اختيار آية للتدريب */
+.meter{display:none;align-items:center;gap:10px;margin:2px auto 4px;max-width:420px;padding:0 6px}
+.meter.on{display:flex}
+.meter .track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;display:block}
+.meter i{display:block;height:100%;width:3%;border-radius:999px;background:linear-gradient(90deg,#25c58a,#e7c14a);transition:width .08s linear}
+.meter b{font-size:.7rem;font-weight:800;color:var(--ink2);white-space:nowrap}
+.meter.low .track{box-shadow:0 0 0 1px rgba(248,113,113,.6) inset}
+.meter.low i{background:linear-gradient(90deg,#f87171,#fbbf24)}
+.meter.low b{color:#ffc4c4}
+.ayah-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ayah-pick:empty{display:none}
+.apick{font:800 .72rem Tajawal,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid rgba(231,193,74,.3);background:rgba(231,193,74,.08);color:var(--gold2);cursor:pointer}
+.apick.on{background:linear-gradient(135deg,#f6df94,#d9ac33);color:#1d1507;border-color:transparent}
+.btn.off{opacity:.55;filter:grayscale(.3)}
 /* ===== الوضع النهاري: محتوى الصفحة كامل بألوان فاتحة ومقروءة ===== */
 html[data-rafiq-theme="light"]{
   --bg:#fbf7ef;--card:rgba(255,255,255,.9);--ink:#2b2115;--ink2:#6b5a3e;
@@ -135,6 +149,12 @@ html[data-rafiq-theme="light"] .note{background:rgba(201,162,39,.12);border-colo
 html[data-rafiq-theme="light"] .note.ok{background:rgba(15,125,91,.10);border-color:rgba(15,125,91,.30);color:#0f6b4f}
 html[data-rafiq-theme="light"] .note b{color:#5d4c33}
 html[data-rafiq-theme="light"] .toast{background:#fffdf8;border-color:rgba(163,120,19,.30);color:#2b2115;box-shadow:0 16px 40px rgba(120,88,23,.18)}
+html[data-rafiq-theme="light"] .meter .track{background:rgba(163,120,19,.18)}
+html[data-rafiq-theme="light"] .meter i{background:linear-gradient(90deg,#0f7d5b,#c9a227)}
+html[data-rafiq-theme="light"] .meter b{color:#6b5a3e}
+html[data-rafiq-theme="light"] .meter.low b{color:#a8283a}
+html[data-rafiq-theme="light"] .apick{background:rgba(201,162,39,.10);border-color:rgba(163,120,19,.32);color:#7d5a12}
+html[data-rafiq-theme="light"] .apick.on{background:linear-gradient(135deg,#f3d98f,#c9a227);color:#3a2c08;border-color:transparent}
 html[data-rafiq-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(163,120,19,.35);border-radius:8px}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

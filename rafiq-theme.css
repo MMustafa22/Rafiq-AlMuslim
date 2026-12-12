@@ -1183,6 +1183,34 @@ html[data-rafiq-theme="light"] .rfq-b{
   color:#8a6408!important;
 }
 
+/* ===== v15.61: تمييز واضح لأيام المناسبات في الوضع النهاري ===== */
+html[data-rafiq-theme="light"] .hc-c.e{
+  background:linear-gradient(160deg,#fff3cd,#ffe19a)!important;
+  color:#5b3c05!important;
+  box-shadow:inset 0 0 0 2px #c9a227,0 2px 7px rgba(163,120,19,.20)!important;
+  font-weight:900!important;
+}
+html[data-rafiq-theme="light"] .hc-c.e small{color:#8a6408!important;opacity:.95!important;font-weight:800!important}
+html[data-rafiq-theme="light"] .hc-c.f{
+  background:linear-gradient(160deg,#e9f8ef,#d3f0e0)!important;color:#0a563e!important;
+  box-shadow:inset 0 0 0 1.5px rgba(15,125,91,.45)!important;font-weight:800!important;
+}
+html[data-rafiq-theme="light"] .hc-c.f small{color:#0f6b4f!important;opacity:.95!important}
+html[data-rafiq-theme="light"] .hc-c.t{outline:2px solid #0f7d5b!important;outline-offset:-2px}
+html[data-rafiq-theme="light"] .hc-c.s{outline:2px solid #8a6408!important;outline-offset:2px}
+html[data-rafiq-theme="light"] .hc-c.n{box-shadow:inset 0 0 0 1px rgba(47,95,168,.35)!important}
+
+/* ملاحظات شخصية على الأيام الهجرية + تذكير المناسبات */
+.hc-c.n::after{content:"";position:absolute;bottom:4px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.hc-note{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1)}
+.hc-note label{display:block;font-size:.8rem;font-weight:700;opacity:.9;margin-bottom:6px}
+.hc-noterow{display:flex;gap:6px}
+.hc-noterow input{flex:1;min-width:0;background:rgba(15,23,42,.85);border:1px solid rgba(212,175,55,.4);border-radius:10px;padding:9px 11px;color:inherit;font-family:inherit;font-size:.85rem;outline:none}
+.hc-rem{display:flex!important;align-items:center;gap:8px;font-size:.82rem;line-height:1.6}
+html[data-rafiq-theme="light"] .hc-note{border-top-color:rgba(163,120,19,.18)}
+html[data-rafiq-theme="light"] .hc-noterow input{background:#fffdf8;border-color:rgba(163,120,19,.4);color:#2b2115}
+html[data-rafiq-theme="light"] .hc-c.n::after{background:#2f5fa8;box-shadow:0 0 0 1px rgba(47,95,168,.35)}
+
 /* ---------- 5) نوافذ أسماء الله الحسنى ---------- */
 html[data-rafiq-theme="light"] .rn-modal{
   background:linear-gradient(180deg,#fffdf8,#fbf3e2)!important;
