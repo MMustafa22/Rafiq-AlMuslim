@@ -4,6 +4,17 @@
 
   var Q = window.RFQ_QURAN_TEXT || [];
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ===== الوضع النهاري / الليلي: نفس قرار المستخدم من الإعدادات ===== */
+  function applyTheme(mode) {
+    try { document.documentElement.setAttribute('data-rafiq-theme', mode === 'light' ? 'light' : 'dark'); } catch (e) {}
+  }
+  try { applyTheme(localStorage.getItem('rm_theme') === 'light' ? 'light' : 'dark'); } catch (e) { applyTheme('dark'); }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data;
+    if (d && d.type === 'rafiq:theme' && d.mode) applyTheme(d.mode);
+  });
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   /* أندرويد WebView (نسخة APK) ما بيدعمش Web Speech، فبنستخدم محرّك النظام عبر RafiqNative */
   var NATIVE = !!(window.RafiqNative && typeof window.RafiqNative.startVoice === 'function');

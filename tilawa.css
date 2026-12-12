@@ -90,4 +90,51 @@ html[data-rafiq-theme="light"] select{background-image:linear-gradient(45deg,tra
   color:#fff;padding:10px 16px;border-radius:999px;font-size:.83rem;font-weight:700;transition:.3s;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .toast.show{transform:translate(-50%,0)}
 .live{font-size:.78rem;color:var(--ink2);text-align:center;min-height:38px;padding:0 6px}
+/* ===== الوضع النهاري: محتوى الصفحة كامل بألوان فاتحة ومقروءة ===== */
+html[data-rafiq-theme="light"]{
+  --bg:#fbf7ef;--card:rgba(255,255,255,.9);--ink:#2b2115;--ink2:#6b5a3e;
+  --gold:#a37813;--gold2:#8a6408;--emerald:#0f7d5b;--line:rgba(163,120,19,.30);--line2:rgba(163,120,19,.20)
+}
+html[data-rafiq-theme="light"] body{
+  color:#2b2115;background-color:#fbf7ef;background-image:radial-gradient(900px 500px at 80% -10%,rgba(201,162,39,.14),transparent 60%),radial-gradient(700px 500px at 0% 10%,rgba(15,125,91,.08),transparent 55%),linear-gradient(180deg,#fffdf8,#fbf7ef 45%,#f7f1e4)
+}
+html[data-rafiq-theme="light"] .back{background:rgba(201,162,39,.12);color:#8a6408}
+html[data-rafiq-theme="light"] .hero{background:linear-gradient(160deg,rgba(201,162,39,.18),rgba(15,125,91,.08) 60%,rgba(255,255,255,.92));border-color:rgba(163,120,19,.28)}
+html[data-rafiq-theme="light"] .hero h1{color:#2b2115}
+html[data-rafiq-theme="light"] .hero h1 span{background:none;-webkit-text-fill-color:#8a6408;color:#8a6408}
+html[data-rafiq-theme="light"] .hero p{color:#5d4c33}
+html[data-rafiq-theme="light"] .badge{background:rgba(201,162,39,.14);border-color:rgba(163,120,19,.32);color:#7d5a12}
+html[data-rafiq-theme="light"] .badge.g{background:rgba(15,125,91,.12);border-color:rgba(15,125,91,.30);color:#0f6b4f}
+html[data-rafiq-theme="light"] .card{background:rgba(255,255,255,.92);border-color:rgba(163,120,19,.20);box-shadow:0 6px 20px rgba(120,88,23,.07)}
+html[data-rafiq-theme="light"] .card h2,
+html[data-rafiq-theme="light"] .card h3{color:#8a6408}
+html[data-rafiq-theme="light"] .muted,
+html[data-rafiq-theme="light"] .field label,
+html[data-rafiq-theme="light"] .listen,
+html[data-rafiq-theme="light"] .live{color:#6b5a3e}
+html[data-rafiq-theme="light"] .btn.ghost{background:#fffdf8;color:#5a4a2e;border-color:rgba(163,120,19,.30)}
+html[data-rafiq-theme="light"] .ayah{background:rgba(201,162,39,.07);border-color:rgba(163,120,19,.22);color:#2b2115}
+html[data-rafiq-theme="light"] .w.good{background:rgba(15,125,91,.16);box-shadow:0 0 0 1px rgba(15,125,91,.32) inset;color:#0b5b42}
+html[data-rafiq-theme="light"] .w.close{background:rgba(201,162,39,.20);box-shadow:0 0 0 1px rgba(163,120,19,.35) inset;color:#7d5a12}
+html[data-rafiq-theme="light"] .w.miss,
+html[data-rafiq-theme="light"] .w.bad{background:rgba(178,42,55,.12);box-shadow:0 0 0 1px rgba(178,42,55,.32) inset;color:#a8283a}
+html[data-rafiq-theme="light"] .w.hidden{background:rgba(163,120,19,.14);color:transparent}
+html[data-rafiq-theme="light"] .ring{background:conic-gradient(#0f7d5b calc(var(--p)*1%),rgba(163,120,19,.16) 0)}
+html[data-rafiq-theme="light"] .ring::before{background:#fffdf8}
+html[data-rafiq-theme="light"] .ring b{color:#2b2115}
+html[data-rafiq-theme="light"] .ring b small{color:#6b5a3e}
+html[data-rafiq-theme="light"] .verdict.good{color:#0f6b4f}
+html[data-rafiq-theme="light"] .verdict.close{color:#7d5a12}
+html[data-rafiq-theme="light"] .verdict.miss{color:#a8283a}
+html[data-rafiq-theme="light"] .chip{background:rgba(178,42,55,.10);color:#a8283a;border-color:rgba(178,42,55,.28)}
+html[data-rafiq-theme="light"] .chip.warn{background:rgba(201,162,39,.14);color:#7d5a12;border-color:rgba(163,120,19,.30)}
+html[data-rafiq-theme="light"] .kpi div{background:rgba(255,255,255,.92);border-color:rgba(163,120,19,.20)}
+html[data-rafiq-theme="light"] .kpi b{color:#8a6408}
+html[data-rafiq-theme="light"] .kpi span{color:#6b5a3e}
+html[data-rafiq-theme="light"] .note{background:rgba(201,162,39,.12);border-color:rgba(163,120,19,.30);color:#7d5a12}
+html[data-rafiq-theme="light"] .note.ok{background:rgba(15,125,91,.10);border-color:rgba(15,125,91,.30);color:#0f6b4f}
+html[data-rafiq-theme="light"] .note b{color:#5d4c33}
+html[data-rafiq-theme="light"] .toast{background:#fffdf8;border-color:rgba(163,120,19,.30);color:#2b2115;box-shadow:0 16px 40px rgba(120,88,23,.18)}
+html[data-rafiq-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(163,120,19,.35);border-radius:8px}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
