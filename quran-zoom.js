@@ -352,7 +352,10 @@
       if (!localStorage.getItem(KH)) {
         localStorage.setItem(KH, '1');
         setTimeout(function () {
-          var rv = $('readerView'); if (rv && rv.style.display !== 'none') {
+          /* التنبيه للقارئ المفتوح فقط: في فهرس المصحف كان يظهر فوق أزرار السور والأجزاء */
+          var rv = $('readerView');
+          var readerOpen = rv && rv.style.display !== 'none' && getComputedStyle(rv).display !== 'none' && rv.getBoundingClientRect().height > 120;
+          if (readerOpen) {
             toast('اضغط مرتين على الصفحة لوضع القراءة بملء الشاشة، واضغط مرتين للعودة');
           }
         }, 2500);

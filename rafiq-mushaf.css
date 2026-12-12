@@ -313,7 +313,9 @@ body:not(.dark-mode) #rmzPanel {
 #rmzToast {
   position:fixed;
   left:50%;
-  top:84px;
+  /* أسفل الشاشة: ما يغطّيش أزرار أعلى الصفحة */
+  top:auto;
+  bottom:calc(96px + env(safe-area-inset-bottom, 0px));
   transform:translateX(-50%) scale(.9);
   background:rgba(20,16,4,.92);
   color:#f6e3a1;
