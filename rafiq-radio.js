@@ -226,7 +226,7 @@
       '<div class="rd-page-wrap">' +
       '<div style="margin-bottom:10px"><button class="btn-home" id="rdBack">← الرئيسية</button></div>' +
       '<header class="rd-page-head"><div class="rph-em">📻</div><h1>إذاعة القرآن الكريم</h1>' +
-      '<p>بث مباشر لإذاعات القرآن الكريم في الدول. مصر أولًا، ثم باقي الدول — اختر الدولة ثم الإذاعة.</p></header>' +
+      '<p>بث مباشر لإذاعات القرآن الكريم في كل الدول.</p></header>' +
       '<div class="rd-pick"><h3>🌍 اختر الدولة</h3><div class="rd-countries" id="rdCountries">' + chips + '</div>' +
       '<h3>📻 الإذاعات المتاحة</h3><div class="rd-stations" id="rdStations"></div></div>' +
       '<div class="rd-live" id="rdLive">' +
