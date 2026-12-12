@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="stylesheet" href="./rafiq-fonts.css?v=1">
-<link rel="stylesheet" href="./tilawa.css?v=7">
+<link rel="stylesheet" href="./tilawa.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -58,6 +58,7 @@
     </div>
     <div class="listen" id="swListen">اضغط الميكروفون ثم اقرأ بهدوء وترتيل.</div>
     <div class="meter" id="swMeter"><span class="track"><i id="swMeterBar"></i></span><b id="swMeterLbl">مستوى الصوت</b></div>
+    <p class="muted" id="swMeterHint" style="text-align:center;margin:2px 0 0;font-size:.74rem">المؤشر يشتغل بزرار «اختبر الميكروفون» فقط، ولا يلمس الميكروفون أثناء التسميع.</p>
     <div class="live" id="swLive"></div>
     <div class="note" id="swSupport" style="display:none"></div>
   </div>
@@ -73,7 +74,7 @@
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost" id="swPlayRef">🔊 استمع للتلاوة الصحيحة</button>
-      <button class="btn ghost off" id="swPlayRec" disabled>🎧 استمع لصوتك</button>
+      <button class="btn ghost sm" id="swMicTest">🎚️ اختبر الميكروفون</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="swAgain">↻ أعد المحاولة</button>
@@ -100,5 +101,5 @@
 <div class="toast" id="swToast"></div>
 <script src="./data/quran-pages.js"></script>
 <script src="./data/quran-text.js?v=1"></script>
-<script src="./tilawa.js?v=9"></script>
+<script src="./tilawa.js?v=10"></script>
 </body></html>

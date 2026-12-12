@@ -343,20 +343,6 @@
     }
   }
 
-  function verifyMic() {
-    return new Promise(function (resolve) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        micGuide('no-api'); resolve(false); return;
-      }
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-        micGuide('ok'); resolve(true);
-      }).catch(function (err) {
-        micGuide(err && err.name ? err.name : 'error'); resolve(false);
-      });
-    });
-  }
-
   function micStatusCheck() {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micGuide('no-api'); return; }
@@ -370,42 +356,48 @@
 
   function startListen() {
     if (st.listening) return;
+    if (meterBusy) { stopMeter(); meterBusy = false; }
     if (NATIVE) { startNative(); return; }
     if (!SR) return;
     startListenCore();
-    if (!st.noMeter) startMeter();
   }
 
-  /* ===== مؤشر مستوى الصوت الحي + تسجيل صوتك للمقارنة ===== */
-  var METER = { ctx: null, stream: null, analyser: null, raf: 0, rec: null, chunks: [], url: '' };
+  /* ===== فحص مستوى الصوت: يعمل فقط قبل/بعد التسميع، ولا يلمس الميكروفون أثناء التعرف ===== */
+  var METER = { ctx: null, stream: null, raf: 0, timer: 0 };
   function meterEl() { return $('swMeter'); }
   function stopMeter() {
     if (METER.raf) { cancelAnimationFrame(METER.raf); METER.raf = 0; }
-    try { if (METER.rec && METER.rec.state !== 'inactive') METER.rec.stop(); } catch (e) {}
-    METER.rec = null;
+    if (METER.timer) { clearTimeout(METER.timer); METER.timer = 0; }
     try { if (METER.stream) METER.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     METER.stream = null;
     try { if (METER.ctx) METER.ctx.close(); } catch (e) {}
-    METER.ctx = null; METER.analyser = null;
+    METER.ctx = null;
     var el = meterEl(); if (el) el.classList.remove('on', 'low');
     var bar = $('swMeterBar'); if (bar) bar.style.width = '3%';
     var lbl = $('swMeterLbl'); if (lbl) lbl.textContent = 'مستوى الصوت';
   }
-  function startMeter() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia && !navigator.mediaDevices.webkitGetUserMedia) return;
+  var meterBusy = false;
+  function testMic() {
+    if (st.listening) { toast('أوقف التسميع الأول — المؤشر مش هيلمس الميكروفون أثناء السماع'); return; }
+    if (meterBusy) { stopMeter(); meterBusy = false; toast('تم إيقاف فحص الميكروفون'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micGuide('no-api'); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     var el = meterEl(); if (el) el.classList.add('on');
+    meterBusy = true;
+    var b = $('swMicTest'); if (b) b.textContent = '⏹ إيقاف الفحص';
+    var lbl0 = $('swMeterLbl'); if (lbl0) lbl0.textContent = 'اتكلم ٨ ثوانٍ…';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      if (!st.listening) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+      if (st.listening) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} stopMeter(); meterBusy = false; return; }
       METER.stream = stream;
+      if (!AC) { micGuide('ok'); }
       if (AC) {
         try {
           var ctx = new AC(); METER.ctx = ctx;
           var src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
-          an.fftSize = 1024; src.connect(an); METER.analyser = an;
+          an.fftSize = 1024; src.connect(an);
           var buf = new Uint8Array(an.fftSize);
           var tick = function () {
-            if (!st.listening) { stopMeter(); return; }
+            if (!METER.ctx) return;
             an.getByteTimeDomainData(buf);
             var sum = 0;
             for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; sum += v * v; }
@@ -420,31 +412,16 @@
           tick();
         } catch (e) {}
       }
-      /* تسجيل صوتك مرة واحدة ليمكنك سماعه ومقارنته */
-      try {
-        if (window.MediaRecorder) {
-          METER.chunks = [];
-          METER.rec = new MediaRecorder(stream);
-          METER.rec.ondataavailable = function (e) { if (e.data && e.data.size) METER.chunks.push(e.data); };
-          METER.rec.onstop = function () {
-            try {
-              if (!METER.chunks.length) return;
-              if (METER.url) URL.revokeObjectURL(METER.url);
-              METER.url = URL.createObjectURL(new Blob(METER.chunks, { type: METER.chunks[0].type || 'audio/webm' }));
-              var b = $('swPlayRec'); if (b) { b.disabled = false; b.classList.remove('off'); }
-            } catch (e) {}
-          };
-          METER.rec.start();
-        }
-      } catch (e) {}
+      micGuide('ok');
+      METER.timer = setTimeout(function () {
+        stopMeter(); meterBusy = false;
+        var b2 = $('swMicTest'); if (b2) b2.textContent = '🎚️ اختبر الميكروفون';
+      }, 8000);
     }).catch(function (err) {
-      var el2 = meterEl(); if (el2) el2.classList.remove('on');
+      stopMeter(); meterBusy = false;
+      var b3 = $('swMicTest'); if (b3) b3.textContent = '🎚️ اختبر الميكروفون';
       micGuide(err && err.name ? err.name : 'error');
     });
-  }
-  function playRecording() {
-    if (!METER.url) { toast('لم أسجّل صوتك بعد — ابدأ التسميع أولًا'); return; }
-    try { new Audio(METER.url).play(); } catch (e) { toast('تعذّر تشغيل التسجيل'); }
   }
   function speakRef() {
     var list = ayahList();
@@ -568,13 +545,6 @@
       $('swLive').textContent = (st.finalText + ' ' + interim).trim().slice(-180);
     };
     rec.onerror = function (ev) {
-      /* الميكروفون مشغول بمؤشر الصوت: أوقفه وأعد المحاولة مرة واحدة */
-      if (ev.error === 'audio-capture' && !st.noMeter) {
-        st.noMeter = true; stopMeter();
-        try { rec.abort(); } catch (e) {}
-        setTimeout(function () { if (st.listening) { try { rec.start(); } catch (e) {} } }, 300);
-        return;
-      }
       var map = {
         'not-allowed': 'لم تسمح بالوصول للميكروفون. افتح الإذن من إعدادات المتصفح.',
         'service-not-allowed': 'خدمة الصوت غير مسموحة على هذا الجهاز.',
@@ -693,7 +663,7 @@
       if (st.one) toast('تدريب على آية واحدة — اقرأها ثم كررها');
     });
     $('swPlayRef').addEventListener('click', speakRef);
-    $('swPlayRec').addEventListener('click', playRecording);
+    $('swMicTest').addEventListener('click', testMic);
     $('swText').addEventListener('click', function (e) {
       var w = e.target.closest('.w'); if (!w) return;
       if (!st.selfMode) return;
@@ -702,6 +672,7 @@
     });
     $('swMic').addEventListener('click', function () {
       if (st.selfMode) { computeSelf(); return; }
+      if (meterBusy) { stopMeter(); meterBusy = false; toast('تم إيقاف فحص الميكروفون'); }
       if (st.listening) stopListen(); else startListen();
     });
     $('swAgain').addEventListener('click', function () {
