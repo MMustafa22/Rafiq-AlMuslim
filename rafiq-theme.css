@@ -1293,3 +1293,23 @@ html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-row{border-bottom-color
 html[data-rafiq-theme="light"] .rm-notif-slim .rfq-notif-status{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35);color:#065f46}
 html[data-rafiq-theme="light"] .rm-notif-slim #rfq-pre-min,
 html[data-rafiq-theme="light"] .rm-notif-slim #rfq-iqama-delay{background:#fffdf8;color:#2b2115;border-color:rgba(163,120,19,.45)}
+
+/* ===== وضوح أعلى للألوان (v15.55) ===== */
+html[data-rafiq-theme="dark"] body{color:#eef4fb}
+html[data-rafiq-theme="dark"] .home-tile .ht-label{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+html[data-rafiq-theme="dark"] .home-tile .ht-star{opacity:.85}
+html[data-rafiq-theme="dark"] .rs-row,
+html[data-rafiq-theme="dark"] .rs-sec>summary,
+html[data-rafiq-theme="dark"] .rfq-sp-card>p,
+html[data-rafiq-theme="dark"] .rfq-sp-lead,
+html[data-rafiq-theme="dark"] .rfq-sp-field span{color:#dbe6f2}
+html[data-rafiq-theme="dark"] .sec-nm,
+html[data-rafiq-theme="dark"] .pr-nm,
+html[data-rafiq-theme="dark"] .date-h{color:#f6e3b0}
+html[data-rafiq-theme="dark"] .text-secondary,
+html[data-rafiq-theme="dark"] .muted{color:#b9c7d6}
+html[data-rafiq-theme="light"] .rs-sub,
+html[data-rafiq-theme="light"] .rs-row,
+html[data-rafiq-theme="light"] .rfq-sp-card>p,
+html[data-rafiq-theme="light"] .rfq-sp-lead{color:#5d4c33!important}
+html[data-rafiq-theme="light"] .home-tile .ht-label{text-shadow:none}
