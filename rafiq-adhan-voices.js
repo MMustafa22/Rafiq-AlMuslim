@@ -187,7 +187,7 @@
       '<div class="rfq-sp-actions"><button type="button" class="rfq-sp-btn" id="rfqDlSelected">⬇ تحميل الصوتين المختارين</button><button type="button" class="rfq-sp-btn gold" id="rfqDlAll">⬇ تحميل كل الأصوات</button></div>' +
       '<div class="rfq-sp-prog" id="rfqDlProg"><i></i></div>' +
       '<div class="rfq-sp-status" id="rfqDlSt"></div>' +
-      '<div class="rfq-sp-note">💡 التحميل يحتاج إنترنت مرة واحدة فقط. بعدها يعمل الأذان من الجهاز حتى بدون اتصال. لا يُحمَّل صوت الشيخ العفاسي.</div></section>' +
+      '<div class="rfq-sp-note">💡 التحميل يحتاج إنترنت مرة واحدة فقط. بعدها يعمل الأذان من الجهاز حتى بدون اتصال.</div></section>' +
       '</div>';
     document.body.appendChild(ov);
 
