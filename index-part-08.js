@@ -90,6 +90,7 @@ var RS_ACT={
 n:function(el){rafiqSettings.n(el.getAttribute("data-rs-k"),el.type==="checkbox"?el.checked:el.value)},
 r3d:function(el){if(window.Rafiq3D&&Rafiq3D.set)Rafiq3D.set(el.checked)},
 close:function(){rafiqSettings.close()},
+jump:function(el){rafiqSettings.jump(el)},
 find:function(el){rafiqSettings.find(el.value)},
 theme:function(){if(window.RafiqTheme)RafiqTheme.toggle()},
 method:function(el){rafiqSettings.method(Number(el.value))},
@@ -124,7 +125,7 @@ vol:function(v,save){var a=A();if(!a)return;a.setVolume(v,save);var n=document.g
 auto:function(v){var a=A();if(a){a.setAuto(v);toast(v?"✅ التحديث التلقائي مفعّل":"⏸ التحديث التلقائي متوقف")}},
 n:function(k,v){var a=A();if(!a)return;function apply(value){var p={};p[k]=value;a.setNotif(p);toast("✅ تم الحفظ")}if(k==="hifzReminderEnabled"&&v===true){if(!('Notification' in window)){apply(false);render();toast("المتصفح لا يدعم الإشعارات");return}if(Notification.permission==="default"){Notification.requestPermission().then(function(permission){if(permission==="granted")apply(true);else{apply(false);render();toast("لم يُمنح إذن الإشعارات")}}).catch(function(){apply(false);render()});return}if(Notification.permission!=="granted"){apply(false);render();toast("اسمح بالإشعارات من إعدادات المتصفح أولًا");return}}apply(v)},
 method:function(id){var a=A();if(a){a.setMethod(id).then(function(){toast("✅ تم تغيير طريقة الحساب")})}},
-jump:function(el){var k=el.getAttribute("data-rs-k")||"";var ds=ov.querySelectorAll("details.rs-sec"),f=null;for(var i=0;i<ds.length;i++){var sm=ds[i].querySelector("summary");if(sm&&sm.textContent.indexOf(k)>-1){f=ds[i];break}}if(!f)return;f.open=true;setTimeout(function(){try{f.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){f.scrollIntoView()}},60)},
+jump:function(el){var k=el.getAttribute("data-rs-k")||"";var ds=ov.querySelectorAll("details.rs-sec"),f=null;for(var i=0;i<ds.length;i++){ds[i].open=false;var sm=ds[i].querySelector("summary");if(sm&&sm.textContent.indexOf(k)>-1)f=ds[i]}if(!f)return;f.open=true;setTimeout(function(){try{f.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){f.scrollIntoView()}},60)},
 find:function(q){q=(q||"").trim();[].forEach.call(ov.querySelectorAll("details"),function(d){var sm=!q||d.querySelector("summary").textContent.indexOf(q)>-1,any=false;[].forEach.call(d.querySelectorAll(".rs-row,.rs-btn"),function(e){var v=sm||e.textContent.indexOf(q)>-1;e.style.display=v?"":"none";if(v)any=true});d.style.display=(!q||sm||any)?"":"none";if(q&&(sm||any))d.open=true})},
 diag:async function(){var el=document.getElementById("rsDiag");if(!el)return;var rows=[];function row(l,ok,t,b){rows.push('<div class="rs-row"><span>'+l+'</span><span style="display:flex;gap:6px;align-items:center;font-size:.82rem">'+(ok===true?"✅ ":ok===false?"❌ ":"⚠️ ")+t+(b||"")+"</span></div>")}var mb=function(f,l){return' <button class="rs-btn" style="min-height:0;padding:4px 10px" data-rs="click" data-rs-a="'+f+'">'+l+"</button>"};
 var np="Notification"in window?Notification.permission:"x";row("🔔 الإشعارات",np==="granted"?true:np==="default"?null:false,np==="granted"?"مسموحة":np==="default"?"لم يُطلب":np==="denied"?"مرفوضة — فعّلها من إعدادات المتصفح":"غير مدعومة",np==="default"?mb("notifPerm","السماح"):"");
