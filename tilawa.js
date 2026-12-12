@@ -5,11 +5,14 @@
   var Q = window.RFQ_QURAN_TEXT || [];
   var $ = function (id) { return document.getElementById(id); };
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* أندرويد WebView (نسخة APK) ما بيدعمش Web Speech، فبنستخدم محرّك النظام عبر RafiqNative */
+  var NATIVE = !!(window.RafiqNative && typeof window.RafiqNative.startVoice === 'function');
+  var CAN_VOICE = !!(SR || NATIVE);
   var statsKey = 'rfq_tilawa_v1';
 
   var st = {
     s: 0, a: 1, mode: '5', hidden: false, listening: false,
-    manualStop: false, selfMode: !SR, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0
+    manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0
   };
 
   function toast(msg) {
@@ -261,6 +264,12 @@
   /* ===== الصوت ===== */
   function supportNote() {
     var el = $('swSupport');
+    if (NATIVE) {
+      el.className = 'note ok';
+      el.style.display = 'block';
+      el.textContent = '✅ محرّك التعرف على الصوت داخل التطبيق جاهز. اضغط الميكروفون واسمح بالوصول للميكروفون.';
+      return;
+    }
     if (SR) {
       el.className = 'note ok';
       el.style.display = 'block';
@@ -331,9 +340,73 @@
   }
 
   function startListen() {
-    if (!SR || st.listening) return;
-    verifyMic().then(function (ok) { if (ok) startListenCore(); });
+    if (st.listening) return;
+    if (NATIVE) { startNative(); return; }
+    if (!SR) return;
+    startListenCore();
   }
+
+  /* ===== التعرف على الصوت من نظام أندرويد (APK) ===== */
+  function startNative() {
+    st.manualStop = false;
+    st.restarts = 0;
+    st.finalText = '';
+    st.chunks = [];
+    st.listening = true;
+    $('swMic').classList.add('on');
+    $('swMicIcon').textContent = '⏹';
+    $('swMicLbl').textContent = 'إيقاف';
+    $('swListen').textContent = 'أسمعك… اقرأ الآية.';
+    $('swLive').textContent = '';
+    $('swResult').style.display = 'none';
+    paint(null);
+    try { window.RafiqNative.startVoice(); }
+    catch (e) { toast('تعذّر تشغيل الميكروفون — جرّب مرة أخرى'); resetMicUI(); }
+  }
+
+  function nativeRestart() {
+    if (!st.listening || st.manualStop) return;
+    setTimeout(function () {
+      if (!st.listening || st.manualStop) return;
+      try { window.RafiqNative.startVoice(); } catch (e) {}
+    }, 250);
+  }
+
+  function nativeEmit(d) {
+    if (!d || !st.listening) return;
+    if (d.ev === 'partial') {
+      $('swLive').textContent = (st.finalText + ' ' + (d.text || '')).trim().slice(-180);
+      return;
+    }
+    if (d.ev === 'result') {
+      st.restarts = 0;
+      var t = String(d.text || '').trim();
+      if (t) { st.chunks.push([t]); st.finalText += ' ' + t; }
+      $('swLive').textContent = st.finalText.trim().slice(-180);
+      if (!st.manualStop) nativeRestart();
+      return;
+    }
+    if (d.ev === 'error') {
+      var e = d.error || '';
+      if ((e === 'no-speech' || e === 'busy') && !st.finalText.trim() && st.restarts < 4) {
+        st.restarts++;
+        nativeRestart();
+        if (st.restarts === 1) toast('أنا سامعك — اقرأ بصوت أوضح شوية');
+        return;
+      }
+      resetMicUI();
+      toast(e === 'not-allowed' ? 'لم تسمح بالوصول للميكروفون من إعدادات التطبيق'
+        : e === 'network' ? 'التعرف على الصوت يحتاج إنترنت — تحقق من الاتصال'
+        : e === 'audio-capture' ? 'لا يوجد ميكروفون متاح'
+        : e === 'unavailable' ? 'محرّك التعرف على الصوت غير متاح على الجهاز'
+        : 'تعذّر السمع — جرّب مرة أخرى');
+    }
+  }
+  window.__rfqVoice = function (data) {
+    var d = null;
+    try { d = typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return; }
+    nativeEmit(d);
+  };
 
   function startListenCore() {
     if (!SR || st.listening) return;
@@ -360,6 +433,7 @@
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
         var r = ev.results[i];
         if (r.isFinal) {
+          st.restarts = 0;
           var alts = [];
           for (var j = 0; j < r.length && j < 3; j++) alts.push(r[j].transcript);
           if (alts.length) { st.chunks.push(alts); st.finalText += ' ' + alts[0]; }
@@ -376,6 +450,10 @@
         'network': 'التعرف على الصوت يحتاج اتصالًا بالإنترنت في هذا المتصفح.',
         'aborted': ''
       };
+      if (ev.error === 'no-speech') {
+        if (!st.finalText.trim()) toast('لم أسمع صوتًا بعد — اقرأ بصوت أوضح');
+        return;
+      }
       if (map[ev.error]) toast(map[ev.error]);
     };
     rec.onend = function () {
@@ -392,15 +470,20 @@
     st.manualStop = true;
     st.listening = false;
     try { st.rec && st.rec.stop(); } catch (e) {}
+    if (NATIVE) { try { window.RafiqNative.stopVoice(); } catch (e) {} }
     finishListen();
   }
-  function finishListen() {
+  function resetMicUI() {
     st.listening = false;
     var mic = $('swMic');
     if (!mic) return;
     mic.classList.remove('on');
     $('swMicIcon').textContent = '🎙️';
     $('swMicLbl').textContent = 'ابدأ';
+  }
+  function finishListen() {
+    resetMicUI();
+    if (!$('swMic')) return;
     $('swListen').textContent = 'انتهى التسميع. النتيجة بالأسفل.';
     var text = st.finalText.trim();
     if (!text && !st.chunks.length) { toast('لم أسمع كلامًا — جرّب مرة أخرى'); return; }

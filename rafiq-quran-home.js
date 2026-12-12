@@ -67,7 +67,12 @@
     "#rfqMorePanel.open{display:flex}#rfqMorePanel .btn-icon,#rfqMorePanel label{width:100%;text-align:right;justify-content:flex-start;display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit}" +
     "#rfqMorePanel .rfq-tilawa-item{margin:2px 0;padding:9px 11px;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.4}" +
     "#rfqMorePanel .rfq-tilawa-item b{font-size:.92rem;font-weight:900;color:inherit}" +
-    "#rfqMorePanel .rfq-tilawa-item small{font-size:.68rem;font-weight:700;color:inherit;opacity:.85}";
+    "#rfqMorePanel .rfq-tilawa-item small{font-size:.68rem;font-weight:700;color:inherit;opacity:.85}" +
+    /* الوضع النهاري: زر «تصحيح التلاوة» ياخد نفس ألوان الأزرار اللي جنبه */
+    "body:not(.dark-mode) #rfqMorePanel,html[data-rafiq-theme=\"light\"] #rfqMorePanel{background:#fffdf8;border-color:rgba(163,120,19,.32);box-shadow:0 12px 30px rgba(120,88,23,.16)}" +
+    "body:not(.dark-mode) #rfqMorePanel .btn-icon,body:not(.dark-mode) #rfqMorePanel label,body:not(.dark-mode) #rfqMorePanel .rfq-tilawa-item," +
+    "html[data-rafiq-theme=\"light\"] #rfqMorePanel .btn-icon,html[data-rafiq-theme=\"light\"] #rfqMorePanel label,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-tilawa-item{color:#7a5010!important}" +
+    "body:not(.dark-mode) #rfqMorePanel .rfq-tilawa-item,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-tilawa-item{background:#fffdf8;border-color:rgba(163,120,19,.28)}";
 
   function injectCss() {
     if ($("rfqHomeCss")) return;
