@@ -407,6 +407,19 @@
     try { d = typeof data === 'string' ? JSON.parse(data) : data; } catch (e) { return; }
     nativeEmit(d);
   };
+  /* الصفحة بتتفتح أحيانًا في إطار جوه التطبيق: نحول النتيجة من الصفحة الأم للإطار */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    var d = e.data;
+    if (d && d.type === 'rfq:voice') window.__rfqVoice(d.payload);
+  });
+  try {
+    if (window.parent && window.parent !== window && !window.parent.__rfqVoice) {
+      window.parent.__rfqVoice = function (data) {
+        try { window.parent.postMessage({ type: 'rfq:voice', payload: data }, location.origin); } catch (e) {}
+      };
+    }
+  } catch (e) {}
 
   function startListenCore() {
     if (!SR || st.listening) return;
