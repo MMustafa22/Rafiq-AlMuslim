@@ -7,7 +7,6 @@
   var STATIONS = [
     { c: 'مصر', f: '🇪🇬', n: 'إذاعة القرآن الكريم من القاهرة', u: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8', h: 1, src: 'https://misrquran.gov.eg/' },
     { c: 'السعودية', f: '🇸🇦', n: 'إذاعة القرآن الكريم من السعودية', u: 'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/chunks.m3u8', h: 1 },
-    { c: 'السعودية', f: '🇸🇦', n: 'إذاعة الحرم المكي', u: 'https://r7.tarat.com:8004/' },
     { c: 'الإمارات', f: '🇦🇪', n: 'إذاعة القرآن الكريم من الشارقة', u: 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio' },
     { c: 'الإمارات', f: '🇦🇪', n: 'إذاعة القرآن الكريم من دبي', u: 'https://uk5.internet-radio.com/proxy/dubaiholyquran?mp=/stream' },
     { c: 'الإمارات', f: '🇦🇪', n: 'إذاعة القرآن الكريم من أبوظبي', u: 'https://admn-radio-cdn-lb.starzplayarabia.com/out/v1/admn_radio_enc/quran/quran_hls_nd/index_quranfm_audio_enc_ara.m3u8', h: 1 },
@@ -18,7 +17,7 @@
     { c: 'الأردن', f: '🇯🇴', n: 'إذاعة القرآن الكريم الأردنية', u: 'https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8', h: 1 },
     { c: 'الأردن', f: '🇯🇴', n: 'إذاعة حياة الدينية', u: 'https://dc1.serverse.com/proxy/kjxwtpdt/stream' },
     { c: 'فلسطين', f: '🇵🇸', n: 'إذاعة القرآن الكريم من نابلس', u: 'https://streaming.zaytonatube.com:8081/holyquran/holyquran/tracks-v1a1/mono.ts.m3u8', h: 1 },
-    { c: 'الجزائر', f: '🇩🇿', n: 'إذاعة القرآن الكريم من الجزائر', u: 'https://radiocoran.ice.infomaniak.ch/coran.mp3' },
+    { c: 'الجزائر', f: '🇩🇿', n: 'إذاعة القرآن الكريم من الجزائر', u: 'https://webradio1.tda.dz:8001/Coran_64K.mp3' },
     { c: 'تونس', f: '🇹🇳', n: 'إذاعة القرآن الكريم من تونس', u: 'https://live.radioquran.tn/live' },
     { c: 'المغرب', f: '🇲🇦', n: 'إذاعة القرآن الكريم من المغرب', u: 'https://asmaki.ma:8000/radio.mp3' },
     { c: 'ليبيا', f: '🇱🇾', n: 'إذاعة المنير من طرابلس', u: 'https://live.munir.ly/proxy/almunirtip/stream' },
@@ -42,21 +41,22 @@
     '.rd-page-head h1{font-family:Tajawal,sans-serif;font-size:1.5rem;margin:6px 0;color:#f1d18a}' +
     '.rd-page-head p{margin:4px auto;font-size:.9rem;line-height:1.8;max-width:560px;color:#eaf2f8}' +
     '.rd-pick{margin:14px 0;border-radius:20px;padding:16px;background:var(--rfq-paper,#0d1a2b);border:1px solid rgba(52,211,153,.32);box-shadow:0 8px 24px rgba(0,0,0,.14);color:var(--rfq-ink,#eaf1f8)}' +
-    '.rd-pick h3{margin:0 0 10px;font:900 .95rem Tajawal,sans-serif;color:var(--rfq-ink,#f5e7c1)}' +
+    '.rd-pick h3{margin:0 0 10px;font:900 .95rem Tajawal,sans-serif;color:#f5e7c1!important}' +
     '.rd-countries{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 10px}' +
-    '.rd-country{flex:none;border-radius:999px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.10);color:#0f6b4f;font:800 .8rem Tajawal,sans-serif;padding:9px 14px;cursor:pointer;white-space:nowrap}' +
-    '.rd-country.on{background:linear-gradient(135deg,#34d399,#0f9f74);color:#062a1e;border-color:transparent}' +
+    '.rd-country{flex:none;border-radius:999px;border:1px solid rgba(52,211,153,.55);background:rgba(52,211,153,.16);color:#b8f5dc;font:800 .8rem Tajawal,sans-serif;padding:9px 14px;cursor:pointer;white-space:nowrap}' +
+    '.rd-country:hover{background:rgba(52,211,153,.26);border-color:rgba(52,211,153,.8)}' +
+    '.rd-country.on{background:linear-gradient(135deg,#4ade80,#10b981);color:#03251a;border-color:transparent}' +
     '.rd-stations{display:grid;gap:8px;margin-top:4px}' +
     '.rd-station{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border-radius:14px;border:1px solid rgba(148,163,184,.28);background:rgba(255,255,255,.04);color:#eaf2f8!important;font:800 .86rem Tajawal,sans-serif;padding:12px 13px;cursor:pointer}' +
     '.rd-station small{opacity:.8;font-weight:700;font-size:.72rem}' +
-    '.rd-station i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.14);color:#0f6b4f;font-style:normal}' +
+    '.rd-station i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.18);color:#b8f5dc;font-style:normal}' +
     '.rd-station.on{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.12)}' +
     '.rd-live{margin:12px 0 0;border-radius:20px;padding:18px;background:var(--rfq-paper,#0d1a2b);border:1px solid rgba(52,211,153,.32);box-shadow:0 8px 24px rgba(0,0,0,.14);text-align:center;color:var(--rfq-ink,#eaf1f8)}' +
-    '.rd-status{display:inline-flex;align-items:center;gap:7px;font:800 .8rem Tajawal,sans-serif;color:#0f6b4f;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.34);padding:5px 12px;border-radius:999px}' +
+    '.rd-status{display:inline-flex;align-items:center;gap:7px;font:800 .8rem Tajawal,sans-serif;color:#b8f5dc;background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.5);padding:5px 12px;border-radius:999px}' +
     '.rd-status b{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;animation:rphPulse 1.6s infinite}' +
     '@keyframes rphPulse{50%{opacity:.25}}' +
-    '.rd-title{font:900 1.1rem Tajawal,sans-serif;margin:12px 0 3px;color:var(--rfq-ink,#f5e7c1)}' +
-    '.rd-sub{font-size:.85rem;color:var(--text-secondary,#a4b4c6)}' +
+    '.rd-title{font:900 1.1rem Tajawal,sans-serif;margin:12px 0 3px;color:#f5e7c1!important}' +
+    '.rd-sub{font-size:.85rem;color:#b6c6d6!important}' +
     '.rd-play{width:92px;height:92px;border-radius:50%;margin:14px auto 6px;display:grid;place-items:center;font-size:2.1rem;cursor:pointer;border:0;color:#07261c;background:radial-gradient(circle at 32% 26%,#b9f7dd,#34d399 62%,#0f9f74);box-shadow:0 12px 30px rgba(16,185,129,.35)}' +
     '.rd-play:active{transform:scale(.96)}' +
     '.rd-play.on{background:radial-gradient(circle at 32% 26%,#ffd9cf,#f87171 62%,#dc2626);color:#3a0a0a;box-shadow:0 12px 30px rgba(220,38,38,.3)}' +
@@ -68,21 +68,23 @@
     '.rd-eq i:nth-child(2){animation-delay:.12s}.rd-eq i:nth-child(3){animation-delay:.24s}.rd-eq i:nth-child(4){animation-delay:.36s}.rd-eq i:nth-child(5){animation-delay:.48s}' +
     '@keyframes rphEq{50%{height:20px}}' +
     '.rd-sleep{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px}' +
-    '.rd-sleep button{border-radius:999px;border:1px solid rgba(52,211,153,.45);background:rgba(52,211,153,.12);color:#0f6b4f;font:800 .78rem Tajawal,sans-serif;padding:8px 13px;cursor:pointer}' +
-    '.rd-sleep button.on{background:#10b981;color:#062a1e;border-color:transparent}' +
-    '.rd-note{margin-top:12px;border-radius:14px;padding:11px 13px;font-size:.8rem;line-height:1.8;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:#6b5a3a;text-align:right}' +
-    '.rd-note a{color:#0f7d5b;font-weight:800}' +
+    '.rd-sleep button{border-radius:999px;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.16);color:#b8f5dc;font:800 .78rem Tajawal,sans-serif;padding:8px 13px;cursor:pointer}' +
+    '.rd-sleep button.on{background:#10b981;color:#03251a;border-color:transparent}' +
     'html[data-rafiq-theme="light"] .rd-page-head{background:linear-gradient(150deg,#eef8f2,#fffdf8 70%);color:#2b2115;border-color:rgba(163,120,19,.28)}' +
     'html[data-rafiq-theme="light"] .rd-page-head h1{color:#0f6b4f}' +
     'html[data-rafiq-theme="light"] .rd-page-head p{color:#3f5a4d}' +
     'html[data-rafiq-theme="light"] .rd-pick,html[data-rafiq-theme="light"] .rd-live{background:#fffdf8;border-color:rgba(163,120,19,.24);box-shadow:0 8px 24px rgba(120,88,23,.08)}' +
-    'html[data-rafiq-theme="light"] .rd-pick h3,html[data-rafiq-theme="light"] .rd-title{color:#8a6408}' +
-    'html[data-rafiq-theme="light"] .rd-sub{color:#6b5a3e}' +
+    'html[data-rafiq-theme="light"] .rd-pick h3,html[data-rafiq-theme="light"] .rd-title{color:#8a6408!important}' +
+    'html[data-rafiq-theme="light"] .rd-sub{color:#6b5a3e!important}' +
+    'html[data-rafiq-theme="light"] .rd-country{color:#0d6b50;border-color:rgba(15,125,91,.4);background:rgba(15,125,91,.09)}' +
+    'html[data-rafiq-theme="light"] .rd-country.on{color:#04281c;background:linear-gradient(135deg,#34d399,#10b981);border-color:transparent}' +
     'html[data-rafiq-theme="light"] .rd-station{background:#fbf7ef;border-color:rgba(163,120,19,.22);color:#2b2115!important}' +
     'html[data-rafiq-theme="light"] .rd-station.on{background:rgba(15,125,91,.10);border-color:rgba(15,125,91,.45)}' +
     'html[data-rafiq-theme="light"] .rd-station i{background:rgba(15,125,91,.12);color:#0f6b4f}' +
-    'html[data-rafiq-theme="light"] .rd-sleep button{color:#0f6b4f;border-color:rgba(15,125,91,.35);background:rgba(15,125,91,.10)}' +
-    'html[data-rafiq-theme="light"] .rd-note{background:rgba(201,162,39,.12);border-color:rgba(163,120,19,.28);color:#6b5a3e}' +
+    'html[data-rafiq-theme="light"] .rd-sleep button{color:#0d6b50;border-color:rgba(15,125,91,.4);background:rgba(15,125,91,.09)}' +
+    'html[data-rafiq-theme="light"] .rd-sleep button.on{background:#10b981;color:#04281c}' +
+    'html[data-rafiq-theme="light"] .rd-status{color:#0d6b50;background:rgba(16,185,129,.14);border-color:rgba(15,125,91,.4)}' +
+    'html[data-rafiq-theme="light"] .rd-station i{color:#0d6b50}' +
     '@media (min-width:900px){.rd-play{width:104px;height:104px;font-size:2.4rem}}';
 
   function injectCss() {
@@ -228,7 +230,6 @@
       '<button class="rd-play" id="rdPlay" type="button" aria-label="تشغيل الإذاعة">▶</button>' +
       '<div class="rd-vol"><span>🔉</span><input id="rdVol" type="range" min="10" max="100" step="5" value="85" aria-label="مستوى الصوت"><span>🔊</span></div>' +
       '<div class="rd-sleep"><button type="button" data-min="15">⏱ 15 دقيقة</button><button type="button" data-min="30">⏱ 30 دقيقة</button><button type="button" data-min="60">⏱ 60 دقيقة</button><button type="button" data-min="0">إيقاف المؤقت</button></div>' +
-      '<div class="rd-note">📡 البث يحتاج اتصالًا بالإنترنت. إذاعة مصر من المصدر الرسمي: <a href="https://misrquran.gov.eg/" target="_blank" rel="noopener">misrquran.gov.eg</a> — وباقي الإذاعات من بثها المباشر.</div>' +
       '</div></div>';
     document.body.appendChild(p);
 
