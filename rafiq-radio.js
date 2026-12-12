@@ -35,6 +35,13 @@
     '.home-tile.t-radio .ht-label{color:#6ee7b7;font-weight:800}' +
     'html[data-rafiq-theme="light"] .home-tile.t-radio .ht-label{color:#0b7355!important}' +
     '#radioPage{padding-bottom:44px}' +
+    /* زر «الرئيسية»: واضح في الوضع الليلي والنهاري (كان ذهبيًا باهتًا على خلفية داكنة) */
+    '#radioPage .btn-home{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;border-radius:12px;' +
+    "font:800 .9rem Tajawal,sans-serif;background:#fffdf5!important;border:1px solid rgba(163,120,19,.55)!important;color:#7a5010!important;" +
+    'box-shadow:0 2px 8px rgba(120,88,23,.12)}' +
+    '#radioPage .btn-home:hover{background:#fff5dd!important;border-color:#a37813!important;color:#5d3f00!important}' +
+    'html[data-rafiq-theme="dark"] #radioPage .btn-home{background:rgba(12,34,48,.94)!important;border-color:rgba(212,175,55,.75)!important;color:#f6dc9a!important;box-shadow:0 2px 12px rgba(0,0,0,.4)!important}' +
+    'html[data-rafiq-theme="dark"] #radioPage .btn-home:hover{background:rgba(22,60,80,.98)!important;border-color:#e6c766!important;color:#fff6dc!important}' +
     '.rd-page-wrap{max-width:860px;margin:0 auto;padding:16px 14px 28px;direction:rtl}' +
     '.rd-page-head{text-align:center;border-radius:22px;padding:22px 18px;background:linear-gradient(150deg,rgba(16,73,58,.96),rgba(10,30,44,.97));border:1px solid rgba(212,175,55,.34);color:#f7edd3;box-shadow:0 14px 34px rgba(0,0,0,.18)}' +
     '.rd-page-head .rph-em{font-size:2rem}' +
