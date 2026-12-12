@@ -134,12 +134,26 @@
     /* جوه التطبيق (المصحف في إطار): نطلب من الرئيسية تفتحها فوقها
        بدل ما نغيّر الصفحة كلها — فلا يُعاد تحميل التطبيق. */
     tl.addEventListener("click", function (e) {
-      try {
-        if (window.parent && window.parent !== window) {
-          e.preventDefault();
-          window.parent.postMessage({ type: "rfq:open", url: "tilawa.html" }, location.origin);
-        }
-      } catch (err) {}
+      if (!(window.parent && window.parent !== window)) return;
+      e.preventDefault();
+      var p = window.parent, opened = false;
+      /* الأوثق: نفتحها مباشرة في إطار التلاوة جوه المصحف (نفس الأصل) */
+      try { if (typeof p.openTilawaApp === "function" && p.openTilawaApp("tilawa.html")) opened = true; } catch (err) {}
+      if (!opened) {
+        try {
+          if (p.rfqSections && typeof p.rfqSections.open === "function") { p.rfqSections.open("tilawa.html"); opened = true; }
+        } catch (err) {}
+      }
+      if (!opened) { try { p.postMessage({ type: "rfq:open", url: "tilawa.html" }, location.origin); } catch (err) {} }
+      /* آخر حل: لو مفيش أي طريقة، نفتحها في نفس الإطار بدل ما الزرار ما يعملش حاجة */
+      setTimeout(function () {
+        if (opened) return;
+        try {
+          if (p.document && p.document.getElementById("tilawaFrame") && p.document.getElementById("tilawaFrame").style.display === "block") return;
+          if (p.document && p.document.getElementById("rfqSecFrame")) return;
+        } catch (err) {}
+        try { location.href = "./tilawa.html"; } catch (err) {}
+      }, 700);
     });
     var after = null;
     Array.prototype.forEach.call(panel.children, function (el) {
