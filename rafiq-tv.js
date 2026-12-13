@@ -25,8 +25,10 @@
   var KEY_BACK = 4; // Android TV back key-code
 
   function detect() {
+    if (window.__rfqIsTV === true) return true;
+    try { if (/[?&]tv=1(&|$)/.test(location.search)) return true; } catch (e) {}
     var ua = navigator.userAgent || "";
-    if (/Android TV|GoogleTV|BRAVIA|AFT[BMN]|SmartTV|Smart-TV|HbbTV|NetCast|Tizen|Web0S|webOS|TV Safari/i.test(ua)) return true;
+    if (/Android TV|GoogleTV|BRAVIA|AFT[BMN]|SmartTV|Smart-TV|HbbTV|NetCast|Tizen|Web0S|webOS|TV Safari|RafiqTV/i.test(ua)) return true;
     if (/\bTV\b/i.test(ua) && !/Mobile/i.test(ua)) return true;
     try {
       if (window.matchMedia && window.matchMedia("(min-width:1500px) and (pointer:coarse)").matches) return true;
@@ -36,11 +38,31 @@
 
   function visible(el) {
     if (!el || el.disabled) return false;
-    if (el.closest("[hidden],.rfq-tv-skip")) return false;
+    if (el.closest("[hidden],.rfq-tv-skip,.rfq-tv-only")) return false;
+    if (el.closest("select")) return false;
     var r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6) return false;
     var cs = getComputedStyle(el);
     return cs.visibility !== "hidden" && cs.display !== "none" && cs.opacity !== "0";
+  }
+
+  /* الأزرار والبطاقات في التطبيق عناصر div فيها حدث ضغط، مش أزرار حقيقية؛
+     لازم tabindex عشان الريموت يوصلها. */
+  var CLICKABLE = "[data-rfq-e],[data-rfq-act],[onclick],[role='button'],.home-tile,.rfq-tile,.rs-q,.rs-sec>summary,.rm-card,.kh-card,.prayer-card,.btile";
+  function focusable(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.matches(SEL)) return;
+    if (!el.matches(CLICKABLE)) return;
+    el.setAttribute("tabindex", "0");
+    if (!el.getAttribute("role")) el.setAttribute("role", "button");
+  }
+  function scanClickables(root) {
+    try {
+      if (!root || root.nodeType !== 1) return;
+      focusable(root);
+      var list = root.querySelectorAll(CLICKABLE);
+      for (var i = 0; i < list.length; i++) focusable(list[i]);
+    } catch (e) {}
   }
 
   function items() {
@@ -111,6 +133,7 @@
   }
 
   function install() {
+    if (document.getElementById("rfq-tv-style")) return;
     var st = document.createElement("style");
     st.id = "rfq-tv-style";
     st.textContent = CSS;
@@ -126,9 +149,20 @@
       if (overlayOpen && (e.key === "Escape" || k === KEY_BACK)) return;
       var map = { ArrowRight: "right", ArrowLeft: "left", ArrowUp: "up", ArrowDown: "down" };
       if (map[e.key]) {
+        /* لو الفوكس جوه قائمة منسدلة نسيب الريموت يغيّر الاختيار */
+        var a = document.activeElement;
+        if (a && a.tagName === "SELECT") return;
+        if (a && a.tagName === "INPUT" && a.type === "number") return;
         e.preventDefault();
         move(map[e.key]);
         return;
+      }
+      if (e.key === "Enter" || e.key === " " || k === 13 || k === 23 || k === 66) {
+        var t = document.activeElement;
+        if (t && t !== document.body && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) {
+          e.preventDefault();
+          try { t.click(); } catch (err) {}
+        }
       }
       if (e.key === "Escape") {
         if (goHome()) e.preventDefault();
@@ -148,10 +182,37 @@
 
     document.addEventListener("click", function () { hint(""); }, true);
 
+    scanClickables(document.body);
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var add = muts[i].addedNodes;
+          for (var j = 0; j < add.length; j++) scanClickables(add[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+
+    /* أول عنصر داخل أي نافذة تُفتح */
+    document.addEventListener("transitionend", refocus, true);
+    setInterval(function () {
+      if (!current || !visible(current)) {
+        var list = items();
+        if (list.length && document.activeElement === document.body) focusEl(list[0]);
+      }
+    }, 1200);
+
     setTimeout(function () {
       var first = items()[0];
       if (first) focusEl(first);
     }, 900);
+  }
+
+  function refocus() {
+    var ov = document.querySelector(".rm-modal.show,.dl-overlay.open,#rfqSoundPage.open,.rs-ov.open,.page.active");
+    if (!ov) return;
+    if (current && ov.contains(current) && visible(current)) return;
+    var list = Array.prototype.slice.call(ov.querySelectorAll(SEL)).filter(visible);
+    if (list.length) focusEl(list[0]);
   }
 
   if (detect()) {
