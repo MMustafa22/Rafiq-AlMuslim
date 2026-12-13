@@ -163,7 +163,7 @@
       '<p class="rfq-sp-lead">اختر مؤذنك، ونزّل صوته على جهازك مرة واحدة ليعمل الأذان بدون إنترنت. الاختيار يُحفظ تلقائيًا.</p>' +
 
       '<section class="rfq-sp-card"><h3>🕌 صوت الأذان</h3><p>يُستخدم في أذان الصلوات الخمس.</p>' +
-      '<label class="rfq-sp-field"><span>المؤذن</span><select id="rfqAdhanSel">' + opts(ADHANS, multiOn() ? '' : normalEntry().id) + '<option value="__multi"' + (multiOn() ? ' selected' : '') + '>🎚️ مؤذن مختلف لكل صلاة — اختر لكل صلاة من الأسفل</option></select></label>' +
+      '<label class="rfq-sp-field"><span>المؤذن</span><select id="rfqAdhanSel"><option value="__multi"' + (multiOn() ? ' selected' : '') + '>🎚️ اختر مؤذن مستقل لكل صلاة</option>' + opts(ADHANS, multiOn() ? '' : normalEntry().id) + '</select></label>' +
       '<div class="rfq-sp-actions"><button type="button" class="rfq-sp-btn gold" id="rfqAdhanTest">▶ تجربة الصوت</button><button type="button" class="rfq-sp-btn" id="rfqAdhanDl">⬇ تحميل للاستخدام بدون إنترنت</button></div>' +
       '<div class="rfq-sp-status" id="rfqAdhanSt"></div></section>' +
 
