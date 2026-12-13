@@ -384,7 +384,11 @@
 
   /* الإقامة: مقطع من أذان المؤذن المختار + نص «قد قامت الصلاة» على الشاشة */
   function previewIqama() {
-    playFile(normalEntry());
+    if (typeof window.rfqIqamaPreview === 'function') {
+      try { window.rfqIqamaPreview(); } catch (e) {}
+    } else {
+      playFile(normalEntry());
+    }
     if (typeof window.showInAppToast === 'function') {
       window.showInAppToast('📢 قَدْ قَامَتِ الصَّلاة', 'هكذا تظهر الإقامة بصوت ' + normalEntry().name, '🕌');
     }
