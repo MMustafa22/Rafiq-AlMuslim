@@ -59,7 +59,7 @@
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">الأذان عند دخول الوقت<small>يعمل داخل التطبيق، وقد يطلب المتصفح إذن الصوت.</small></div>'+sw('azanEnabled',true)+'</div>'+ 
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">صوت الأذان الكامل<small>أوقفه إذا كنت تفضّل إشعارًا صامتًا.</small></div>'+sw('azanSoundEnabled',true)+'</div>'+ 
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">إشعار قبل الأذان<small>تذكير مختصر قبل وقت الصلاة.</small></div><input id="rfq-pre-min" class="rm-input" type="number" min="0" max="60" step="5" value="'+(n.preAzanMinutes||0)+'" style="width:78px;text-align:center"></div>'+ 
-        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 تسبيحة بدل النبضات<small>«سبحان الله» قبل الأذان و«الحمد لله» بعد الصلاة — بدل النغمات الموسيقية.</small></div>'+sw('tasbeehRemindersEnabled',true)+'</div>'+ 
+        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 تسبيحة قبل الصلاة<small>«سبحان الله» قبل الأذان — بدل النغمات الموسيقية.</small></div>'+sw('tasbeehRemindersEnabled',true)+'</div>'+ 
       '</section>'+ 
       '<section class="rfq-notif-group"><h3>📢 عداد الإقامة</h3>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">بعد الأذان الكامل بـ<small>يبدأ العداد بعد انتهاء صوت الأذان، ثم يُشغّل صوت الإقامة المختصر من «حي على الصلاة».</small></div><input id="rfq-iqama-delay" class="rm-input" type="number" min="1" max="120" step="1" value="'+(n.iqamaDelayMinutes||15)+'" style="width:78px;text-align:center"><span style="color:#94a3b8;font-size:11px">دقيقة</span></div>'+
