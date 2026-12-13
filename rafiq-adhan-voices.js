@@ -10,6 +10,7 @@
   var FKEY = 'rfq_fajr_voice_v1';
   var PKEY = 'rfq_adhan_voice_v1_';        /* مؤذن مستقل لكل صلاة */
   var IKEY = 'rfq_iqama_minutes_v1';       /* وقت الإقامة لكل صلاة */
+  var MKEY = 'rfq_multi_adhan_v1';         /* مؤذن مختلف لكل صلاة */
   var PR = [['dhuhr', 'الظهر', '☀️'], ['asr', 'العصر', '🌤'], ['maghrib', 'المغرب', '🌇'], ['isha', 'العشاء', '🌙']];
 
   var ADHANS = [
@@ -54,6 +55,7 @@
     if (!prayer || prayer === 'fajr') return null;
     return find(ADHANS, lsGet(PKEY + prayer));
   }
+  function multiOn() { return lsGet(MKEY) === '1'; }
   function entry(isFajr, prayer) {
     var pe = perEntry(prayer);
     if (pe) return pe;
@@ -161,7 +163,7 @@
       '<p class="rfq-sp-lead">اختر مؤذنك، ونزّل صوته على جهازك مرة واحدة ليعمل الأذان بدون إنترنت. الاختيار يُحفظ تلقائيًا.</p>' +
 
       '<section class="rfq-sp-card"><h3>🕌 صوت الأذان</h3><p>يُستخدم في أذان الصلوات الخمس.</p>' +
-      '<label class="rfq-sp-field"><span>المؤذن</span><select id="rfqAdhanSel">' + opts(ADHANS, normalEntry().id) + '</select></label>' +
+      '<label class="rfq-sp-field"><span>المؤذن</span><select id="rfqAdhanSel">' + opts(ADHANS, multiOn() ? '' : normalEntry().id) + '<option value="__multi"' + (multiOn() ? ' selected' : '') + '>🎚️ مؤذن مختلف لكل صلاة — اختر لكل صلاة من الأسفل</option></select></label>' +
       '<div class="rfq-sp-actions"><button type="button" class="rfq-sp-btn gold" id="rfqAdhanTest">▶ تجربة الصوت</button><button type="button" class="rfq-sp-btn" id="rfqAdhanDl">⬇ تحميل للاستخدام بدون إنترنت</button></div>' +
       '<div class="rfq-sp-status" id="rfqAdhanSt"></div></section>' +
 
@@ -196,8 +198,16 @@
 
     var sel = document.getElementById('rfqAdhanSel');
     sel.addEventListener('change', function () {
-      lsSet(KEY, sel.value);
-      refresh();
+      if (sel.value === '__multi') {
+        lsSet(MKEY, '1');
+        setSt('rfqAdhanSt', '🎚️ اختر المؤذن لكل صلاة من قسم «مؤذن مستقل لكل صلاة» بالأسفل. الصلوات اللي بدون اختيار تستخدم المؤذن الأساسي.', 'ok');
+        var sec = document.querySelectorAll('.rfq-sp-card')[2];
+        if (sec) setTimeout(function () { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 120);
+      } else {
+        lsSet(KEY, sel.value);
+        try { localStorage.removeItem(MKEY); } catch (e) {}
+        refresh();
+      }
       if (window.rfqAdhanVoice && window.rfqAdhanVoice.onChange) window.rfqAdhanVoice.onChange();
     });
     var fsel = document.getElementById('rfqFajrSel');
@@ -206,7 +216,11 @@
     PR.forEach(function (p) {
       var sel2 = document.getElementById('rfqPP_' + p[0]);
       if (sel2) sel2.addEventListener('change', function () {
-        try { if (sel2.value) lsSet(PKEY + p[0], sel2.value); else localStorage.removeItem(PKEY + p[0]); } catch (e) {}
+        try {
+          if (sel2.value) { lsSet(PKEY + p[0], sel2.value); lsSet(MKEY, '1'); }
+          else localStorage.removeItem(PKEY + p[0]);
+        } catch (e) {}
+        syncMainSel();
         if (window.rfqAdhanVoice && window.rfqAdhanVoice.onChange) window.rfqAdhanVoice.onChange();
         refresh();
       });
@@ -295,17 +309,29 @@
   }
 
   function downloadSelected() {
-    progress(0, 2);
-    setSt('rfqDlSt', '⏳ تحميل الصوت المختار…', 'busy');
-    downloadOne(normalEntry(), false, null, 'rfqAdhanSt').then(function () {
-      progress(1, 2);
-      setSt('rfqDlSt', '⏳ تحميل صوت الفجر…', 'busy');
-      return downloadOne(entry(true), true, null, 'rfqFajrSt');
-    }).then(function () {
-      progress(2, 2);
-      setSt('rfqDlSt', '✅ الصوتان المختاران محفوظان على الجهاز.', 'ok');
-      setTimeout(function () { progress(0, 0); }, 1200);
-    });
+    var tasks = [[normalEntry(), false, 'rfqAdhanSt'], [entry(true), true, 'rfqFajrSt']];
+    if (multiOn()) {
+      PR.forEach(function (p) {
+        var e = perEntry(p[0]);
+        if (e && !tasks.some(function (t) { return t[0].id === e.id && !t[1]; })) tasks.push([e, false, 'rfqAdhanSt']);
+      });
+    }
+    progress(0, tasks.length);
+    var done = 0, ok = 0;
+    function next(i) {
+      if (i >= tasks.length) {
+        setSt('rfqDlSt', '✅ تم تحميل ' + ok + ' من ' + tasks.length + ' صوتًا وحفظها على الجهاز.', 'ok');
+        setTimeout(function () { progress(0, 0); }, 1200);
+        refresh();
+        return;
+      }
+      setSt('rfqDlSt', '⏳ ' + (i + 1) + ' من ' + tasks.length + ' — ' + tasks[i][0].name, 'busy');
+      downloadOne(tasks[i][0], tasks[i][1], null, tasks[i][2]).then(function (r) {
+        if (r) ok++;
+        done++; progress(done, tasks.length); next(i + 1);
+      });
+    }
+    next(0);
   }
 
   function downloadAll() {
@@ -364,9 +390,15 @@
     }
   }
 
+  function syncMainSel() {
+    var sel = document.getElementById('rfqAdhanSel');
+    if (sel) sel.value = multiOn() ? '__multi' : normalEntry().id;
+  }
+
   function open() {
     build();
     var ov = document.getElementById('rfqSoundPage');
+    setTimeout(syncMainSel, 0);
     ov.classList.add('open');
     document.body.classList.add('rfq-sp-lock');
     refresh();
@@ -394,7 +426,7 @@
 
   window.rfqAdhanVoice = {
     url: url, name: name, id: id, normal: normalEntry, fajr: fajrEntry,
-    perPrayer: perEntry, iqamaMinutes: iqamaMinutes, prayers: PR,
+    perPrayer: perEntry, iqamaMinutes: iqamaMinutes, prayers: PR, multiOn: multiOn,
     preview: preview, open: open, close: close, __standalone: true
   };
   window.rfqOpenSoundSettings = open;
