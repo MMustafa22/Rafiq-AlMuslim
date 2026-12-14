@@ -278,6 +278,7 @@
   /* أزرار هيدر المصحف في التطبيق («رفيق المسلم» و«الفهرس») بتشتغل فوق اللوحة.
      الرئيسية تبعت rfqAdlClose قبل ما تقفل المصحف، فنقفل اللوحة معها. */
   window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
     var d = e.data;
     if (d && d.type === "rfqAdlClose") close();
   });

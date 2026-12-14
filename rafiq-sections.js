@@ -39,6 +39,11 @@
   }
 
   function open(url) {
+    try {
+      var _u = new URL(String(url), location.href);
+      if (_u.origin !== location.origin) return;
+      url = _u.pathname + _u.search + _u.hash;
+    } catch (err) { return; }
     if (!ov) build();
     openUrl = url;
     frame.src = url;
@@ -77,6 +82,7 @@
   }
 
   window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
     var d = e.data;
     if (d && (d.type === "rfq:close" || d === "rfq:close")) close(false);
     if (d && d.type === "rfq:open" && d.url) {
