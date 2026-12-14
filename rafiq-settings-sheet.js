@@ -55,7 +55,35 @@
     '.rs-qr-box canvas{display:block;width:min(78vw,300px);height:auto;image-rendering:pixelated}' +
     '.rs-qr-code{width:100%;min-height:72px;resize:vertical;background:#0f172a;color:#e2e8f0;' +
     'border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:10px;font-size:.72rem;' +
-    'direction:ltr;font-family:ui-monospace,monospace;word-break:break-all}';
+    'direction:ltr;font-family:ui-monospace,monospace;word-break:break-all}' +
+    /* سطر ويدجت الصلاة تحت المظهر ثلاثي الأبعاد */
+    '.rs-wg{margin-top:12px;padding:12px;border-radius:16px;border:1px solid rgba(244,213,141,.28);' +
+    'background:linear-gradient(160deg,rgba(16,185,129,.13),rgba(244,213,141,.08));direction:rtl}' +
+    '.rs-wg-prev{border-radius:13px;padding:8px 10px;margin-bottom:11px;overflow:hidden;' +
+    'background:linear-gradient(315deg,#231e1a,#0e3b3f);border:1px solid rgba(184,147,46,.6);' +
+    'box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}' +
+    '.rs-wg-pv-top{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
+    '.rs-wg-pv-l{display:flex;flex-direction:column;line-height:1.35;min-width:0}' +
+    '.rs-wg-pv-l span{font-size:.58rem;color:#d7dee8}' +
+    '.rs-wg-pv-l b{font-size:1.12rem;color:#e8c46a;line-height:1.25}' +
+    '.rs-wg-pv-l small{font-size:.6rem;color:#d7dee8}' +
+    '.rs-wg-pv-r{display:flex;flex-direction:column;align-items:flex-start;flex:none}' +
+    '.rs-wg-pv-r strong{font:800 1.25rem/1.1 ui-monospace,monospace;color:#34d399;letter-spacing:.5px;direction:ltr}' +
+    '.rs-wg-pv-r span{font-size:.55rem;color:#b8c4d6}' +
+    '.rs-wg-pv-row{display:flex;gap:2px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.16)}' +
+    '.rs-wg-pv-row div{flex:1;text-align:center;font-size:.53rem;color:#d7dee8;line-height:1.35;padding:2px 0;border-radius:7px}' +
+    '.rs-wg-pv-row div b{display:block;font-size:.6rem;color:#fff}' +
+    '.rs-wg-pv-row div.nx{background:#40b8932e;color:#fbbf24}' +
+    '.rs-wg-pv-row div.nx b{color:#fbbf24}' +
+    '.rs-wg-pv-loc{text-align:center;font-size:.55rem;color:#b8c4d6;margin-top:4px}' +
+    '.rs-wg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
+    '.rs-wg-t{min-width:0}.rs-wg-t b{display:block;font-size:.93rem}' +
+    '.rs-wg-t span{display:block;font-size:.74rem;color:#9fb0c4;margin-top:3px;line-height:1.6}' +
+    '.rs-wg[hidden]{display:none}' +
+    '#rfqWgPin{margin-top:2px}' +
+    '#rfqWgPin[hidden]{display:none!important}' +
+    'html[data-rafiq-theme="light"] .rs-wg{background:linear-gradient(160deg,rgba(15,125,91,.09),rgba(201,162,39,.10));border-color:rgba(163,120,19,.35)}' +
+    'html[data-rafiq-theme="light"] .rs-wg-t span{color:#5a4a2e}';
 
   function injectCss() {
     if (document.getElementById('rfqGearCss')) return;

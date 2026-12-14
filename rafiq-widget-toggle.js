@@ -1,71 +1,77 @@
-/* رفيق المسلم — قسم «ويدجت الصلاة» داخل الإعدادات: تشغيل/إيقاف ويدجت الهوم في الموبايل */
+/* رفيق المسلم — سطر «ويدجت الصلاة» تحت المظهر ثلاثي الأبعاد.
+   يعرض معاينة 5×2 ويشغّل/يوقف ويدجت الهوم في تطبيق الأندرويد.
+   أدوات الواجهة في index-part-08.js، والمنطق هنا. */
 (function () {
-  "use strict";
-  var ID = "rfqWgSec", busy = false;
+  'use strict';
+  var KEY = 'rfq_widget_on', busy = false;
 
-  function nb() { try { var n = window.RafiqNative; return n && typeof n.widgetStatus === "function" && typeof n.setWidgetEnabled === "function" ? n : null; } catch (e) { return null; } }
-  function status() { var n = nb(); if (!n) return null; try { return JSON.parse(n.widgetStatus()); } catch (e) { return null; } }
-  function label(st) {
-    if (!st.enabled) return "متوقف — الويدجت مش ظاهر على الشاشة الرئيسية للموبايل.";
-    if (st.added) return "مفعّل ✓ وظاهر على الشاشة الرئيسية للموبايل.";
-    if (st.pin === "fail" || !st.canPin) return "مفعّل — ضيفه يدويًا: اضغط مطولًا على الشاشة الرئيسية ← الأدوات (Widgets) ← رفيق المسلم.";
-    return "مفعّل — وافق على طلب الإضافة اللي هيظهر لك (ممكن ياخد كام ثانية).";
-  }
-  function paint(sec) {
-    var st = status(); if (!st || !sec) return;
-    var cb = sec.querySelector("input[type=checkbox]"), sub = sec.querySelector(".rfq-wg-sub");
-    if (cb) cb.checked = !!st.enabled;
-    if (sub) sub.textContent = label(st);
-  }
-  function make() {
-    var d = document.createElement("details"); d.className = "rs-sec"; d.id = ID; d.open = true;
-    d.innerHTML = '<summary>🕌 ويدجت الصلاة القادمة</summary><div class="rs-in">' +
-      '<div class="rs-sub rfq-wg-sub">…</div>' +
-      '<div class="rs-row"><span>إظهار الويدجت على الشاشة الرئيسية للموبايل</span>' +
-      '<label class="rs-sw"><input type="checkbox"><i></i></label></div>' +
-      '<div class="rs-sub" style="margin:8px 0 0">بيعرض اسم الصلاة القادمة وموعدها والوقت المتبقي من غير ما تفتح التطبيق. لو أوقفته بيتشال من الشاشة، ولو شغّلته تاني بيطلب إضافته من جديد.</div></div>';
-    var cb = d.querySelector("input");
-    cb.addEventListener("change", function (ev) {
-      ev.stopPropagation();
-      if (busy) { paint(d); return; }
-      busy = true;
-      try { nb().setWidgetEnabled(!!cb.checked); } catch (e) {}
-      setTimeout(function () { paint(d); busy = false; }, 900);
-      setTimeout(function () { paint(d); }, 4000);
-      setTimeout(function () { paint(d); }, 10000);
-    });
-    paint(d);
-    return d;
-  }
-  function inject() {
-    if (!nb()) return;
-    var ov = document.querySelector(".rs-ov"); if (!ov) return;
-    var box = ov.querySelector(".rs-box"); if (!box) return;
-    var cur = document.getElementById(ID);
-    if (cur && box.contains(cur)) return;
-    var first = box.querySelector("details.rs-sec");
-    if (!first) return; /* الإعدادات لسه بتتحمّل */
-    var sec = make();
-    first.parentNode.insertBefore(sec, first.nextSibling); /* بعد قسم المظهر مباشرة */
-  }
-  function hook() {
-    var ov = document.querySelector(".rs-ov");
-    if (!ov) return false;
-    if (ov.__rfqWg) return true;
-    ov.__rfqWg = true;
-    try { new MutationObserver(function () { inject(); }).observe(ov, { childList: true }); } catch (e) {}
-    inject();
-    return true;
-  }
-  /* الإعدادات بتتبني أول مرة عند أول فتح، فنراقب body لحد ما يظهر .rs-ov */
-  function boot() {
-    if (!nb()) return;
-    if (hook()) return;
+  function nb() {
     try {
-      var mo = new MutationObserver(function () { if (hook()) mo.disconnect(); });
-      mo.observe(document.body, { childList: true });
-    } catch (e) {}
+      var n = window.RafiqNative;
+      return n && typeof n.widgetStatus === 'function' && typeof n.setWidgetEnabled === 'function' ? n : null;
+    } catch (e) { return null; }
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) paint(document.getElementById(ID)); });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  function status() {
+    var n = nb();
+    if (!n) {
+      var on = false;
+      try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      return { web: true, enabled: on, added: false, canPin: false, pin: '' };
+    }
+    try { return JSON.parse(n.widgetStatus()); } catch (e) { return { enabled: false, added: false, canPin: false, pin: '' }; }
+  }
+  function label(st) {
+    if (st.web) {
+      return st.enabled
+        ? 'محفوظ — الويدجت بيظهر في تطبيق الأندرويد المثبّت. حمّل الـ APK من «التطبيق والتحميل» وثبّته عشان تضيفه للشاشة الرئيسية.'
+        : 'الويدجت بيظهر في تطبيق الأندرويد المثبّت بس. شغّله بعد تثبيت الـ APK.';
+    }
+    if (!st.enabled) return 'متوقف — شغّل الزر وهنطلب منك تضيفه للشاشة الرئيسية.';
+    if (st.added) return 'مفعّل ✓ وظاهر على الشاشة الرئيسية.';
+    if (st.pin === 'fail' || st.canPin === false) {
+      return 'مفعّل — ضيفه يدويًا: اضغط مطولًا على الشاشة الرئيسية ← الأدوات (Widgets) ← رفيق المسلم.';
+    }
+    return 'مفعّل — وافق على نافذة «إضافة للشاشة الرئيسية» اللي هتظهر لك.';
+  }
+  function paint() {
+    var cb = document.getElementById('rfqWgChk');
+    var hint = document.getElementById('rfqWgHint');
+    var pin = document.getElementById('rfqWgPin');
+    if (!cb && !hint && !pin) return;
+    var st = status();
+    if (cb) cb.checked = !!st.enabled;
+    if (hint) hint.textContent = label(st);
+    if (pin) pin.hidden = !(st.enabled && !st.added && !st.web);
+  }
+  function later() {
+    setTimeout(paint, 900);
+    setTimeout(paint, 4000);
+    setTimeout(paint, 10000);
+  }
+
+  window.rfqWidgetRefresh = paint;
+
+  window.rfqWidgetSet = function (on) {
+    if (busy) { paint(); return; }
+    busy = true;
+    var n = nb();
+    if (n) {
+      try { n.setWidgetEnabled(!!on); } catch (e) {}
+    } else {
+      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+    }
+    paint();
+    setTimeout(function () { busy = false; paint(); }, 1200);
+    later();
+  };
+
+  window.rfqWidgetPin = function () {
+    var n = nb();
+    if (!n) { paint(); return; }
+    try { n.pinWidgetNow(); } catch (e) {}
+    later();
+  };
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
 })();
