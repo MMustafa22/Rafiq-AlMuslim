@@ -45,13 +45,10 @@ button{font-family:inherit}
 .wrap{max-width:1020px;margin:0 auto;padding:0 14px 54px}
 
 /* ===== الشريط العلوي ===== */
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 4px;margin:0 -14px;padding-inline:16px;
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px;margin:0 -14px;padding-inline:16px;min-height:48px;
   background:color-mix(in srgb,var(--bg) 88%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
-.home-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);
-  background:var(--gold-bg);color:var(--gold);font-weight:800;font-size:.82rem;cursor:pointer;transition:.2s}
-.home-btn:hover{background:var(--gold-bg);border-color:var(--gold);transform:translateY(-1px)}
-.topbar-title{flex:1;min-width:0;font-size:.86rem;font-weight:800;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-mark{font-size:1rem;color:var(--gold);flex-shrink:0}
+.topbar-title{min-width:0;font-size:.9rem;font-weight:900;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.topbar-mark{font-size:.95rem;color:var(--gold);flex-shrink:0;opacity:.85}
 
 /* ===== الترويسة ===== */
 .hero{position:relative;margin:16px 0 14px;padding:26px 20px 34px;border-radius:22px;overflow:hidden;text-align:center;
@@ -196,7 +193,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <button class="home-btn" id="homeBtn" type="button">🏠 الرئيسية</button>
+    <span class="topbar-mark" aria-hidden="true">✦</span>
     <div class="topbar-title">أسباب نزول الآيات وتسمية السور</div>
     <span class="topbar-mark" aria-hidden="true">✦</span>
   </div>
@@ -502,16 +499,7 @@ mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
   });
   $("qClear").onclick = function(){ qEl.value = ""; state.q = ""; $("searchWrap").classList.remove("has-q"); if($("detailView").classList.contains("hidden")) renderHome(); qEl.focus(); };
 
-  /* ===== الرئيسية / أعلى الصفحة ===== */
-  $("homeBtn").onclick = function(){
-    try {
-      if(window.parent && window.parent !== window){
-        window.parent.postMessage({type:"rfq:home"}, location.origin);
-        return;
-      }
-    } catch(e){}
-    location.href = "./index.html";
-  };
+  /* ===== أعلى الصفحة ===== */
   var topBtn = $("toTop");
   window.addEventListener("scroll", function(){
     topBtn.classList.toggle("show", window.scrollY > 500);
