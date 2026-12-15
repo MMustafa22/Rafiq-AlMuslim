@@ -163,6 +163,25 @@
     if (after && after.nextSibling) panel.insertBefore(tl, after.nextSibling);
     else if (after) panel.appendChild(tl);
     else panel.insertBefore(tl, panel.firstChild);
+    /* زر «أسباب نزول الآيات» تحت «تصحيح التلاوة» وفوق «إحصائياتي» */
+    var ab = document.createElement("a");
+    ab.className = "btn-icon rfq-tilawa-item rfq-asbab-item"; ab.href = "./asbab.html"; ab.id = "rfqAsbabItem";
+    ab.innerHTML = "<b>📜 أسباب نزول الآيات</b><small>أسباب النزول وتسمية السور</small>";
+    ab.addEventListener("click", function (e) {
+      if (!(window.parent && window.parent !== window)) return;
+      e.preventDefault();
+      var p = window.parent, opened = false;
+      try {
+        if (p.rfqSections && typeof p.rfqSections.open === "function") { p.rfqSections.open("asbab.html"); opened = true; }
+      } catch (err) {}
+      if (!opened) { try { p.postMessage({ type: "rfq:open", url: "asbab.html" }, location.origin); opened = true; } catch (err) {} }
+      setTimeout(function () {
+        if (opened) return;
+        try { if (p.document && p.document.getElementById("rfqSecFrame")) return; } catch (err) {}
+        try { location.href = "./asbab.html"; } catch (err) {}
+      }, 700);
+    });
+    panel.insertBefore(ab, tl.nextSibling);
     tb.appendChild(wrap);
     btn.onclick = function (e) {
       e.stopPropagation();

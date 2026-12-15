@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="./rafiq-storage-shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أسباب نزول الآيات وأسباب تسمية السور — رفيق المسلم</title>
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="أسباب نزول آيات القرآن الكريم من لباب النقول للسيوطي وأسباب النزول للواحدي، مع أسباب تسمية السور الـ114 وأسمائها الأخرى.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="stylesheet" href="./rafiq-fonts.css?v=1">
+<script src="./rafiq-skin.js?v=4"></script>
+<style>
+:root{
+  --bg:#050b14; --bg2:#081221; --card:#0f1b2d; --card2:#0b1626; --line:rgba(212,175,55,.26);
+  --line2:rgba(255,255,255,.07); --gold:#e9c46a; --gold2:#f5deb0; --gold-deep:#a67c1e;
+  --txt:#eef3f8; --muted:#9fb0c7; --soft:#c9d6e6; --teal:#5fd4bd; --teal-bg:rgba(52,211,153,.10); --teal-line:rgba(52,211,153,.34);
+  --gold-bg:rgba(233,196,106,.10); --gold-line:rgba(233,196,106,.38);
+  --shadow:0 14px 36px rgba(0,0,0,.38); --mark:rgba(233,196,106,.28); --num-bg:linear-gradient(160deg,#13233a,#0b1626);
+}
+html[data-rfq-light="1"],html[data-rafiq-theme="light"]{
+  --bg:#fbf7ef; --bg2:#f4ecdd; --card:#fffdf8; --card2:#fbf5e9; --line:rgba(163,120,19,.30);
+  --line2:rgba(122,80,16,.12); --gold:#8a6408; --gold2:#6d4b06; --gold-deep:#a67c1e;
+  --txt:#2b2115; --muted:#6f5d42; --soft:#4d3d28; --teal:#0f766e; --teal-bg:rgba(15,118,110,.08); --teal-line:rgba(15,118,110,.30);
+  --gold-bg:rgba(166,124,30,.08); --gold-line:rgba(163,120,19,.34);
+  --shadow:0 12px 28px rgba(120,88,23,.13); --mark:rgba(233,196,106,.45); --num-bg:linear-gradient(160deg,#fff8e8,#f3e7cc);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1100px 420px at 85% -80px, rgba(212,175,55,.10), transparent 60%),
+  radial-gradient(900px 420px at 5% 0, rgba(52,211,153,.06), transparent 60%),
+  var(--bg);
+  color:var(--txt);font-family:'Cairo','Tajawal',system-ui,sans-serif;line-height:1.7;min-height:100vh;
+  transition:background-color .25s,color .25s}
+html[data-rfq-light="1"] body,html[data-rafiq-theme="light"] body{background:
+  radial-gradient(1100px 420px at 85% -80px, rgba(212,175,55,.18), transparent 60%),
+  radial-gradient(900px 420px at 5% 0, rgba(15,118,110,.07), transparent 60%),
+  var(--bg)}
+button{font-family:inherit}
+.wrap{max-width:1020px;margin:0 auto;padding:0 14px 54px}
+
+/* ===== الشريط العلوي ===== */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 4px;margin:0 -14px;padding-inline:16px;
+  background:color-mix(in srgb,var(--bg) 88%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.home-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--gold-bg);color:var(--gold);font-weight:800;font-size:.82rem;cursor:pointer;transition:.2s}
+.home-btn:hover{background:var(--gold-bg);border-color:var(--gold);transform:translateY(-1px)}
+.topbar-title{flex:1;min-width:0;font-size:.86rem;font-weight:800;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-mark{font-size:1rem;color:var(--gold);flex-shrink:0}
+
+/* ===== الترويسة ===== */
+.hero{position:relative;margin:16px 0 14px;padding:26px 20px 34px;border-radius:22px;overflow:hidden;text-align:center;
+  background:linear-gradient(160deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--line);box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hero::after{content:"﴿ وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِلْعَالَمِينَ ﴾";position:absolute;inset-inline:0;bottom:8px;font-family:'Amiri Quran','Amiri',serif;font-size:.72rem;color:var(--muted);opacity:.5;pointer-events:none}
+.hero-orn{font-size:1.5rem;color:var(--gold);letter-spacing:8px;line-height:1;margin-bottom:6px}
+.hero h1{margin:0;font-family:'Amiri','Cairo',serif;font-size:clamp(1.55rem,4.6vw,2.35rem);font-weight:700;color:var(--gold2);line-height:1.45}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:8px auto 0;max-width:640px;color:var(--soft);font-size:.9rem;line-height:1.9}
+.hero-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.stat{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:8px 14px;border-radius:14px;background:var(--gold-bg);border:1px solid var(--gold-line)}
+.stat b{font-size:1.12rem;font-weight:900;color:var(--gold);line-height:1.3}
+.stat small{font-size:.68rem;font-weight:700;color:var(--muted)}
+.hero-src{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.src-pill{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:800;padding:3px 11px;border-radius:999px;border:1px solid}
+.src-pill.gold{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+.src-pill.teal{color:var(--teal);background:var(--teal-bg);border-color:var(--teal-line)}
+
+.note{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);border-inline-start:3px solid var(--gold)}
+.note-ic{font-size:1.05rem;line-height:1.5;flex-shrink:0}
+.note p{margin:0;font-size:.79rem;color:var(--muted);line-height:1.9}
+.note b{color:var(--gold2)}
+
+/* ===== البحث والفلاتر ===== */
+.searchbox{position:relative;margin:0 0 10px}
+.searchbox input{width:100%;min-height:48px;padding:10px 44px 10px 44px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font-family:inherit;font-size:.92rem;font-weight:600;outline:none;transition:.2s}
+.searchbox input::placeholder{color:var(--muted);opacity:.8;font-weight:500}
+.searchbox input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-bg)}
+.search-ic{position:absolute;top:50%;inset-inline-start:15px;transform:translateY(-50%);font-size:1rem;color:var(--gold);pointer-events:none}
+.search-clear{position:absolute;top:50%;inset-inline-end:10px;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:var(--gold-bg);color:var(--gold);font-size:.95rem;cursor:pointer;display:none;align-items:center;justify-content:center}
+.searchbox.has-q .search-clear{display:inline-flex}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--card);color:var(--soft);font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--gold-line);color:var(--gold)}
+.chip.on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
+.chip .cnt{font-size:.66rem;opacity:.8;font-weight:800}
+
+/* ===== شبكة السور ===== */
+.sec-title{display:flex;align-items:center;gap:8px;margin:4px 2px 10px;font-size:.95rem;font-weight:900;color:var(--gold2)}
+.sec-title::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--gold),var(--gold-deep))}
+.sec-title small{font-size:.7rem;font-weight:700;color:var(--muted);margin-inline-start:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:9px}
+.scard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:13px 8px 11px;border-radius:16px;
+  background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line2);color:var(--txt);cursor:pointer;font-family:inherit;
+  transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden}
+.scard::before{content:"";position:absolute;inset-inline:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-line),transparent);opacity:0;transition:.2s}
+.scard:hover{transform:translateY(-3px);border-color:var(--gold-line);box-shadow:var(--shadow)}
+.scard:hover::before{opacity:1}
+.scard.has-asbab{border-color:var(--line)}
+.snum{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:var(--num-bg);border:1px solid var(--gold-line);color:var(--gold);font-weight:900;font-size:.8rem}
+.scard h3{margin:2px 0 0;font-family:'Amiri','Cairo',serif;font-size:1.16rem;font-weight:700;color:var(--gold2);line-height:1.35}
+.scard .meta{font-size:.66rem;font-weight:700;color:var(--muted)}
+.scard .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:3px;min-height:20px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid}
+.badge.gold{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+.badge.teal{color:var(--teal);background:var(--teal-bg);border-color:var(--teal-line)}
+.badge.mut{color:var(--muted);background:transparent;border-color:var(--line2)}
+.empty{grid-column:1/-1;text-align:center;padding:30px 14px;border-radius:16px;border:1px dashed var(--line);color:var(--muted);font-size:.85rem;background:var(--card2)}
+
+/* ===== نتائج البحث ===== */
+.results{margin-bottom:18px}
+.res-head{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:.85rem;font-weight:900;color:var(--gold2)}
+.res-head span{font-size:.7rem;font-weight:700;color:var(--muted)}
+.res-card{display:block;width:100%;text-align:right;margin-bottom:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--txt);cursor:pointer;font-family:inherit;transition:.2s}
+.res-card:hover{border-color:var(--gold-line);background:var(--card2)}
+.res-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px}
+.res-sura{font-family:'Amiri',serif;font-size:1.05rem;font-weight:700;color:var(--gold2)}
+.res-aya{font-size:.64rem;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--gold)}
+.res-src{font-size:.62rem;font-weight:800;color:var(--muted);margin-inline-start:auto}
+.res-snip{margin:0;font-size:.8rem;line-height:1.9;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.res-card.gold-src{border-inline-start:3px solid var(--gold)}
+.res-card.teal-src{border-inline-start:3px solid var(--teal)}
+mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
+
+/* ===== صفحة السورة ===== */
+.detail-top{display:flex;align-items:center;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--gold);font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;transition:.2s}
+.back-btn:hover{background:var(--gold-bg);border-color:var(--gold)}
+.detail-nav{display:flex;gap:6px;margin-inline-start:auto}
+.nav-btn{min-height:38px;padding:5px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--card);color:var(--soft);font-family:inherit;font-size:.72rem;font-weight:800;cursor:pointer;transition:.2s}
+.nav-btn:hover:not(:disabled){border-color:var(--gold-line);color:var(--gold)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+.sura-head{position:relative;margin-bottom:12px;padding:20px 18px 16px;border-radius:20px;text-align:center;background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.sura-head::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sura-head .snum{width:42px;height:42px;font-size:.95rem;border-radius:13px;margin-bottom:6px}
+.sura-head h2{margin:0;font-family:'Amiri',serif;font-size:clamp(1.6rem,5vw,2.1rem);font-weight:700;color:var(--gold2);line-height:1.4}
+.sura-head .meta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.sura-head .badge{font-size:.7rem;padding:3px 11px}
+.panel{margin-bottom:12px;padding:15px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--shadow)}
+.panel.naming{border-color:var(--gold-line);background:linear-gradient(160deg,var(--card),var(--card2))}
+.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.panel-head .ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:var(--gold-bg);border:1px solid var(--gold-line);font-size:1rem;flex-shrink:0}
+.panel-head h3{margin:0;font-size:.95rem;font-weight:900;color:var(--gold2)}
+.panel-head small{margin-inline-start:auto;font-size:.66rem;font-weight:700;color:var(--muted);white-space:nowrap}
+.panel.naming p{margin:0;font-size:.92rem;line-height:2.05;color:var(--soft)}
+.alt-names{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+.alt-names b{font-size:.72rem;color:var(--muted);font-weight:800}
+.alt-names .chip{min-height:30px;padding:2px 11px;font-size:.7rem;cursor:default}
+.alt-names .chip:hover{border-color:var(--line2);color:var(--soft)}
+
+.ayah-item{border:1px solid var(--line2);border-radius:16px;background:var(--card);margin-bottom:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.ayah-item:target{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-bg)}
+.ayah-top{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--gold-bg);border-bottom:1px solid var(--line2)}
+.ayah-num{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:28px;padding:0 9px;border-radius:9px;background:var(--card);border:1px solid var(--gold-line);color:var(--gold);font-size:.72rem;font-weight:900}
+.ayah-top small{margin-inline-start:auto;font-size:.66rem;font-weight:700;color:var(--muted)}
+.ayah-text{margin:0;padding:14px 16px 10px;text-align:center;font-family:'Amiri Quran','Amiri',serif;font-size:clamp(1.18rem,3.4vw,1.5rem);line-height:2.15;color:var(--gold2);word-spacing:1px}
+.ayah-text::before{content:"﴿ "}
+.ayah-text::after{content:" ﴾"}
+.reasons{padding:4px 14px 12px}
+.reason{position:relative;margin-top:8px;padding:10px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);border-inline-start:3px solid}
+.reason.src-l{border-inline-start-color:var(--gold)}
+.reason.src-w{border-inline-start-color:var(--teal)}
+.reason-tag{display:inline-flex;align-items:center;gap:4px;margin-bottom:5px;font-size:.64rem;font-weight:900;padding:2px 9px;border-radius:999px;border:1px solid}
+.reason.src-l .reason-tag{color:var(--gold);background:var(--gold-bg);border-color:var(--gold-line)}
+.reason.src-w .reason-tag{color:var(--teal);background:var(--teal-bg);border-color:var(--teal-line)}
+.reason p{margin:0;font-size:.88rem;line-height:2.05;color:var(--soft);white-space:pre-line;overflow-wrap:anywhere}
+.reason.src-w p{font-family:'Amiri','Cairo',serif;font-size:.98rem;line-height:2.15}
+.no-asbab{text-align:center;padding:22px 14px;border-radius:16px;border:1px dashed var(--line);background:var(--card2);color:var(--muted)}
+.no-asbab .big{font-size:1.5rem;margin-bottom:4px}
+.no-asbab p{margin:0 auto;max-width:520px;font-size:.82rem;line-height:1.95}
+.no-asbab b{color:var(--gold2)}
+
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line2);text-align:center;color:var(--muted);font-size:.7rem;line-height:2}
+.foot b{color:var(--gold2)}
+.to-top{position:fixed;inset-inline-start:14px;bottom:14px;z-index:25;width:42px;height:42px;border-radius:50%;border:1px solid var(--gold-line);background:var(--card);color:var(--gold);font-size:1.05rem;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;justify-content:center}
+.to-top.show{display:inline-flex}
+.hidden{display:none!important}
+@media (max-width:420px){
+  .hero{padding:22px 14px 24px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .panel{padding:13px 12px}
+  .ayah-text{padding:12px 10px 8px}
+  .reasons{padding:2px 10px 10px}
+  .stat{min-width:92px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="home-btn" id="homeBtn" type="button">🏠 الرئيسية</button>
+    <div class="topbar-title">أسباب نزول الآيات وتسمية السور</div>
+    <span class="topbar-mark" aria-hidden="true">✦</span>
+  </div>
+
+  <section class="hero" id="heroSec">
+    <div class="hero-orn" aria-hidden="true">✦ ❖ ✦</div>
+    <h1>أسباب <span>نزول الآيات</span> وتسمية <span>السور</span></h1>
+    <p>موسوعة مصغّرة بين يديك: أسباب نزول آيات القرآن الكريم كما رواها السيوطي في «لباب النقول» والواحدي في «أسباب النزول»، مع سبب تسمية كل سورة من سور القرآن الـ114 وأسمائها الأخرى.</p>
+    <div class="hero-stats" id="heroStats"></div>
+    <div class="hero-src">
+      <span class="src-pill gold">📜 لباب النقول — السيوطي</span>
+      <span class="src-pill teal">📜 أسباب النزول — الواحدي</span>
+    </div>
+  </section>
+
+  <div class="note" id="noteSec">
+    <span class="note-ic" aria-hidden="true">💡</span>
+    <p><b>تنبيه مهم:</b> أسباب النزول تُروى بالأسانيد، وقد جمعنا هنا ما ورد في الكتابين المذكورين دون زيادة أو اختلاق؛ فما لم يرد فيه نص في هذين الكتابين لم نكتب له سببًا. واعلم أن <b>أكثر آيات القرآن نزلت ابتداءً</b> بلا سبب خاص، وأن أسباب النزول تُفهم مع سياق الآيات وتفسيرها. أما أسماء السور فأكثرها <b>توقيفي</b>، وبعضها اجتهادي، ولكثير من السور أكثر من اسم.</p>
+  </div>
+
+  <div class="searchbox" id="searchWrap">
+    <span class="search-ic" aria-hidden="true">🔎</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="ابحث باسم السورة، أو بكلمة في سبب النزول أو سبب التسمية…" aria-label="بحث">
+    <button class="search-clear" id="qClear" type="button" aria-label="مسح البحث">✕</button>
+  </div>
+
+  <div id="homeView">
+    <div class="chips" id="chips"></div>
+    <div class="results hidden" id="results"></div>
+    <div class="sec-title" id="gridTitle">سور القرآن الكريم <small>اضغط على أي سورة لسبب تسميتها وأسباب نزول آياتها</small></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="detailView" class="hidden"></div>
+
+  <div class="foot">
+    <b>المصادر:</b> أسباب النزول من «لباب النقول في أسباب النزول» لجلال الدين السيوطي و«أسباب النزول» لأبي الحسن الواحدي (نقلًا عن الموسوعة القرآنية الشاملة quranpedia.app) • أسباب التسمية مستقاة من كتب علوم القرآن: «الإتقان» للسيوطي، و«البرهان» للزركشي، و«التحرير والتنوير» لابن عاشور.<br>
+    رفيق المسلم — يعمل بدون إنترنت • اللهم انفع به، واجعله خالصًا لوجهك الكريم.
+  </div>
+</div>
+<button class="to-top" id="toTop" type="button" aria-label="أعلى الصفحة">↑</button>
+
+<script src="./asbab-data.js?v=1"></script>
+<script>
+(function(){
+  "use strict";
+  var D = window.RFQ_ASBAB_DATA || {suras:[],asbab:{}};
+  var SURAS = D.suras, ASBAB = D.asbab;
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n){ return String(n).replace(/\d/g, function(d){ return AR[+d]; }); }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function norm(s){ return String(s||"").replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim(); }
+
+  /* تجميع أسباب النزول لكل سورة */
+  var perSura = {}, allKeys = [];
+  Object.keys(ASBAB).forEach(function(k){
+    var p = k.split(":"), s = +p[0];
+    (perSura[s] = perSura[s] || []).push(k);
+    allKeys.push(k);
+  });
+  var totalAsbab = allKeys.length, surasWith = Object.keys(perSura).length;
+
+  /* فهرس نصّي للبحث */
+  var index = allKeys.map(function(k){
+    var p = k.split(":"), s = +p[0], a = +p[1], item = ASBAB[k], su = SURAS[s-1];
+    return { k:k, s:s, a:a, l:item.l||"", w:item.w||"", nl:norm(item.l||"")+" "+norm(item.w||"")+" "+norm(su.name)+" "+ar(s)+" "+s+" "+ar(a)+" "+a };
+  });
+
+  $("heroStats").innerHTML =
+    '<div class="stat"><b>'+ar(114)+'</b><small>سورة</small></div>' +
+    '<div class="stat"><b>'+ar(totalAsbab)+'</b><small>موضعًا فيه سبب نزول</small></div>' +
+    '<div class="stat"><b>'+ar(surasWith)+'</b><small>سورة وردت فيها أسباب</small></div>';
+
+  var state = { filter:"all", q:"" };
+
+  /* ===== شريط الفلاتر ===== */
+  function renderChips(){
+    var mk = SURAS.filter(function(s){ return s.place.indexOf("مكية") > -1; }).length;
+    var md = 114 - mk;
+    var items = [
+      ["all", "كل السور", 114],
+      ["asbab", "فيها أسباب نزول", surasWith],
+      ["makki", "مكية", mk],
+      ["madani", "مدنية", md]
+    ];
+    $("chips").innerHTML = items.map(function(it){
+      return '<button type="button" class="chip'+(state.filter===it[0]?" on":"")+'" data-f="'+it[0]+'">'+it[1]+' <span class="cnt">'+ar(it[2])+'</span></button>';
+    }).join("");
+  }
+  $("chips").addEventListener("click", function(e){
+    var b = e.target.closest("[data-f]"); if(!b) return;
+    state.filter = b.getAttribute("data-f");
+    renderChips(); renderHome();
+  });
+
+  /* ===== تمييز كلمة البحث ===== */
+  function markText(s, q){
+    if(!q) return esc(s);
+    var nq = norm(q);
+    if(nq.length < 2) return esc(s);
+    var words = nq.split(" ").filter(function(w){ return w.length >= 2; });
+    if(!words.length) return esc(s);
+    var out = "", i = 0;
+    /* تمييز بسيط على النص المطبّع مع الحفاظ على المحارف الأصلية */
+    var plain = norm(s);
+    /* مطابقة الكلمة/العبارة كما هي أولًا */
+    var e = esc(s), qe = esc(q.trim());
+    if(qe.length >= 2 && e.indexOf(qe) > -1){
+      return e.split(qe).join("<mark>"+qe+"</mark>");
+    }
+    return e;
+  }
+
+  function snippet(text, q, len){
+    len = len || 230;
+    if(!q) return text.length > len ? text.slice(0, len).trim() + "…" : text;
+    var nq = norm(q).split(" ")[0];
+    var nt = norm(text);
+    var idx = nt.indexOf(nq);
+    if(idx < 0) idx = 0;
+    var start = Math.max(0, idx - 70);
+    var part = text.slice(start, start + len);
+    return (start > 0 ? "…" : "") + part.trim() + (start + len < text.length ? "…" : "");
+  }
+
+  /* ===== الرئيسية ===== */
+  function renderHome(){
+    var q = state.q.trim(), nq = norm(q);
+    var grid = [], resHtml = "", resCount = 0;
+
+    if(nq.length >= 2){
+      /* نتائج أسباب النزول */
+      var hits = [];
+      for(var i=0;i<index.length;i++){
+        var it = index[i];
+        if(it.nl.indexOf(nq) > -1){
+          hits.push(it);
+          if(hits.length >= 80) break;
+        }
+      }
+      resCount = hits.length;
+      if(hits.length){
+        var cards = hits.map(function(it){
+          var su = SURAS[it.s-1];
+          var useL = it.nl.indexOf(" " + nq) > -1 && it.l && norm(it.l).indexOf(nq.split(" ")[0]) > -1;
+          var txt = useL && it.l ? it.l : (it.w || it.l);
+          var isL = !!(useL && it.l);
+          if(!isL && it.w && it.l && norm(it.w).indexOf(nq.split(" ")[0]) < 0) { txt = it.l; isL = true; }
+          /* لو البحث مطابق لاسم السورة فقط، نعرض نص السبب الأول */
+          if(norm(it.l + " " + it.w).indexOf(nq.split(" ")[0]) < 0){ txt = it.l || it.w; isL = !!it.l; }
+          return '<button type="button" class="res-card '+(isL?"gold-src":"teal-src")+'" data-k="'+it.k+'">' +
+            '<div class="res-top"><span class="res-sura">سورة '+esc(su.name)+'</span>' +
+            '<span class="res-aya">الآية '+ar(it.a)+'</span>' +
+            '<span class="res-src">'+(isL?"لباب النقول — السيوطي":"أسباب النزول — الواحدي")+'</span></div>' +
+            '<p class="res-snip">'+markText(snippet(txt, q), q)+'</p></button>';
+        }).join("");
+        resHtml += '<div class="res-head">نتائج البحث في أسباب النزول <span>'+ar(resCount)+(resCount>=80?"+":"")+' نتيجة</span></div>' + cards;
+      }
+    }
+
+    var list = SURAS.filter(function(s){
+      var has = !!perSura[s.n];
+      if(state.filter === "asbab" && !has) return false;
+      if(state.filter === "makki" && s.place.indexOf("مكية") === -1) return false;
+      if(state.filter === "madani" && s.place.indexOf("مدنية") === -1) return false;
+      if(nq.length >= 2){
+        /* لو البحث يطابق نص أسباب، السور اللي فيها أسباب تفضل ظاهرة لو الفلتر "الكل"؛ نفلتر فقط بالاسم/سبب التسمية */
+        var nameHit = norm("سورة " + s.name + " " + ar(s.n) + " " + s.other + " " + s.why + " " + s.place).indexOf(nq) > -1;
+        if(!nameHit) return false;
+      }
+      return true;
+    });
+
+    if(nq.length >= 2 && list.length){
+      resHtml += '<div class="res-head">السور المطابقة <span>'+ar(list.length)+' سورة</span></div>';
+    }
+    var resultsBox = $("results");
+    resultsBox.innerHTML = resHtml;
+    resultsBox.classList.toggle("hidden", !resHtml);
+
+    grid = list.map(function(s){
+      var cnt = perSura[s.n] ? perSura[s.n].length : 0;
+      return '<button type="button" class="scard'+(cnt?" has-asbab":"")+'" data-s="'+s.n+'">' +
+        '<span class="snum">'+ar(s.n)+'</span>' +
+        '<h3>'+esc(s.name)+'</h3>' +
+        '<span class="meta">'+esc(s.place.split(" ")[0])+' • '+ar(s.ayahs)+' آيات</span>' +
+        '<span class="badges">' +
+          (cnt ? '<span class="badge teal">'+ar(cnt)+' سبب نزول</span>' : '<span class="badge mut">لا نصوص أسباب</span>') +
+        '</span></button>';
+    }).join("");
+
+    $("grid").innerHTML = grid || '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة أخرى أو امسح البحث.</div>';
+    $("gridTitle").innerHTML = nq.length >= 2
+      ? 'فهرس السور <small>'+ar(list.length)+' سورة مطابقة</small>'
+      : 'سور القرآن الكريم <small>اضغط على أي سورة لسبب تسميتها وأسباب نزول آياتها</small>';
+  }
+
+  $("results").addEventListener("click", function(e){
+    var b = e.target.closest("[data-k]"); if(!b) return;
+    var k = b.getAttribute("data-k");
+    location.hash = "s" + k.split(":")[0] + "-a" + k.split(":")[1];
+  });
+  $("grid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-s]"); if(!b) return;
+    location.hash = "s" + b.getAttribute("data-s");
+  });
+
+  /* ===== صفحة السورة ===== */
+  function renderDetail(sNum, aNum){
+    var s = SURAS[sNum-1];
+    if(!s){ location.hash = ""; return; }
+    var keys = perSura[sNum] || [];
+    var counts = 0;
+    keys.forEach(function(k){ if(ASBAB[k].l || ASBAB[k].w) counts++; });
+    var other = s.other ? s.other.split("،").map(function(x){ return x.trim(); }).filter(Boolean) : [];
+
+    var h = '<div class="detail-top">' +
+      '<button type="button" class="back-btn" id="backBtn">→ كل السور</button>' +
+      '<div class="detail-nav">' +
+        '<button type="button" class="nav-btn" id="prevS"'+(sNum<=1?" disabled":"")+'>السابقة</button>' +
+        '<button type="button" class="nav-btn" id="nextS"'+(sNum>=114?" disabled":"")+'>التالية</button>' +
+      '</div></div>';
+
+    h += '<div class="sura-head"><span class="snum">'+ar(s.n)+'</span>' +
+      '<h2>سورة '+esc(s.name)+'</h2>' +
+      '<div class="meta-row"><span class="badge gold">'+esc(s.place)+'</span><span class="badge mut">'+ar(s.ayahs)+' آية</span>' +
+      (counts ? '<span class="badge teal">'+ar(counts)+' موضعًا فيه سبب نزول</span>' : '') +
+      '</div></div>';
+
+    h += '<div class="panel naming"><div class="panel-head"><span class="ic" aria-hidden="true">🏷️</span><h3>لماذا سُمّيت سورة '+esc(s.name)+' بهذا الاسم؟</h3></div>' +
+      '<p>'+esc(s.why)+'</p>' +
+      (other.length ? '<div class="alt-names"><b>ومن أسمائها الأخرى:</b>' + other.map(function(x){ return '<span class="chip">'+esc(x)+'</span>'; }).join("") + '</div>' : '') +
+      '</div>';
+
+    if(keys.length){
+      h += '<div class="sec-title">أسباب النزول في سورة '+esc(s.name)+' <small>'+ar(counts)+' موضع</small></div>';
+      keys.forEach(function(k){
+        var p = k.split(":"), a = +p[1], it = ASBAB[k];
+        h += '<article class="ayah-item" id="a-'+sNum+'-'+a+'">' +
+          '<div class="ayah-top"><span class="ayah-num">الآية '+ar(a)+'</span><small>سورة '+esc(s.name)+'</small></div>' +
+          (it.a ? '<p class="ayah-text">'+esc(it.a)+'</p>' : '') +
+          '<div class="reasons">';
+        if(it.l) h += '<div class="reason src-l"><span class="reason-tag">📜 لباب النقول — السيوطي</span><p>'+esc(it.l)+'</p></div>';
+        if(it.w) h += '<div class="reason src-w"><span class="reason-tag">📜 أسباب النزول — الواحدي</span><p>'+esc(it.w)+'</p></div>';
+        h += '</div></article>';
+      });
+    } else {
+      h += '<div class="sec-title">أسباب النزول في سورة '+esc(s.name)+'</div>' +
+        '<div class="no-asbab"><div class="big" aria-hidden="true">📖</div>' +
+        '<p>لم يرد في كتابَي <b>«لباب النقول» للسيوطي</b> و<b>«أسباب النزول» للواحدي</b> نصٌّ خاصٌّ في سبب نزول آية من هذه السورة. وهذا لا يعني أنها بلا سبب؛ فالأصل في كثير من الآيات أن تنزل ابتداءً، وقد ذُكرت مناسباتها في كتب التفسير.</p></div>';
+    }
+
+    var dv = $("detailView");
+    dv.innerHTML = h;
+    dv.classList.remove("hidden");
+    $("homeView").classList.add("hidden");
+
+    $("backBtn").onclick = function(){ location.hash = ""; };
+    var ps = $("prevS"), ns = $("nextS");
+    if(ps) ps.onclick = function(){ if(sNum > 1) location.hash = "s" + (sNum - 1); };
+    if(ns) ns.onclick = function(){ if(sNum < 114) location.hash = "s" + (sNum + 1); };
+
+    if(aNum){
+      var t = $("a-"+sNum+"-"+aNum);
+      if(t){ setTimeout(function(){ t.scrollIntoView({behavior:"smooth", block:"start"}); }, 60); return; }
+    }
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
+  function route(){
+    var h = decodeURIComponent(location.hash || "").replace(/^#/, "");
+    var m = h.match(/^s(\d{1,3})(?:-a(\d{1,3}))?$/);
+    if(m){
+      var s = Math.min(114, Math.max(1, +m[1]));
+      $("heroSec").classList.add("hidden");
+      $("noteSec").classList.add("hidden");
+      $("searchWrap").classList.add("hidden");
+      renderDetail(s, m[2] ? +m[2] : null);
+    } else {
+      $("heroSec").classList.remove("hidden");
+      $("noteSec").classList.remove("hidden");
+      $("searchWrap").classList.remove("hidden");
+      $("detailView").classList.add("hidden");
+      $("homeView").classList.remove("hidden");
+      renderChips();
+      renderHome();
+    }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ===== البحث ===== */
+  var qEl = $("q"), tmr = null;
+  qEl.addEventListener("input", function(){
+    $("searchWrap").classList.toggle("has-q", !!qEl.value);
+    clearTimeout(tmr);
+    tmr = setTimeout(function(){
+      state.q = qEl.value;
+      /* لو في صفحة سورة نرجع للفهرس بعد أول حرفين */
+      if(state.q.trim().length >= 2 && !$("detailView").classList.contains("hidden")) location.hash = "";
+      if($("detailView").classList.contains("hidden")) renderHome();
+    }, 140);
+  });
+  $("qClear").onclick = function(){ qEl.value = ""; state.q = ""; $("searchWrap").classList.remove("has-q"); if($("detailView").classList.contains("hidden")) renderHome(); qEl.focus(); };
+
+  /* ===== الرئيسية / أعلى الصفحة ===== */
+  $("homeBtn").onclick = function(){
+    try {
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({type:"rfq:home"}, location.origin);
+        return;
+      }
+    } catch(e){}
+    location.href = "./index.html";
+  };
+  var topBtn = $("toTop");
+  window.addEventListener("scroll", function(){
+    topBtn.classList.toggle("show", window.scrollY > 500);
+  }, {passive:true});
+  topBtn.onclick = function(){ window.scrollTo({top:0, behavior:"smooth"}); };
+
+  /* ===== الثيم النهاري من التطبيق الأم ===== */
+  function syncTheme(){
+    try {
+      var qs = new URLSearchParams(location.search).get("theme");
+      if(qs === "light" || localStorage.getItem("rm_theme") === "light") document.documentElement.setAttribute("data-rfq-light","1");
+    } catch(e){}
+  }
+  syncTheme();
+  document.addEventListener("rfqthemechange", function(e){
+    try {
+      if(e.detail && e.detail.mode === "light") document.documentElement.setAttribute("data-rfq-light","1");
+      else document.documentElement.removeAttribute("data-rfq-light");
+    } catch(err){}
+  });
+
+  route();
+})();
+</script>
+</body>
+</html>
