@@ -171,13 +171,21 @@
       if (!(window.parent && window.parent !== window)) return;
       e.preventDefault();
       var p = window.parent, opened = false;
-      try {
-        if (p.rfqSections && typeof p.rfqSections.open === "function") { p.rfqSections.open("asbab.html"); opened = true; }
-      } catch (err) {}
+      /* الأوثق: نفتحها في إطار «أسباب النزول» جوه المصحف تحت الهيدر (زي تصحيح التلاوة) */
+      try { if (typeof p.openAsbabApp === "function" && p.openAsbabApp("asbab.html")) opened = true; } catch (err) {}
+      if (!opened) {
+        try {
+          if (p.rfqSections && typeof p.rfqSections.open === "function") { p.rfqSections.open("asbab.html"); opened = true; }
+        } catch (err) {}
+      }
       if (!opened) { try { p.postMessage({ type: "rfq:open", url: "asbab.html" }, location.origin); opened = true; } catch (err) {} }
       setTimeout(function () {
         if (opened) return;
-        try { if (p.document && p.document.getElementById("rfqSecFrame")) return; } catch (err) {}
+        try {
+          if (p.document && p.document.getElementById("rfqSecFrame")) return;
+          var _af = p.document && p.document.getElementById("asbabFrame");
+          if (_af && _af.style.display === "block") return;
+        } catch (err) {}
         try { location.href = "./asbab.html"; } catch (err) {}
       }, 700);
     });

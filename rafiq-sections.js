@@ -90,6 +90,8 @@
       /* «تصحيح التلاوة» تفتح تحت هيدر المصحف (رفيق المسلم/الفهرس) لا فوقه */
       var plain = u.replace(/^\.\//, "");
       if (/^tilawa(\.html)?$/i.test(plain) && typeof window.rfqTilawaOpen === "function" && window.rfqTilawaOpen(u)) return;
+      /* «أسباب نزول الآيات» تفتح تحت هيدر المصحف زي تصحيح التلاوة */
+      if (/^asbab(\.html)?$/i.test(plain) && typeof window.rfqAsbabOpen === "function" && window.rfqAsbabOpen(u)) return;
       open(u);
     }
     if (d && d.type === "rfq:home") { close(true); goHome(); }
