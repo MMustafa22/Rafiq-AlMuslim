@@ -113,4 +113,200 @@ function run(el,ev){var f=H[el.getAttribute("data-rfq-h")];if(!f)return;var c=pa
 function walk(ev,t){var n=ev.target;while(n&&n.nodeType===1){if(n.getAttribute("data-rfq-e")===t){run(n,ev);return}n=n.parentNode}}
 T.forEach(function(t){document.addEventListener(t,function(ev){walk(ev,t)},true)});
 })();</script>
+<style id="nr-light-fix">
+/* v15.81 — تصحيح ألوان الوضع النهاري لكل محتوى المسلم الصغير */
+html[data-rfq-light]{
+  --gold:#8a6408;
+  --gold2:#c79b29;
+  --gold-glow:rgba(163,120,19,.18);
+  --blue:#1d5fb8;
+  --emerald:#0f7d5b;
+  --fire:#b3261e;
+  --navy:#2b2115;
+  --border-gold:rgba(163,120,19,.32);
+  --text:#2b2115;
+  --text2:#5d4c33;
+  background:#fbf7ef!important;
+  color-scheme:light;
+}
+html[data-rfq-light] body{background:linear-gradient(180deg,#fffdf8 0%,#fbf7ef 45%,#f5eddc 100%)!important;color:#2b2115!important}
+html[data-rfq-light] #starbg{display:none!important}
+html[data-rfq-light] #cvr{background:radial-gradient(ellipse at 40% 30%,#fff8e8 0,#fbf7ef 65%)!important}
+html[data-rfq-light] .cvr-rays{opacity:.45!important}
+html[data-rfq-light] #matchGame{background:#fbf7ef!important;color:#2b2115!important}
+/* الأشرطة العلوية */
+html[data-rfq-light] #tqbar,
+html[data-rfq-light] #topnav,
+html[data-rfq-light] #narrBar{background:rgba(255,253,248,.96)!important;border-color:rgba(163,120,19,.30)!important;box-shadow:0 4px 14px rgba(120,88,23,.10)!important}
+html[data-rfq-light] #bdgbar .bdg{background:#fffdf8!important;border-color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .tqtrack{background:rgba(163,120,19,.16)!important}
+html[data-rfq-light] .tqfill{background:linear-gradient(90deg,#0f7d5b,#a37813)!important}
+html[data-rfq-light] .narr-btn.on,
+html[data-rfq-light] .narr-btn:hover{background:rgba(163,120,19,.14)!important;color:#8a6408!important}
+/* النوافذ والتنبيهات */
+html[data-rfq-light] #rwd{background:rgba(43,33,21,.45)!important}
+html[data-rfq-light] .rbox{background:linear-gradient(145deg,#fffdf8,#f7efdd)!important;border-color:#a37813!important;box-shadow:0 18px 50px rgba(120,88,23,.22)!important}
+html[data-rfq-light] #toast{background:#fffdf8!important;color:#2b2115!important;border-color:#a37813!important;box-shadow:0 10px 26px rgba(120,88,23,.20)!important}
+/* شاشة الاختيار */
+html[data-rfq-light] .tab,
+html[data-rfq-light] .dua-cat{background:#fffdf8!important;border-color:rgba(163,120,19,.28)!important;color:#5d4c33!important}
+html[data-rfq-light] .tab.on,
+html[data-rfq-light] .dua-cat.on{background:rgba(163,120,19,.16)!important;border-color:#a37813!important;color:#6b4a00!important}
+html[data-rfq-light] .srch-res{background:#fffdf8!important;border-color:rgba(163,120,19,.24)!important;color:#2b2115!important}
+html[data-rfq-light] .srch-res:hover{background:#fff5e0!important;border-color:#a37813!important}
+html[data-rfq-light] #srchInp{background:#fffdf8!important;color:#2b2115!important;border-color:rgba(163,120,19,.30)!important}
+html[data-rfq-light] #srchInp::placeholder{color:#9c8a6b!important}
+/* شاشة القصة */
+html[data-rfq-light] .snav{background:linear-gradient(to bottom,rgba(255,253,248,.98),rgba(255,253,248,.78),transparent)!important}
+html[data-rfq-light] .cov{background:linear-gradient(to top,#fbf7ef 0,rgba(251,247,239,.96) 70%,rgba(251,247,239,.75) 100%)!important;border-top:1px solid rgba(163,120,19,.25)!important;color:#2b2115!important}
+html[data-rfq-light] .navr{background:rgba(251,247,239,.96)!important}
+html[data-rfq-light] .bbtn{background:#fffdf8!important;border-color:rgba(163,120,19,.30)!important;color:#8a6408!important}
+html[data-rfq-light] .dot{background:rgba(163,120,19,.25)!important}
+html[data-rfq-light] .dot.on{background:#a37813!important}
+html[data-rfq-light] .vpage{background:radial-gradient(ellipse at 50% 40%,#fffaf0,#fbf7ef)!important}
+html[data-rfq-light] .vtitle,
+html[data-rfq-light] .sel-hdr h2,
+html[data-rfq-light] .dua-hdr h2,
+html[data-rfq-light] .hab-hdr h2,
+html[data-rfq-light] .qz-hdr h2,
+html[data-rfq-light] .gm-hdr h2,
+html[data-rfq-light] .crt-hdr h2,
+html[data-rfq-light] .prn-hdr h2,
+html[data-rfq-light] .snav-title{text-shadow:none!important}
+html[data-rfq-light] .vhadith{background:rgba(163,120,19,.08)!important;color:#6b4a00!important}
+html[data-rfq-light] .hbox{background:rgba(29,95,184,.10)!important;border-color:rgba(29,95,184,.32)!important;color:#143f85!important;font-weight:700!important}
+html[data-rfq-light] .vbox{background:rgba(163,120,19,.07)!important;border-color:rgba(163,120,19,.24)!important}
+html[data-rfq-light] .vpill{background:rgba(15,125,91,.08)!important;border-color:rgba(15,125,91,.28)!important}
+html[data-rfq-light] .qopt,
+html[data-rfq-light] .qz-opt{background:#fffdf8!important;border-color:rgba(163,120,19,.25)!important;color:#2b2115!important}
+html[data-rfq-light] .qopt:hover:not(.answered),
+html[data-rfq-light] .qz-opt:hover:not(.answered){background:#fff5e0!important;border-color:#a37813!important}
+html[data-rfq-light] .qopt.correct,
+html[data-rfq-light] .qz-opt.correct{background:rgba(15,125,91,.12)!important;border-color:#0f7d5b!important;color:#0f5d43!important}
+html[data-rfq-light] .qopt.wrong,
+html[data-rfq-light] .qz-opt.wrong{background:rgba(179,38,30,.08)!important;border-color:#b3261e!important;color:#b3261e!important}
+/* مشاهد القصص المصوّرة: الخلفية الفنية تفضل غامقة والنص يبقى فاتح ومقروء */
+html[data-rfq-light] .vis > div:not(.vpage)[style*="color:"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:"]{color:#f2e9d6!important}
+html[data-rfq-light] .vis > div:not(.vpage)[style*="color:var(--gold)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:var(--gold)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(212,160,23"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(251,191,36"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(252,211,77"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(253,230,138"]{color:#f5d77a!important}
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:var(--emerald)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(52,211,153"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(110,231,183"]{color:#a7f3d0!important}
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:var(--blue)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(56,189,248"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(125,211,252"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(147,197,253"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#60a5fa"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#7dd3fc"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#93c5fd"]{color:#93c5fd!important}
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:var(--purple)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(167,139,250"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(192,132,252"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(196,181,253"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#a5b4fc"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#c4b5fd"]{color:#d8c8ff!important}
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:var(--fire)"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:rgba(239,68,68"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#f87171"],
+html[data-rfq-light] .vis > div:not(.vpage) [style*="color:#fca5a5"]{color:#fca5a5!important}
+html[data-rfq-light] .vis > div:not(.vpage) [style*="background:rgba(212,160,23,.07)"]{background:rgba(22,13,4,.5)!important;border-color:rgba(251,191,36,.30)!important}
+html[data-rfq-light] .vis .shud{color:#f5d77a!important;background:rgba(22,13,4,.55)!important;border-color:rgba(251,191,36,.35)!important}
+/* الأدعية */
+html[data-rfq-light] .dua-item{background:linear-gradient(145deg,#fffefb,#fbf3e3)!important;border-color:rgba(163,120,19,.24)!important;box-shadow:0 4px 12px rgba(120,88,23,.06)!important}
+html[data-rfq-light] .dua-item:hover{border-color:#a37813!important;box-shadow:0 8px 18px rgba(120,88,23,.12)!important}
+html[data-rfq-light] .dua-ar{background:rgba(163,120,19,.07)!important}
+html[data-rfq-light] .dua-fav-btn{background:rgba(163,120,19,.08)!important;border-color:rgba(163,120,19,.28)!important}
+html[data-rfq-light] .dua-fav-btn.on{background:rgba(201,162,39,.22)!important;border-color:rgba(163,120,19,.5)!important;color:#8a6408!important}
+/* العادات */
+html[data-rfq-light] .hab-item{background:linear-gradient(145deg,#fffefb,#fbf3e3)!important;border-color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .hab-item.done{background:linear-gradient(145deg,#f4fbf7,#e9f5ee)!important;border-color:rgba(15,125,91,.42)!important}
+html[data-rfq-light] .hab-check{border-color:rgba(163,120,19,.35)!important}
+html[data-rfq-light] .hab-item.done .hab-check{background:#0f7d5b!important;border-color:#0f7d5b!important;color:#fff!important}
+html[data-rfq-light] .hab-day{background:rgba(163,120,19,.08)!important}
+html[data-rfq-light] .hab-day.done{background:#0f7d5b!important;color:#fff!important}
+html[data-rfq-light] .hab-day.today{border-color:#a37813!important;color:#8a6408!important}
+html[data-rfq-light] .hab-streak{background:linear-gradient(135deg,rgba(179,38,30,.06),rgba(201,162,39,.10))!important;border-color:rgba(179,38,30,.24)!important}
+html[data-rfq-light] .quran-card{background:linear-gradient(145deg,#f4fbf7,#eef7f1)!important;border-color:rgba(15,125,91,.26)!important}
+html[data-rfq-light] .quran-progress{background:rgba(163,120,19,.14)!important}
+html[data-rfq-light] .quran-progress-fill{background:linear-gradient(90deg,#0f7d5b,#2a9d74)!important}
+/* ساحة التحدي */
+html[data-rfq-light] .qz-stat{background:#fffdf8!important;border-color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .qz-progress{background:rgba(163,120,19,.14)!important}
+html[data-rfq-light] .qz-q-text{background:rgba(163,120,19,.06)!important;border-color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .qz-hdr p{color:#5d4c33!important}
+/* الشهادات */
+html[data-rfq-light] .crt-card{background:linear-gradient(145deg,#fffefb,#faf3e3)!important;border-color:rgba(163,120,19,.26)!important}
+html[data-rfq-light] .crt-print,
+html[data-rfq-light] .prn-submit,
+html[data-rfq-light] .rclose,
+html[data-rfq-light] .btn-go,
+html[data-rfq-light] .bnxt,
+html[data-rfq-light] .msq-act-btn.primary,
+html[data-rfq-light] .realphoto-btn{background:linear-gradient(135deg,#e8c86a,#c79b29)!important;color:#2b2115!important;border-color:#a37813!important;box-shadow:0 4px 12px rgba(120,88,23,.16)!important}
+html[data-rfq-light] .crt-print:disabled{background:rgba(163,120,19,.12)!important;color:#8a7758!important}
+/* لوحة الأهل */
+html[data-rfq-light] .prn-card{background:linear-gradient(145deg,#fffefb,#fbf3e3)!important;border-color:rgba(163,120,19,.24)!important}
+html[data-rfq-light] .prn-row{border-bottom-color:rgba(163,120,19,.16)!important}
+html[data-rfq-light] .prn-bar{background:rgba(163,120,19,.14)!important}
+/* لعبة الذاكرة واربط الصور */
+html[data-rfq-light] .mg-card{background:linear-gradient(145deg,#fffefb,#fbf3e3)!important;border-color:rgba(163,120,19,.28)!important}
+html[data-rfq-light] .mg-card.flipped{background:linear-gradient(145deg,#eef5ff,#e0edff)!important;border-color:#1d5fb8!important}
+html[data-rfq-light] .mg-card.matched{background:linear-gradient(145deg,#eefaf2,#ddf4e7)!important;border-color:#0f7d5b!important}
+/* ألواح الألعاب */
+html[data-rfq-light] .kg-progress-bar{background:rgba(163,120,19,.14)!important}
+html[data-rfq-light] .kg-stats .kg-stat-pill{color:#5d4c33!important}
+html[data-rfq-light] .kg-reward-overlay{background:radial-gradient(circle at 50% 50%,rgba(255,253,248,.55),rgba(43,33,21,.45))!important}
+html[data-rfq-light] .kg-reward-card{background:linear-gradient(160deg,#fffdf8,#f7efdd)!important;border-color:rgba(163,120,19,.45)!important;box-shadow:0 18px 46px rgba(120,88,23,.25)!important}
+html[data-rfq-light] .kg-reward-text{color:#5d4c33!important}
+html[data-rfq-light] .kg-reward-btn{background:rgba(163,120,19,.12)!important;border-color:rgba(163,120,19,.45)!important;color:#8a6408!important}
+html[data-rfq-light] .kg-reward-star{color:#c9971f!important}
+html[data-rfq-light] .kg-reward-star.empty{color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .kg-back,
+html[data-rfq-light] .msq-back-mini{background:rgba(163,120,19,.10)!important;border-color:rgba(163,120,19,.35)!important;color:#8a6408!important}
+html[data-rfq-light] .kg-balloon::after{background:rgba(163,120,19,.35)!important}
+/* الألعاب الجديدة */
+html[data-rfq-light] .nq-clue{color:#2b2115!important;background:#fffdf8!important;border-color:rgba(163,120,19,.24)!important}
+html[data-rfq-light] .vb-feedback.good{background:rgba(15,125,91,.10)!important;border-color:rgba(15,125,91,.35)!important;color:#0f5d43!important}
+html[data-rfq-light] .vb-feedback.bad{background:rgba(179,38,30,.08)!important;border-color:rgba(179,38,30,.30)!important;color:#b3261e!important}
+html[data-rfq-light] .pg-sequence{background:rgba(163,120,19,.06)!important;border-color:rgba(163,120,19,.22)!important}
+html[data-rfq-light] .pg-opt{background:linear-gradient(145deg,#fffefb,#fbf3e3)!important;border-color:rgba(163,120,19,.28)!important;color:#2b2115!important}
+html[data-rfq-light] .pg-opt:hover{border-color:#a37813!important;box-shadow:0 6px 14px rgba(120,88,23,.14)!important}
+html[data-rfq-light] .pg-opt.correct{background:rgba(15,125,91,.14)!important;border-color:#0f7d5b!important;color:#0f5d43!important}
+html[data-rfq-light] .pg-opt.wrong{background:rgba(179,38,30,.10)!important;border-color:#b3261e!important;color:#b3261e!important}
+html[data-rfq-light] .mg-pro-diff-btn{background:#fffdf8!important;border-color:rgba(163,120,19,.26)!important;color:#5d4c33!important}
+html[data-rfq-light] .mg-pro-diff-btn.active{background:rgba(201,162,39,.20)!important;border-color:#a37813!important;color:#6b4a00!important}
+html[data-rfq-light] .wo-verse-target{background:rgba(163,120,19,.06)!important;border-color:rgba(163,120,19,.38)!important}
+html[data-rfq-light] .wo-verse-target.empty::before{color:#7b6a4f!important}
+/* لوّن المسجد */
+html[data-rfq-light] .msq-card-thumb-real{background:#f7efdd!important;border-color:rgba(163,120,19,.3)!important}
+html[data-rfq-light] .msq-act-btn{background:#fffdf8!important;border-color:rgba(163,120,19,.30)!important;color:#2b2115!important}
+html[data-rfq-light] .msq-act-btn:hover{border-color:#a37813!important;color:#8a6408!important}
+html[data-rfq-light] .msq-tag{background:rgba(29,95,184,.10)!important;border-color:rgba(29,95,184,.26)!important;color:#1d5fb8!important}
+html[data-rfq-light] .msq-info{background:linear-gradient(145deg,rgba(163,120,19,.08),rgba(163,120,19,.02))!important;border-color:rgba(163,120,19,.28)!important}
+html[data-rfq-light] .msq-info-fact{background:rgba(15,125,91,.08)!important;color:#0f5d43!important}
+html[data-rfq-light] .msq-swatch{border-color:rgba(163,120,19,.35)!important}
+html[data-rfq-light] .msq-swatch.on{border-color:#a37813!important}
+html[data-rfq-light] .msq-realphoto-cap{color:#2b2115!important;text-shadow:none!important}
+/* المؤقت والشارات */
+html[data-rfq-light] .eng-timer-wrap{background:rgba(179,38,30,.08)!important;border-color:rgba(179,38,30,.28)!important;color:#b3261e!important}
+html[data-rfq-light] .eng-timer-wrap.critical{background:rgba(179,38,30,.20)!important;color:#b3261e!important}
+html[data-rfq-light] .eng-streak.fire{background:linear-gradient(135deg,rgba(179,38,30,.10),rgba(201,162,39,.14))!important;border-color:rgba(179,38,30,.4)!important;color:#b3261e!important}
+html[data-rfq-light] .eng-ach-popup{background:linear-gradient(135deg,#fffdf8,#f7efdd)!important;border-color:#a37813!important;box-shadow:0 12px 32px rgba(120,88,23,.22)!important}
+html[data-rfq-light] .eng-ach-ttl{color:#8a6408!important}
+html[data-rfq-light] .eng-ach-dsc{color:#5d4c33!important}
+html[data-rfq-light] .eng-combo-pop{color:#8a6408!important;text-shadow:none!important}
+html[data-rfq-light] .eng-combo-pop .eng-combo-num{color:#a37813!important}
+/* شريط تثبيت التطبيق */
+html[data-rfq-light] #pwa-install-banner > div[style]{background:linear-gradient(135deg,#fffdf8,#f7efdd)!important;border-top-color:rgba(163,120,19,.35)!important}
+html[data-rfq-light] #pwa-install-banner [style*="color:#aaa"],
+html[data-rfq-light] #pwa-install-banner [style*="color:#ccc"],
+html[data-rfq-light] #pwa-install-banner [style*="color:#555"]{color:#7b6a4f!important}
+html[data-rfq-light] #pwa-install-banner [style*="border:1px solid #555"]{border-color:rgba(163,120,19,.35)!important}
+</style>
+
 </body></html>
