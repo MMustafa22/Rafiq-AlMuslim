@@ -454,12 +454,12 @@
     catch (e) { toast('تعذّر تشغيل الميكروفون — جرّب مرة أخرى'); resetMicUI(); }
   }
 
-  function nativeRestart() {
+  function nativeRestart(delay) {
     if (!st.listening || st.manualStop) return;
     setTimeout(function () {
       if (!st.listening || st.manualStop) return;
       try { window.RafiqNative.startVoice(); } catch (e) {}
-    }, 250);
+    }, delay || 350);
   }
 
   function nativeEmit(d) {
@@ -478,12 +478,15 @@
     }
     if (d.ev === 'error') {
       var e = d.error || '';
-      if ((e === 'no-speech' || e === 'busy') && !st.finalText.trim() && st.restarts < 4) {
+      if ((e === 'no-speech' || e === 'busy') && !st.finalText.trim() && st.restarts < (e === 'busy' ? 6 : 4)) {
         st.restarts++;
-        nativeRestart();
-        if (st.restarts === 1) toast('أنا سامعك — اقرأ بصوت أوضح شوية');
+        /* «مشغول» معناه المحرك لسه بينهي الجلسة القديمة: ننتظر شوية أطول قبل المحاولة */
+        nativeRestart(e === 'busy' ? 700 : 350);
+        if (st.restarts === 1 && e === 'no-speech') toast('أنا سامعك — اقرأ بصوت أوضح شوية');
         return;
       }
+      /* لو المحرك سمع كلام قبل الخطأ، نحسب النتيجة بدل ما نضيّع التسميع */
+      if (st.finalText.trim()) { finishListen(); return; }
       resetMicUI();
       toast(e === 'not-allowed' ? 'لم تسمح بالوصول للميكروفون من إعدادات التطبيق'
         : e === 'network' ? 'التعرف على الصوت يحتاج إنترنت — تحقق من الاتصال'
@@ -505,8 +508,10 @@
   });
   try {
     if (window.parent && window.parent !== window && !window.parent.__rfqVoice) {
+      /* الدالة تُستدعى من الصفحة الأم بعد evaluateJavascript، لكن window هنا هي نافذة الإطار
+         فبننادي المعالج بتاع الإطار مباشرة (قبل كده كان بيبعت رسالة للصفحة الأم ومحدش كان بيستقبلها) */
       window.parent.__rfqVoice = function (data) {
-        try { window.parent.postMessage({ type: 'rfq:voice', payload: data }, location.origin); } catch (e) {}
+        try { window.__rfqVoice(data); } catch (e) {}
       };
     }
   } catch (e) {}
