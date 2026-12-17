@@ -195,7 +195,8 @@
     var src = el.currentSrc || el.src || "";
     var st = { time: toNum(el.currentTime), url: src };
     var dataSurah = el.getAttribute("data-surah");
-    if (dataSurah) st.surah = toNum(dataSurah);
+    var attrSurah = toNum(dataSurah) || 0;
+    if (attrSurah) st.surah = attrSurah;
 
     var R = window.RAQ;
     if (R && R.queue && R.queue[R.idx]) {
@@ -227,7 +228,9 @@
       var syncState = (syncApi && syncApi.state) ? syncApi.state() : null;
       var lastG = syncState && Number(syncState.lastAyahG);
       var info = (lastG > 0 && syncApi.ayahInfo) ? syncApi.ayahInfo(lastG) : null;
-      if (info) {
+      /* لا نصدّق آخر آية عامة إلا لو تابعة لنفس السورة المشغّلة فعلًا؛
+         بدون الشرط ده كان رقم آية قديم من السورة السابقة يغيّر السورة المحفوظة. */
+      if (info && (!attrSurah || Number(info.surah) === attrSurah)) {
         st.surah = info.surah;
         st.ayah = info.ayah;
         st.ayahGlobal = lastG;
@@ -243,6 +246,11 @@
     var title = document.getElementById("currentSurahName");
     if (title) {
       var t = (title.textContent || "").replace(/^[^\u0600-\u06FF]+/, "").replace(/^سورة\s*/, "").trim();
+      /* لو العنوان الظاهر لسورة تانية غير رقم السورة المحفوظ، الأصح اسم السورة المحفوظة */
+      if (t && st.surah && typeof SURAH_NAMES !== "undefined") {
+        var expectedName = SURAH_NAMES[st.surah];
+        if (expectedName && t !== expectedName && SURAH_NAMES.indexOf(t) > 0) t = expectedName;
+      }
       if (t) st.surahName = t;
     }
     if (!st.surahName && st.surah && typeof SURAH_NAMES !== "undefined" && SURAH_NAMES[st.surah]) {
@@ -559,6 +567,7 @@
       var targetPage = 0;
       try {
         var lastInfo = (st.ayahGlobal && window.__rmAudioSync && window.__rmAudioSync.ayahInfo) ? window.__rmAudioSync.ayahInfo(st.ayahGlobal) : null;
+        if (lastInfo && st.surah && Number(lastInfo.surah) !== Number(st.surah)) lastInfo = null;
         var pageKeys = window.RFQ_PAGE_KEYS || [];
         if (lastInfo) {
           for (var pi = 0; pi < pageKeys.length && !targetPage; pi++) {

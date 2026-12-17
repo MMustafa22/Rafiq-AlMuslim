@@ -4,7 +4,7 @@
 */
 (function () {
   "use strict";
-  var ap = null, wired = false, lastSynced = null, lastAyahG = 0;
+  var ap = null, wired = false, lastSynced = null, lastAyahG = 0, lastSyncSurah = 0;
   var pageOf = null, surahOffset = null, weightsReady = false, PAUSE = 0;
   var timingCache = Object.create(null), timingPending = Object.create(null);
   var timingFailed = Object.create(null);
@@ -224,6 +224,9 @@
       var rv = document.getElementById("readerView"); if (!rv || getComputedStyle(rv).display === "none") return;
       var dur = ap.duration, surah = parseInt(ap.getAttribute("data-surah") || "", 10);
       if (!isFinite(dur) || dur < 2 || !(surah >= 1 && surah <= 114) || !ensureWeights()) return;
+      /* تغيّر ملف السورة = لازم نصفّر آخر آية عامة، وإلا يفضل رقم آية من السورة السابقة
+         ويستخدمه حارس الاستئناف فيحفظ/يستكمل السورة الغلط. */
+      if (surah !== lastSyncSurah) { lastSyncSurah = surah; lastAyahG = 0; }
       var frac = Math.max(0, Math.min(1, ap.currentTime / dur));
       var timed = timingCache[readerId() + ":" + surah];
       if (timed && !timingsMatchAudio(timed, dur)) timed = null;
