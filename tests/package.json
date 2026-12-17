@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:longpause": "node test-longpause-shared.mjs"
+    "test:longpause": "node test-longpause-shared.mjs",
+    "test:update-keeps-downloads": "node test-update-keeps-downloads.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^23.11.1"

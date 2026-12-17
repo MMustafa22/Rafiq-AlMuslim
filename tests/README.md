@@ -23,3 +23,22 @@ node test-longpause-shared.mjs
 - الصوت مكتوم (`--mute-audio`) والاختبار يخدم WAV صامتًا مكان طلبات الـ mp3، فلا يحتاج إنترنت للصوت.
 - متغيرات اختيارية: `RFQ_TEST_PORT` (افتراضي 8899)، `LONG_PAUSE_MS` (افتراضي 21000)، `RFQ_APP_DIR` (افتراضي مجلد `app`).
 - الاختبار يرجع كود خروج 0 لو كل الفحوص نجحت.
+
+## اختبار بقاء التحميلات مع التحديث
+
+`test-update-keeps-downloads.mjs` يشغّل `index.html` في Chrome مع service worker حقيقي ويتأكد من الآتي:
+
+1. حفظ ملفات تجريبية في كاشات التحميلات: `quran-mushaf-v1`، `quran-data-v1`، `rafiq-adhkar-quran-v1`، `rafiq-adhkar-quran-voice-v1`، `rafiq-media-lazy-v1`، `rfq-translations-v1`، مع مفاتيح localStorage.
+2. عمل تحديث فعلي للـ service worker (إصدار جديد): كاش الواجهة القديم يتشال وكل التحميلات وlocalStorage تفضل موجودة.
+3. الصوت المحفوظ (القرآن والأذكار) يتقدّم من الكاش عبر الـ service worker.
+4. رسالة `CLEAR_ALL_CACHES` و«إصلاح التطبيق» ما يمسحوش أي تحميل.
+
+### التشغيل
+
+```bash
+cd tests
+npm install
+node test-update-keeps-downloads.mjs
+```
+
+نفس متغيرات البيئة: `CHROME_PATH`، `RFQ_TEST_PORT`، `RFQ_APP_DIR`.
