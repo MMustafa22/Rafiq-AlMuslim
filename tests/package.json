@@ -1,0 +1,11 @@
+{
+  "name": "rafiq-quran-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:longpause": "node test-longpause-shared.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
