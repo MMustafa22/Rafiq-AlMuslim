@@ -454,12 +454,15 @@
     catch (e) { toast('تعذّر تشغيل الميكروفون — جرّب مرة أخرى'); resetMicUI(); }
   }
 
+  var _nrTimer = 0;
   function nativeRestart(delay) {
     if (!st.listening || st.manualStop) return;
-    setTimeout(function () {
+    if (_nrTimer) clearTimeout(_nrTimer);
+    _nrTimer = setTimeout(function () {
+      _nrTimer = 0;
       if (!st.listening || st.manualStop) return;
       try { window.RafiqNative.startVoice(); } catch (e) {}
-    }, delay || 350);
+    }, delay || 150);
   }
 
   function nativeEmit(d) {
@@ -473,19 +476,19 @@
       var t = String(d.text || '').trim();
       if (t) { st.chunks.push([t]); st.finalText += ' ' + t; }
       $('swLive').textContent = st.finalText.trim().slice(-180);
-      if (!st.manualStop) nativeRestart();
+      if (!st.manualStop) nativeRestart(120);
       return;
     }
     if (d.ev === 'error') {
       var e = d.error || '';
-      if ((e === 'no-speech' || e === 'busy') && !st.finalText.trim() && st.restarts < (e === 'busy' ? 6 : 4)) {
+      /* السكوت أو انشغال المحرك مش نهاية: نعيد السماع فورًا من غير ما نقفل الجلسة */
+      if (e === 'no-speech' || e === 'busy' || e === 'start-failed' || e === 'error' || e === 'client') {
         st.restarts++;
-        /* «مشغول» معناه المحرك لسه بينهي الجلسة القديمة: ننتظر شوية أطول قبل المحاولة */
-        nativeRestart(e === 'busy' ? 700 : 350);
         if (st.restarts === 1 && e === 'no-speech') toast('أنا سامعك — اقرأ بصوت أوضح شوية');
+        nativeRestart(e === 'busy' ? 450 : e === 'no-speech' ? 120 : 250);
         return;
       }
-      /* لو المحرك سمع كلام قبل الخطأ، نحسب النتيجة بدل ما نضيّع التسميع */
+      /* لو المحرك سمع كلام قبل خطأ غير قابل للإصلاح، نحسب النتيجة بالمسموع */
       if (st.finalText.trim()) { finishListen(); return; }
       resetMicUI();
       toast(e === 'not-allowed' ? 'لم تسمح بالوصول للميكروفون من إعدادات التطبيق'
@@ -566,7 +569,7 @@
     };
     rec.onend = function () {
       if (!st.listening) return;
-      if (!st.manualStop && st.restarts < 4) {
+      if (!st.manualStop) {
         st.restarts++;
         try { rec.start(); return; } catch (e) {}
       }
@@ -577,6 +580,7 @@
   function stopListen() {
     st.manualStop = true;
     st.listening = false;
+    if (_nrTimer) { clearTimeout(_nrTimer); _nrTimer = 0; }
     try { st.rec && st.rec.stop(); } catch (e) {}
     if (NATIVE) { try { window.RafiqNative.stopVoice(); } catch (e) {} }
     finishListen();
