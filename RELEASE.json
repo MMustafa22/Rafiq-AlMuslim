@@ -3,7 +3,7 @@
   "package": "com.rafiq.almuslim",
   "versionCode": 1594,
   "versionName": "15.94",
-  "date": "2026-12-18T21:37:36.636Z",
+  "date": "2026-12-18T21:39:29.832Z",
   "apk": {
     "file": "Rafiq-AlMuslim-15.94-cert9999.apk",
     "bytes": 18209513,
@@ -51,7 +51,7 @@
     {
       "file": "key.txt",
       "bytes": 691,
-      "sha256": "5606e854bb0649ec9fa25bbc8ca6224b05e2ab83746ecffa7efc16d60c696658"
+      "sha256": "ab591b766dcc1dd5e9cca6fe1aac131e700d3332a87e65d0ee3eebc698cf6019"
     }
   ]
 }
