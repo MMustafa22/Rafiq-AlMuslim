@@ -65,7 +65,8 @@
   }
 
   var audio = null, hls = null, playing = false, sleepTimer = null, current = 0;
-  var tryTimer = null;
+  var tryTimer = null, watchdogTimer = null, stallCount = 0;
+  var lastProgressAt = 0, lastCurrentTime = -1;
 
   var CSS =
     '.home-tile.t-radio{--tile-c:rgba(52,211,153,.7);--tile-bg:rgba(52,211,153,.14);--tile-glow:rgba(52,211,153,.5);border-color:rgba(52,211,153,.36);background:linear-gradient(165deg,rgba(52,211,153,.13),var(--bg-glass) 62%)}' +
@@ -167,10 +168,43 @@
     if (audio) return audio;
     audio = new Audio();
     audio.preload = 'none';
-    audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); });
+    audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); stallCount = 0; });
     audio.addEventListener('waiting', function () { if (playing) setStatus(true, 'جارٍ التحميل…'); });
+    audio.addEventListener('stalled', function () { if (playing) recoverPlayback(); });
+    audio.addEventListener('suspend', function () { if (playing) recoverPlayback(); });
+    audio.addEventListener('error', function () { if (playing) recoverPlayback(); });
+    audio.addEventListener('ended', function () { if (playing) recoverPlayback(); });
+    audio.addEventListener('abort', function () { if (playing) recoverPlayback(); });
     return audio;
   }
+
+  function recoverPlayback() {
+    if (!playing) return;
+    stallCount++;
+    if (stallCount > 6) { stallCount = 0; setStatus(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); stop(); return; }
+    setStatus(true, 'إعادة الاتصال…');
+    try { if (hls) { hls.startLoad(); return; } } catch (e) {}
+    // fallback: restart station
+    setTimeout(function () { if (playing) startStation(current); }, 1200);
+  }
+
+  function startWatchdog() {
+    stopWatchdog();
+    lastProgressAt = Date.now();
+    lastCurrentTime = audio ? audio.currentTime : -1;
+    watchdogTimer = setInterval(function () {
+      if (!playing || !audio) return;
+      var now = Date.now();
+      var ct = audio.currentTime || 0;
+      if (ct !== lastCurrentTime) { lastCurrentTime = ct; lastProgressAt = now; return; }
+      // no progress for 12s while playing -> recover
+      if (now - lastProgressAt > 12000) {
+        lastProgressAt = now;
+        recoverPlayback();
+      }
+    }, 4000);
+  }
+  function stopWatchdog() { if (watchdogTimer) { clearInterval(watchdogTimer); watchdogTimer = null; } }
 
   function loadHlsLib() {
     return new Promise(function (resolve) {
@@ -196,15 +230,19 @@
         hls.loadSource(url);
         hls.attachMedia(a);
         hls.on(H.Events.MANIFEST_PARSED, function () {
-          a.play().then(function () { playing = true; clearTry(); })
+          a.play().then(function () { playing = true; clearTry(); stallCount = 0; })
             .catch(function () { setStatus(false, 'اضغط زر التشغيل مرة أخرى لبدء البث'); });
         });
         hls.on(H.Events.ERROR, function (ev, data) {
-          if (data && data.fatal) {
-            try { hls.destroy(); } catch (e) {}
-            hls = null; clearTry();
-            onFail && onFail();
+          if (!data) return;
+          if (!data.fatal) {
+            // try to recover non-fatal stalls
+            try { hls.startLoad(); } catch (e) {}
+            return;
           }
+          try { hls.destroy(); } catch (e) {}
+          hls = null; clearTry();
+          onFail && onFail();
         });
       } catch (e) { startFile(url, onFail); }
     });
@@ -218,6 +256,21 @@
     a.src = url;
     a.play().then(function () { playing = true; clearTry(); })
       .catch(function () { clearTry(); onFail && onFail(); });
+  }
+
+  function startStation(i) {
+    current = i;
+    var st = STATIONS[i];
+    stop();
+    if (el('rdTitle')) el('rdTitle').textContent = st.n;
+    if (el('rdSub')) el('rdSub').textContent = st.c + ' — بث مباشر';
+    var list = document.querySelectorAll('.rd-station');
+    for (var k = 0; k < list.length; k++) list[k].classList.toggle('on', Number(list[k].getAttribute('data-i')) === i);
+    lsSet(LAST_KEY, JSON.stringify({ i: i, at: Date.now() }));
+    attemptStation(0);
+    window.rfqRadioCurrent = i;
+    startWatchdog();
+    return;
   }
 
   function attemptStation(attempt) {
@@ -235,22 +288,11 @@
     else startFile(u, again);
   }
 
-  function startStation(i) {
-    current = i;
-    var st = STATIONS[i];
-    stop();
-    if (el('rdTitle')) el('rdTitle').textContent = st.n;
-    if (el('rdSub')) el('rdSub').textContent = st.c + ' — بث مباشر';
-    var list = document.querySelectorAll('.rd-station');
-    for (var k = 0; k < list.length; k++) list[k].classList.toggle('on', Number(list[k].getAttribute('data-i')) === i);
-    lsSet(LAST_KEY, JSON.stringify({ i: i, at: Date.now() }));
-    attemptStation(0);
-    window.rfqRadioCurrent = i;
-  }
-
   function stop() {
     playing = false;
     clearTry();
+    stopWatchdog();
+    stallCount = 0;
     if (audio) audio.onerror = null;
     if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
     if (audio) { try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {} }
