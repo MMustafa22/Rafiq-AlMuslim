@@ -28,10 +28,17 @@ let updateMode = false;
 const server = http.createServer((req, res) => {
   try {
     const u = new URL(req.url, `http://127.0.0.1:${PORT}`);
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); res.end('method'); return; }
     let p = decodeURIComponent(u.pathname);
     if (p === '/') p = '/index.html';
-    const file = path.join(APP_DIR, p);
-    if (!file.startsWith(APP_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
+    for (let k = 0; k < p.length; k++) { const c = p.charCodeAt(k); if (c === 0 || c === 92) { res.writeHead(400); res.end('bad'); return; } }
+    const rootReal = fs.realpathSync(APP_DIR);
+    const candidate = path.resolve(APP_DIR, '.' + path.posix.normalize(p));
+    const rel = path.relative(APP_DIR, candidate);
+    if (!rel || rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel) || !fs.existsSync(candidate) || fs.statSync(candidate).isDirectory()) { res.writeHead(404); res.end('nf'); return; }
+    const file = fs.realpathSync(candidate);
+    const relReal = path.relative(rootReal, file);
+    if (!relReal || relReal === '..' || relReal.startsWith('..' + path.sep) || path.isAbsolute(relReal)) { res.writeHead(404); res.end('nf'); return; }
     const ext = path.extname(file).toLowerCase();
     if (p === '/sw-rafiq.js' && updateMode) {
       let sw = fs.readFileSync(file, 'utf8');
