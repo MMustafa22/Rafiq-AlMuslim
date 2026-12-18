@@ -16,7 +16,19 @@ import { spawnSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.resolve(__dirname, '..');
-const ROOT = path.resolve(APP, '..');
+function findRoot(start) {
+  const rootArg = process.argv.find(a => typeof a === 'string' && a.startsWith('--root='));
+  if (rootArg) return path.resolve(rootArg.slice('--root='.length));
+  let dir = path.resolve(start);
+  while (true) {
+    if (fs.existsSync(path.join(dir, 'app', 'version.json')) && fs.existsSync(path.join(dir, 'files'))) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return path.resolve(start, '..');
+}
+const ROOT = findRoot(APP);
 const FILES = path.join(ROOT, 'files');
 const results = [];
 function check(name, ok, detail = '') {
@@ -109,6 +121,18 @@ if (fs.existsSync(extrasPath)) {
 const idxHtml = read(path.join(APP, 'index.html'));
 check('index.html يحمّل rafiq-extras.js', idxHtml.includes('./rafiq-extras.js?v=1'));
 check('index.html يحمّل adhan محليًا (حساب بدون إنترنت)', idxHtml.includes('./adhan.umd.min.js'));
+
+/* ?v= consistency between index.html and STATIC_FILES_RAW */
+const idxVerMap = new Map();
+for (const m of idxHtml.matchAll(/(?:src|href)=["']\.\/([^"']+?)\?v=([^"']+)["']/g)) idxVerMap.set(m[1], m[2]);
+const swVerMap = new Map(st.map(x => { const [p, q] = String(x).split('?'); const name = p.replace(/^\.\//, ''); const qv = q ? q.split('=').slice(1).join('=') : ''; return [name, qv]; }));
+const vvMismatches = [];
+for (const [name, swQ] of swVerMap) {
+  if (!idxVerMap.has(name)) continue;
+  const idxQ = idxVerMap.get(name);
+  if (swQ && (!idxQ || swQ !== idxQ)) vvMismatches.push(name + ': sw=' + swQ + ' index=' + (idxQ || '(none)'));
+}
+check('?v= consistency index.html vs STATIC', vvMismatches.length === 0, vvMismatches.slice(0, 5).join(', '));
 
 /* 4) فحوص APK */
 const argApk = process.argv[2] ? path.resolve(process.argv[2]) : '';

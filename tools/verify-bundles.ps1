@@ -63,6 +63,11 @@ $ghEntries = Get-ZipHashes $ghZip
 if ($ghEntries.ContainsKey('Rafiq-AlMuslim.apk') -and $ghEntries['Rafiq-AlMuslim.apk'] -eq $apkHash) { Write-Host "PASS - APK inside github zip matches official APK hash" -ForegroundColor Green }
 else { Write-Host "FAIL - APK inside github zip differs" -ForegroundColor Red; $ok = $false }
 $ghWeb = @{}; foreach ($k in $ghEntries.Keys) { if ($k -ne 'Rafiq-AlMuslim.apk') { $ghWeb[$k] = $ghEntries[$k] } }
+# dev/doc files are intentionally excluded from the cloudflare archive
+$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|(^|/)\.'
+# cloudflare now also omits tests/ and tools/ (new exclusion); github keeps them
+$ghWebFiltered = @{}
+foreach ($k in $ghWeb.Keys) { if ($k -notmatch '^(tests/|tools/)') { $ghWebFiltered[$k] = $ghWeb[$k] } }
 
 $cf = Get-ZipHashes $cfZip
 $full = Get-ZipHashes $fullZip ("^_stage-$([regex]::Escape($ver))/web-app/") "_stage-$ver/web-app/"
@@ -73,8 +78,10 @@ $devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojeky
 $apkExpected = @{}
 foreach ($k in $cf.Keys) { if ($k -notmatch $devExclude) { $apkExpected[$k] = $cf[$k] } }
 
-if (-not (Compare-Maps 'cloudflare = full-source/web-app' $cf $full)) { $ok = $false }
-if (-not (Compare-Maps 'cloudflare = github (without APK)' $cf $ghWeb)) { $ok = $false }
+$fullFiltered = @{}
+foreach ($k in $full.Keys) { if ($k -notmatch '^(tests/|tools/)') { $fullFiltered[$k] = $full[$k] } }
+if (-not (Compare-Maps 'cloudflare = full-source/web-app (without tests/tools)' $cf $fullFiltered)) { $ok = $false }
+if (-not (Compare-Maps 'cloudflare = github (without APK/dev files)' $cf $ghWebFiltered)) { $ok = $false }
 if (-not (Compare-Maps 'cloudflare = APK assets/www (without dev files)' $apkExpected $apk)) { $ok = $false }
 
 function Get-ZipText([string]$zipPath, [string]$entryName) {
