@@ -169,4 +169,7 @@ function checkDhikrReminder(currentMinutes){
   }catch(e){}
 }
 
+window.__rfqLocalTimes=function(lat,lng,method,date){try{return _localTimes(lat,lng,method,date)}catch(e){return null}};
+window.__rfqSetPreAzanMinutes=function(v){v=Number(v);if(!(v===5||v===10||v===15))return false;try{state.settings.notifSettings.preAzanMinutes=v;saveData(STORAGE_KEYS.notifSettings,state.settings.notifSettings);var el=document.getElementById("rm-pre-azan");if(el)el.value=v;if(typeof _scheduleSettingsSync==="function")_scheduleSettingsSync();else sendSettingsToSW();}catch(e){}return true};
+window.__rfqSetSetting=function(k,v){try{if(!state.settings.notifSettings)state.settings.notifSettings={};state.settings.notifSettings[k]=v;saveData(STORAGE_KEYS.notifSettings,state.settings.notifSettings);if(typeof _scheduleSettingsSync==="function")_scheduleSettingsSync();else sendSettingsToSW();}catch(e){}return true};
 })();

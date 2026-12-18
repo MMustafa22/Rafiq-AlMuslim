@@ -3,6 +3,8 @@
   "use strict";
   const KEY = "rm_quran_hifz_plan_v1";
   const TEST_KEY = "rm_quran_hifz_self_test_v1";
+  const REVIEW_KEY = "rm_quran_hifz_review_v1";
+  const REVIEW_STEPS = [1, 3, 7, 14, 30, 60];
   const TOTAL = 604;
   let testClock = null;
   const ar = n => typeof toArabicNum === "function" ? toArabicNum(n) : String(n);
@@ -17,6 +19,58 @@
     } catch (_) { return { attempts: 0, mastered: 0, review: 0, history: [] }; }
   };
   const saveTest = test => localStorage.setItem(TEST_KEY, JSON.stringify(test));
+  function readReview() {
+    try {
+      const v = JSON.parse(localStorage.getItem(REVIEW_KEY) || "null") || {};
+      return { items: v.items && typeof v.items === "object" ? v.items : {} };
+    } catch (_) { return { items: {} }; }
+  }
+  function saveReview(r) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(r)); } catch (_) {} }
+  function addDaysKey(n) {
+    const d = new Date(today() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function scheduleReview(page, result) {
+    page = Number(page); if (!page) return;
+    const r = readReview();
+    const cur = r.items[page] || { box: 0 };
+    let box = Number(cur.box) || 0;
+    if (result === "mastered") box = Math.min(REVIEW_STEPS.length - 1, box + 1); else box = 0;
+    r.items[page] = { box: box, due: addDaysKey(REVIEW_STEPS[box]), last: today(), result: result };
+    saveReview(r);
+  }
+  function reviewDaysLate(item) {
+    const due = Date.parse((item && item.due) || "") || 0;
+    const t = Date.parse(today() + "T00:00:00Z");
+    return Math.round((t - due) / 86400000);
+  }
+  function renderHifzReview() {
+    const r = readReview();
+    const pages = Object.keys(r.items).map(Number).sort((a, b) => a - b);
+    const due = pages.filter(p => reviewDaysLate(r.items[p]) >= 0);
+    const upcoming = pages.filter(p => reviewDaysLate(r.items[p]) < 0);
+    const next = upcoming.map(p => r.items[p].due).sort()[0];
+    let rows = "";
+    due.slice(0, 12).forEach(p => {
+      const late = reviewDaysLate(r.items[p]);
+      rows += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.8rem"><span>صفحة ${ar(p)} — <b style="color:${late > 0 ? "#f87171" : "#fbbf24"}">${late > 0 ? "متأخرة " + ar(late) + " يوم" : "مستحقة اليوم"}</b></span><span style="display:flex;gap:6px"><button class="hifz-secondary" data-hf="startHifzReviewSelfTest" data-hf-v="${p}">🎙️ تسميع</button><button class="hifz-secondary" data-hf="markHifzReviewed" data-hf-v="${p}">✅ تمّت المراجعة</button></span></div>`;
+    });
+    return `<div class="hifz-guide" style="margin-top:14px"><b>🗓️ مراجعة الحفظ — جدول تباعد</b>
+      <p style="margin:7px 0 10px">كل صفحة تختبرها تدخل جدول مراجعة متباعد (يوم ← ٣ ← ٧ ← ١٤ ← ٣٠ ← ٦٠ يومًا). الصفحات المستحقة اليوم:</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--panel-text-muted);margin-bottom:8px"><span>مستحقة اليوم: <b style="color:var(--gold)">${ar(due.length)}</b></span><span>قادمة: ${ar(upcoming.length)}</span>${next ? `<span>أقرب موعد: ${esc(next)}</span>` : ""}</div>
+      ${rows || `<small style="color:var(--panel-text-muted)">لا توجد صفحات مستحقة اليوم. ابدأ اختبار تسميع وسيُضاف جدول المراجعة تلقائيًا.</small>`}
+    </div>`;
+  }
+  function startHifzReviewSelfTest(page) {
+    page = Number(page); if (!page) return;
+    const test = readTest();
+    test.page = page; test.startedAt = Date.now(); test.lastResult = "";
+    saveTest(test); renderHifzPanel(); startTestClockIfNeeded();
+  }
+  function markHifzReviewed(page) {
+    page = Number(page); if (!page) return;
+    scheduleReview(page, "mastered"); renderHifzPanel();
+  }
   const dateAtMidnight = s => new Date(String(s || today()) + "T00:00:00");
   const dayIndex = plan => Math.max(0, Math.round((dateAtMidnight(today()) - dateAtMidnight(plan.startDate)) / 86400000));
   const range = plan => {
@@ -153,9 +207,11 @@
     test.history = Array.isArray(test.history) ? test.history : [];
     test.history.push({ date: today(), page: test.page, result, durationSeconds: test.lastDurationSeconds });
     if (test.history.length > 100) test.history = test.history.slice(-100);
+    const testedPage = Number(test.page);
     test.page = null;
     test.startedAt = null;
     saveTest(test);
+    scheduleReview(testedPage, result);
     renderHifzPanel();
   }
   function renderSelfTest(test, plan, r) {
@@ -227,6 +283,7 @@
       <div class="hifz-guide" style="margin-top:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>إنجاز ورد اليوم: <b style="color:var(--gold)">${ar(todayStat.pct)}٪</b> — ${ar(todayStat.count)} من ${ar(todayStat.goal)} صفحات</span><span style="display:flex;gap:6px"><button class="hifz-secondary" aria-label="تقليل التقدم صفحة" data-hf="updateHifzTodayProgress" data-hf-v="-1">−</button><button class="hifz-secondary" data-hf="updateHifzTodayProgress" data-hf-v="1">＋ صفحة</button></span></div></div>
       ${renderHifzStats(plan, test, r, doneCount, totalDays)}
       ${renderSelfTest(test, plan, r)}
+      ${renderHifzReview()}
       <div class="hifz-guide"><b>نظام المراجعة المقترح</b><ol><li>مراجعة ورد الأمس قبل الجديد.</li><li>مراجعة آخر 5 صفحات في نهاية كل أسبوع.</li><li>خصص يومًا أسبوعيًا للمراجعة فقط إذا شعرت بتراكم الورد.</li><li>لا تنتقل للصفحة التالية حتى تستطيع تسميع السابقة بثبات.</li></ol></div>
       <div class="hifz-footer"><button data-hf="resetHifzPlan">إلغاء الخطة</button><button data-hf="closeHifzPanel">إغلاق</button></div>`;
     startTestClockIfNeeded();
@@ -257,5 +314,7 @@
   window.startHifzSelfTest = startHifzSelfTest;
   window.openHifzTestPage = openHifzTestPage;
   window.recordHifzSelfTest = recordHifzSelfTest;
+  window.startHifzReviewSelfTest = startHifzReviewSelfTest;
+  window.markHifzReviewed = markHifzReviewed;
   window.renderHifzPanel = renderHifzPanel;
 })();

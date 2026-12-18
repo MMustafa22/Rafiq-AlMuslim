@@ -1,5 +1,13 @@
 # أدوات الصيانة
 
+## فحوص الإصدار قبل النشر
+- `node tools/preflight.mjs [مسار APK]` — يتحقق من: تطابق `version.json` و`files/VERSION` و`AndroidManifest` في آخر `_stage`، و`SW_VERSION`/`VERSION_HASH`، وتوافق قائمتي `STATIC_FILES_RAW`/`UPDATE_CHECK_FILES` في `sw-rafiq.js`، وإصدار `rafiq-extras.js`، ثم فحوص APK (package/versionCode/versionName، بصمة الشهادة مقابل `files/KEY-BACKUP.txt`، توقيع v2+v3، `zipalign -c -p 4`)، وتطابق `files/RELEASE.json` إن وُجد.
+- `powershell -File tools/verify-bundles.ps1` — يقارن محتوى الويب في الأرشيفات الثلاثة (cloudflare / full-source / github) مع `assets/www` داخل الـ APK، ويتحقق من بصمة APK داخل أرشيفَي apk وgithub ومن `version.json` و`AndroidManifest`.
+- `powershell -File tools/run-release-checks.ps1` — يشغّل الاثنين ثم اختبارات Chrome الحقيقية (`test-longpause-shared.mjs` و`test-update-keeps-downloads.mjs`) تلقائيًا، مع تثبيت `puppeteer-core` إن لزم. استخدم `-SkipChrome` لتخطي اختبارات Chrome.
+- `files/RELEASE.json` — يُنشأ مع كل إصدار ويحتوي رقم الإصدار، بصمة APK وحجمه، بصمة الشهادة وصلاحيتها، إصدار الـ service worker، وبصمات الأرشيفات والملفات.
+
+## فحص الروابط (`check-links.mjs`)
+
 ## فحص الروابط (`check-links.mjs`)
 يفحص الروابط الخارجية، وخادم كل قارئ، وتوقيتات mp3quran (ويتحقق من جدول `MP3QURAN_READ_ID`)، ومصادر صور المصحف.
 

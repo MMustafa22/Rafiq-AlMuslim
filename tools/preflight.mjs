@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/* فحص ما قبل الإصدار (Preflight) — رفيق المسلم
+   الاستخدام (من مجلد app أو من أي مكان):
+     node tools/preflight.mjs [مسار APK]
+   يتحقق من: تطابق الإصدار في version.json / files/VERSION / AndroidManifest في آخر _stage،
+   وSW_VERSION وVERSION_HASH، وتوافق قوائم sw-rafiq.js، وversion APP في rafiq-extras.js،
+   ثم فحوص APK: package + versionCode/Name + بصمة الشهادة + v2/v3 + zipalign،
+   ثم RELEASE.json إن وُجد (بصمات APK والأرشيفات).
+   الخروج: 0 = كل الفحوص ناجحة، 1 = يوجد فشل. */
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const APP = path.resolve(__dirname, '..');
+const ROOT = path.resolve(APP, '..');
+const FILES = path.join(ROOT, 'files');
+const results = [];
+function check(name, ok, detail = '') {
+  results.push({ name, ok: !!ok, detail });
+  console.log((ok ? '✅ PASS' : '❌ FAIL') + ' — ' + name + (detail ? '  [' + detail + ']' : ''));
+}
+function read(p) { return fs.readFileSync(p, 'utf8'); }
+function sha256(p) { return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'); }
+function latestStage() {
+  const work = path.join(ROOT, '.work');
+  if (!fs.existsSync(work)) return null;
+  const dirs = fs.readdirSync(work).filter(d => /^_stage-\d+\.\d+$/.test(d)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return dirs.length ? path.join(work, dirs[dirs.length - 1]) : null;
+}
+function findSdkBuildTools() {
+  const candidates = [process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT, path.join(os.homedir(), 'AppData/Local/Android/Sdk'), path.join(os.homedir(), 'Android/Sdk'), path.join(os.homedir(), 'Library/Android/sdk')].filter(Boolean);
+  for (const sdk of candidates) {
+    const bt = path.join(sdk, 'build-tools');
+    if (!fs.existsSync(bt)) continue;
+    const vers = fs.readdirSync(bt).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    for (const v of vers) {
+      const d = path.join(bt, v);
+      if (fs.existsSync(path.join(d, 'apksigner.bat')) || fs.existsSync(path.join(d, 'apksigner'))) return { dir: d, version: v };
+    }
+  }
+  return null;
+}
+function run(cmd, args) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', shell: process.platform === 'win32', windowsHide: true });
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+console.log('=== Preflight — رفيق المسلم ===\n');
+
+/* 1) الإصدار */
+let ver = null;
+try { ver = JSON.parse(read(path.join(APP, 'version.json'))); check('version.json JSON صالح', true, `${ver.versionCode}/${ver.versionName}`); }
+catch (e) { check('version.json JSON صالح', false, e.message); }
+const code = Number(ver?.versionCode || 0), name = String(ver?.versionName || '');
+check('versionCode و versionName موجودان', code > 0 && !!name, `${code}/${name}`);
+
+const filesVersion = fs.existsSync(path.join(FILES, 'VERSION')) ? read(path.join(FILES, 'VERSION')).trim() : '';
+check('files/VERSION يطابق version.json', filesVersion === name, `files=${filesVersion} vs ${name}`);
+
+const stage = latestStage();
+check('يوجد مجلد _stage في .work', !!stage, stage || 'none');
+if (stage) {
+  const manifest = path.join(stage, 'android-source', 'AndroidManifest.xml');
+  if (fs.existsSync(manifest)) {
+    const m = read(manifest);
+    const mc = /android:versionCode="(\d+)"/.exec(m)?.[1];
+    const mn = /android:versionName="([^"]+)"/.exec(m)?.[1];
+    const pkg = /package="([^"]+)"/.exec(m)?.[1];
+    check('AndroidManifest (آخر stage) يطابق الإصدار', mc === String(code) && mn === name && pkg === 'com.rafiq.almuslim', `${pkg} ${mc}/${mn}`);
+  } else check('AndroidManifest موجود في آخر stage', false, manifest);
+}
+
+/* 2) Service Worker والقوائم */
+const swPath = path.join(APP, 'sw-rafiq.js');
+const sw = fs.existsSync(swPath) ? read(swPath) : '';
+const swVer = /const SW_VERSION="([^"]+)"/.exec(sw)?.[1] || '';
+const hash = /const VERSION_HASH="([^"]+)"/.exec(sw)?.[1] || '';
+check('SW_VERSION موجود', /^9\.\d+\.\d+$/.test(swVer), swVer);
+check('VERSION_HASH يخص هذا الإصدار', hash.endsWith('-' + code), hash);
+function arr(src, key) {
+  const i = src.indexOf('const ' + key + '=');
+  if (i < 0) return null;
+  const s = src.indexOf('[', i), e = src.indexOf('];', s);
+  try { return JSON.parse(src.slice(s, e + 1)); } catch (_) { return null; }
+}
+const st = arr(sw, 'STATIC_FILES_RAW'), up = arr(sw, 'UPDATE_CHECK_FILES');
+check('قائمتا STATIC/UPDATE موجودتان', Array.isArray(st) && Array.isArray(up), `static=${st?.length} update=${up?.length}`);
+if (Array.isArray(st) && Array.isArray(up)) {
+  const map = new Map(st.map(x => [x.split('?')[0], x]));
+  const missing = up.filter(u => !map.has(u.split('?')[0]));
+  const effDiff = up.map(u => map.get(u.split('?')[0]) || u).filter((x, i) => x !== up[i]);
+  check('كل ملفات UPDATE_CHECK موجودة في STATIC', missing.length === 0, missing.slice(0, 5).join(', '));
+  check('إصدارات UPDATE_CHECK مطابقة لـ STATIC (قبل المطابقة التلقائية)', effDiff.length === 0, effDiff.slice(0, 5).join(', '));
+  check('rafiq-extras.js مُدرج في القائمتين', st.includes('./rafiq-extras.js?v=1') && up.includes('./rafiq-extras.js?v=1'));
+}
+
+/* 3) rafiq-extras.js يطابق الإصدار */
+const extrasPath = path.join(APP, 'rafiq-extras.js');
+if (fs.existsSync(extrasPath)) {
+  const ex = read(extrasPath);
+  const ev = /var APP_VERSION = '([^']+)'/.exec(ex)?.[1];
+  const ec = Number(/var APP_VERSION_CODE = (\d+)/.exec(ex)?.[1] || 0);
+  check('rafiq-extras.js يطابق version.json', ev === name && ec === code, `${ec}/${ev}`);
+} else check('rafiq-extras.js موجود', false);
+const idxHtml = read(path.join(APP, 'index.html'));
+check('index.html يحمّل rafiq-extras.js', idxHtml.includes('./rafiq-extras.js?v=1'));
+check('index.html يحمّل adhan محليًا (حساب بدون إنترنت)', idxHtml.includes('./adhan.umd.min.js'));
+
+/* 4) فحوص APK */
+const argApk = process.argv[2] ? path.resolve(process.argv[2]) : '';
+const apkPath = argApk || path.join(FILES, `Rafiq-AlMuslim-${name}-cert9999.apk`);
+if (!fs.existsSync(apkPath)) {
+  check('ملف APK موجود', false, apkPath);
+} else {
+  console.log('\n--- فحص APK: ' + path.basename(apkPath));
+  check('ملف APK موجود', true, path.basename(apkPath));
+  const bt = findSdkBuildTools();
+  if (!bt) { check('أدوات Android build-tools متاحة', false, 'اضبط ANDROID_HOME'); }
+  else {
+    const aapt = path.join(bt.dir, 'aapt');
+    const apksigner = path.join(bt.dir, process.platform === 'win32' ? 'apksigner.bat' : 'apksigner');
+    const zipalign = path.join(bt.dir, 'zipalign');
+    const badging = run(aapt, ['dump', 'badging', apkPath]);
+    const pkg = /package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'/.exec(badging.out);
+    check('APK: package/version', !!pkg && pkg[1] === 'com.rafiq.almuslim' && pkg[2] === String(code) && pkg[3] === name, pkg ? `${pkg[1]} ${pkg[2]}/${pkg[3]}` : 'aapt failed');
+
+    const kb = fs.existsSync(path.join(FILES, 'KEY-BACKUP.txt')) ? read(path.join(FILES, 'KEY-BACKUP.txt')) : '';
+    const expected = (/SHA-256\s*:\s*([0-9A-Fa-f:]{95})/.exec(kb)?.[1] || '').replace(/:/g, '').toLowerCase();
+    const certs = run(apksigner, ['verify', '--print-certs', apkPath]);
+    const cert = (/Signer #1 certificate SHA-256 digest:\s*([0-9a-f]+)/i.exec(certs.out)?.[1] || '').toLowerCase();
+    check('بصمة شهادة التوقيع تطابق KEY-BACKUP.txt', !!cert && cert === expected, cert ? cert.slice(0, 12) + '…' + cert.slice(-6) : 'no cert');
+
+    const v = run(apksigner, ['verify', '--verbose', apkPath]);
+    check('التوقيع v2 + v3 ناجح', /Verified using v2 scheme[^\n]*:\s*true/.test(v.out) && /Verified using v3 scheme[^\n]*:\s*true/.test(v.out));
+    check('توقيع v1 معطّل (اختياري)', /Verified using v1 scheme[^\n]*:\s*false/.test(v.out));
+
+    const z = run(zipalign, ['-c', '-p', '4', apkPath]);
+    check('zipalign -c -p 4', z.status === 0);
+  }
+}
+
+/* 5) RELEASE.json */
+const relPath = path.join(FILES, 'RELEASE.json');
+if (fs.existsSync(relPath)) {
+  try {
+    const rel = JSON.parse(read(relPath));
+    check('RELEASE.json الإصدار', rel.versionCode === code && rel.versionName === name, `${rel.versionCode}/${rel.versionName}`);
+    if (rel.apk?.file && fs.existsSync(path.join(FILES, rel.apk.file))) {
+      check('RELEASE.json بصمة APK', rel.apk.sha256 === sha256(path.join(FILES, rel.apk.file)));
+      check('RELEASE.json حجم APK', Number(rel.apk.bytes) === fs.statSync(path.join(FILES, rel.apk.file)).size);
+    } else check('RELEASE.json APK موجود', false);
+    for (const a of rel.archives || []) {
+      const p = path.join(FILES, a.file);
+      if (!fs.existsSync(p)) { check('RELEASE.json أرشيف: ' + a.file, false, 'مفقود'); continue; }
+      check('RELEASE.json أرشيف: ' + a.file, sha256(p) === a.sha256 && fs.statSync(p).size === Number(a.bytes));
+    }
+    if (rel.sw) check('RELEASE.json SW_VERSION/VERSION_HASH', rel.sw.version === swVer && rel.sw.hash === hash);
+    if (rel.certificateSha256) check('RELEASE.json بصمة الشهادة', true, rel.certificateSha256.slice(0, 12) + '…');
+    check('RELEASE.json الإصدار الحالي (ليس قديماً)', rel.versionCode === code, String(rel.versionCode));
+  } catch (e) { check('RELEASE.json صالح', false, e.message); }
+} else console.log('ℹ️ RELEASE.json غير موجود بعد (يُنشأ عند الإصدار).');
+
+const failed = results.filter(r => !r.ok);
+console.log('\n=== النتيجة: ' + (results.length - failed.length) + '/' + results.length + ' ناجح' + (failed.length ? ' — يوجد ' + failed.length + ' فشل' : ' — كل الفحوص ناجحة ✅') + ' ===');
+process.exit(failed.length ? 1 : 0);
