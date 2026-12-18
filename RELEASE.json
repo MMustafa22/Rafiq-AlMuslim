@@ -3,11 +3,11 @@
   "package": "com.rafiq.almuslim",
   "versionCode": 1594,
   "versionName": "15.94",
-  "date": "2026-12-18T23:14:12.382Z",
+  "date": "2026-12-18T23:27:30.691Z",
   "apk": {
     "file": "Rafiq-AlMuslim-15.94-cert9999.apk",
     "bytes": 18209513,
-    "sha256": "7f0462088f4f386c80e52119897c522f676f9449ea7629122021c73c47aebc66",
+    "sha256": "c1ecb3e116f1f45b1349350924d63b568ab8251b2c73678aa97e75b35bd3f0b2",
     "certificateSha256": "0a:d2:74:18:9d:ef:d5:7c:e1:10:3f:92:5f:d6:96:46:96:00:6a:9c:cf:62:33:bf:dc:38:8c:03:a5:93:9f:24",
     "certificateValidUntil": "9999-12-31"
   },
@@ -18,23 +18,23 @@
   "archives": [
     {
       "file": "Rafiq-AlMuslim-15.94-apk.zip",
-      "bytes": 36017478,
-      "sha256": "e9572b030e5ff1bd4a3dd60c881e22312e75e776b094c09aaf76a681a3630177"
+      "bytes": 36017470,
+      "sha256": "357700ea312fe7ea0d14c00828900b3061a2a545aaf61eacd5740c66c3dba02c"
     },
     {
       "file": "Rafiq-15.94-full-source.zip",
-      "bytes": 18295555,
-      "sha256": "80e8d58f8ad3608418afaaf38060f66a305dc3f95ec4cabd2486c0b183ab22a5"
+      "bytes": 18295544,
+      "sha256": "87b651632feb1ad0c5f98331876f30ea68e7a7620a5cdbc7b4f10e3217c7653e"
     },
     {
       "file": "Rafiq-15.94-cloudflare.zip",
-      "bytes": 17408851,
-      "sha256": "e39f0fce7cb538c3cbbf9f4597a8245834a9e6677fa55581368a7eec70f803d8"
+      "bytes": 17408840,
+      "sha256": "d69e51b9899ea044af6d4725950449b677c32937a21e07ca7c289893d83abcb4"
     },
     {
       "file": "Rafiq-Al-Muslim-15.94-github-source.zip",
-      "bytes": 35453926,
-      "sha256": "1c23a20eccd9b92556ab8eae015ec6af8725964d4c9d6fa1618819907b218224"
+      "bytes": 35453911,
+      "sha256": "d84ba7ebd32d8aac883fc3bf6e7f975634f3936010313672e012f265435685e0"
     }
   ],
   "files": [
