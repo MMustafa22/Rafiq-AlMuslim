@@ -295,8 +295,8 @@
       function act(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
       act("play", function () { var p = audio.play(); if (p && p.catch) p.catch(function () {}); });
       act("pause", function () { audio.pause(); });
-      act("previoustrack", function () { if (typeof window.mpPrevSurah === "function") window.mpPrevSurah(); });
-      act("nexttrack", function () { if (typeof window.mpNextSurah === "function") window.mpNextSurah(); });
+      act("previoustrack", function () { if (audio.paused || audio.ended || audio.seeking) return; if (typeof window.mpPrevSurah === "function") window.mpPrevSurah(); });
+      act("nexttrack", function () { if (audio.paused || audio.ended || audio.seeking) return; if (typeof window.mpNextSurah === "function") window.mpNextSurah(); });
       act("seekbackward", function (d) { try { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); } catch (e) {} });
       act("seekforward", function (d) { try { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + ((d && d.seekOffset) || 10)); } catch (e) {} });
       act("seekto", function (d) { try { if (d && isFinite(d.seekTime)) audio.currentTime = d.seekTime; } catch (e) {} });

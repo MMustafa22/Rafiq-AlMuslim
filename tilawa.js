@@ -23,7 +23,7 @@
 
   var st = {
     s: 0, a: 1, mode: '5', hidden: false, listening: false, one: null,
-    manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0
+    manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0, lastPartial: ''
   };
 
   function toast(msg) {
@@ -468,15 +468,30 @@
   function nativeEmit(d) {
     if (!d || !st.listening) return;
     if (d.ev === 'partial') {
-      $('swLive').textContent = (st.finalText + ' ' + (d.text || '')).trim().slice(-180);
+      var pt = String(d.text || '').trim();
+      if (pt) st.lastPartial = pt;
+      $('swLive').textContent = (st.finalText + ' ' + pt).trim().slice(-180);
       return;
     }
     if (d.ev === 'result') {
       st.restarts = 0;
       var t = String(d.text || '').trim();
-      if (t) { st.chunks.push([t]); st.finalText += ' ' + t; }
+      var alts = [];
+      if (Array.isArray(d.alts)) alts = d.alts.map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 3);
+      if (!alts.length && t) alts = [t];
+      if (alts.length) {
+        st.chunks.push(alts);
+        st.finalText += ' ' + (t || alts[0]);
+        st.lastPartial = '';
+      }
       $('swLive').textContent = st.finalText.trim().slice(-180);
-      if (!st.manualStop) nativeRestart(120);
+      if (st.manualStop) {
+        if (_stopTimer) { clearTimeout(_stopTimer); _stopTimer = 0; }
+        st.listening = false;
+        finishListen();
+        return;
+      }
+      nativeRestart(60);
       return;
     }
     if (d.ev === 'error') {
@@ -577,12 +592,19 @@
     };
     try { rec.start(); } catch (e) { toast('تعذّر تشغيل الميكروفون'); finishListen(); }
   }
+  var _stopTimer = 0;
   function stopListen() {
     st.manualStop = true;
-    st.listening = false;
     if (_nrTimer) { clearTimeout(_nrTimer); _nrTimer = 0; }
     try { st.rec && st.rec.stop(); } catch (e) {}
-    if (NATIVE) { try { window.RafiqNative.stopVoice(); } catch (e) {} }
+    if (NATIVE) {
+      try { window.RafiqNative.stopVoice(); } catch (e) {}
+      /* ننتظر النتيجة الأخيرة من محرّك أندرويد (أقصى ١٫٢ ثانية) بدل ما نضيّع آخر جملة */
+      if (_stopTimer) clearTimeout(_stopTimer);
+      _stopTimer = setTimeout(function () { _stopTimer = 0; if (st.listening) { st.listening = false; finishListen(); } }, 1200);
+      return;
+    }
+    st.listening = false;
     finishListen();
   }
   function resetMicUI() {
@@ -598,6 +620,8 @@
     resetMicUI();
     if (!$('swMic')) return;
     $('swListen').textContent = 'انتهى التسميع. النتيجة بالأسفل.';
+    if (st.lastPartial && !st.chunks.length) { st.chunks.push([st.lastPartial]); st.finalText = (st.finalText + ' ' + st.lastPartial).trim(); }
+    st.lastPartial = '';
     var text = st.finalText.trim();
     if (!text && !st.chunks.length) { toast('لم أسمع كلامًا — جرّب مرة أخرى'); return; }
     /* نجرّب كل بدائل المحرك ونأخذ أعلى دقة — يفهم التلاوة أفضل */
