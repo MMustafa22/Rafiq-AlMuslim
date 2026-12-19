@@ -491,7 +491,7 @@
         finishListen();
         return;
       }
-      nativeRestart(60);
+      /* محرّك أندرويد يبدأ الجلسة التالية بنفسه مباشرة من onResults */
       return;
     }
     if (d.ev === 'error') {
@@ -499,8 +499,10 @@
       /* السكوت أو انشغال المحرك مش نهاية: نعيد السماع فورًا من غير ما نقفل الجلسة */
       if (e === 'no-speech' || e === 'busy' || e === 'start-failed' || e === 'error' || e === 'client') {
         st.restarts++;
+        if (e === 'no-speech' && st.lastPartial && st.lastPartial.trim()) { st.chunks.push([st.lastPartial.trim()]); st.finalText = (st.finalText + ' ' + st.lastPartial.trim()).trim(); st.lastPartial = ''; }
         if (st.restarts === 1 && e === 'no-speech') toast('أنا سامعك — اقرأ بصوت أوضح شوية');
-        nativeRestart(e === 'busy' ? 450 : e === 'no-speech' ? 120 : 250);
+        /* أندرويد يعيد التشغيل بنفسه في no-speech/busy/error؛ نبدأ جلسة جديدة فقط لو المحرّك فشل في البدء */
+        if (e === 'start-failed') nativeRestart(250);
         return;
       }
       /* لو المحرك سمع كلام قبل خطأ غير قابل للإصلاح، نحسب النتيجة بالمسموع */
@@ -620,7 +622,7 @@
     resetMicUI();
     if (!$('swMic')) return;
     $('swListen').textContent = 'انتهى التسميع. النتيجة بالأسفل.';
-    if (st.lastPartial && !st.chunks.length) { st.chunks.push([st.lastPartial]); st.finalText = (st.finalText + ' ' + st.lastPartial).trim(); }
+    if (st.lastPartial && st.lastPartial.trim()) { st.chunks.push([st.lastPartial.trim()]); st.finalText = (st.finalText + ' ' + st.lastPartial.trim()).trim(); }
     st.lastPartial = '';
     var text = st.finalText.trim();
     if (!text && !st.chunks.length) { toast('لم أسمع كلامًا — جرّب مرة أخرى'); return; }
