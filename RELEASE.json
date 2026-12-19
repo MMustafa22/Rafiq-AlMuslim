@@ -1,47 +1,47 @@
 {
   "app": "Rafiq AlMuslim",
   "package": "com.rafiq.almuslim",
-  "versionCode": 1595,
-  "versionName": "15.95",
-  "date": "2026-12-19T01:11:34.564Z",
+  "versionCode": 1596,
+  "versionName": "15.96",
+  "date": "2026-12-19T01:28:38.304Z",
   "apk": {
-    "file": "Rafiq-AlMuslim-15.95.apk",
-    "bytes": 18213896,
-    "sha256": "261f61f159b9a6a1cec6c28b3862ae021277873a712a3abd08f79f3053b7264c",
+    "file": "Rafiq-AlMuslim-15.96.apk",
+    "bytes": 18213963,
+    "sha256": "321eb0b8c2a4c6e31a43e2b4f095eccba24ceaca49fbc58455cf4455c69390f9",
     "certificateSha256": "0a:d2:74:18:9d:ef:d5:7c:e1:10:3f:92:5f:d6:96:46:96:00:6a:9c:cf:62:33:bf:dc:38:8c:03:a5:93:9f:24",
     "certificateValidUntil": "9999-12-31"
   },
   "sw": {
-    "version": "9.06.44",
-    "hash": "rm-v500-frame-1595"
+    "version": "9.06.45",
+    "hash": "rm-v501-keep-1596"
   },
   "archives": [
     {
-      "file": "Rafiq-AlMuslim-15.95-apk.zip",
-      "bytes": 18012328,
-      "sha256": "0561b4c1b30a2fd605cc7103e54a8847a322efdb469277a271c686af49896326"
+      "file": "Rafiq-AlMuslim-15.96-apk.zip",
+      "bytes": 18012711,
+      "sha256": "3a81f35b1e893746dd8e4adaf6477eea12323500475f79049f8942bc87652b2d"
     },
     {
-      "file": "Rafiq-15.95-full-source.zip",
-      "bytes": 54286991,
-      "sha256": "2f8790583e4bbeb043ab3c777fa122e5b0ea07ac1d1614dbee5dc26ea7d1d9e1"
+      "file": "Rafiq-15.96-full-source.zip",
+      "bytes": 54288794,
+      "sha256": "260f39b0cabd98ab3a42f5c49bea18963455bec8efb8279b3f977460ad8fe7b6"
     },
     {
-      "file": "Rafiq-15.95-cloudflare.zip",
-      "bytes": 53437292,
-      "sha256": "f51c216cef9a3d79fa421f5d5bcc4395b06569de5e665b9747352042aaf315d3"
+      "file": "Rafiq-15.96-cloudflare.zip",
+      "bytes": 53439053,
+      "sha256": "6a8f880b21188ab29291289c5eb9b84eaa4f932cb7b5c581ca3adcb474bd9cb2"
     },
     {
-      "file": "Rafiq-Al-Muslim-15.95-github-source.zip",
-      "bytes": 53451823,
-      "sha256": "0cefed691960ccccad425e38ef0fdd93789e66898ca8a854a32baf3fa9617f27"
+      "file": "Rafiq-Al-Muslim-15.96-github-source.zip",
+      "bytes": 53453584,
+      "sha256": "333c8f0e3b6e99bc15836014be9d6bc5c5f5572c8832e7c64820032317389f79"
     }
   ],
   "files": [
     {
       "file": "VERSION",
       "bytes": 6,
-      "sha256": "2bba1d6f2ad43110c511cccbeeb0450c2db10d12cd202bfc930159a65474e6e3"
+      "sha256": "82d03effb79e117ff7f04765fd7aa6dc04236fb969230f27e4d66a39988929dd"
     },
     {
       "file": "KEY-BACKUP.txt",

@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '15.95';
-  var APP_VERSION_CODE = 1595;
+  var APP_VERSION = '15.96';
+  var APP_VERSION_CODE = 1596;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -63,7 +63,7 @@
   var updateState = { checking: false, ok: null, hasUpdate: false, remoteName: '', error: '', at: 0 };
 
   function isApkShell() { try { return location.hostname.indexOf('appassets') >= 0; } catch (_) { return false; } }
-  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/Rafiq-AlMuslim-15.95.apk' : './Rafiq-AlMuslim-15.95.apk'; }
+  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/Rafiq-AlMuslim-15.96.apk' : './Rafiq-AlMuslim-15.96.apk'; }
 
   function dismissedToday(name) {
     try {
@@ -400,6 +400,7 @@
     try {
       new MutationObserver(function () { hookSettings(); }).observe(document.body, { childList: true, subtree: false });
     } catch (_) {}
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (_) {}
     setTimeout(function () { checkForUpdate(false); }, 4000);
     setInterval(function () { checkForUpdate(false); }, 6 * 60 * 60 * 1000);
     setInterval(maybeShowReminders, 45 * 1000);
