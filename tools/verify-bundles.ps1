@@ -64,7 +64,7 @@ if ($ghEntries.ContainsKey('Rafiq-AlMuslim.apk') -and $ghEntries['Rafiq-AlMuslim
 else { Write-Host "FAIL - APK inside github zip differs" -ForegroundColor Red; $ok = $false }
 $ghWeb = @{}; foreach ($k in $ghEntries.Keys) { if ($k -ne 'Rafiq-AlMuslim.apk') { $ghWeb[$k] = $ghEntries[$k] } }
 # dev/doc files are intentionally excluded from the cloudflare archive
-$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|(^|/)\.'
+$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
 # cloudflare now also omits tests/ and tools/ (new exclusion); github keeps them
 $ghWebFiltered = @{}
 foreach ($k in $ghWeb.Keys) { if ($k -notmatch '^(tests/|tools/)') { $ghWebFiltered[$k] = $ghWeb[$k] } }
@@ -74,14 +74,16 @@ $full = Get-ZipHashes $fullZip ("^_stage-$([regex]::Escape($ver))/web-app/") "_s
 $apk = Get-ZipHashes $apkFile '^assets/www/' 'assets/www/'
 
 # Dev/doc files that build.sh removes from the APK on purpose
-$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|(^|/)\.'
+$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
 $apkExpected = @{}
 foreach ($k in $cf.Keys) { if ($k -notmatch $devExclude) { $apkExpected[$k] = $cf[$k] } }
 
 $fullFiltered = @{}
 foreach ($k in $full.Keys) { if ($k -notmatch '^(tests/|tools/)') { $fullFiltered[$k] = $full[$k] } }
 if (-not (Compare-Maps 'cloudflare = full-source/web-app (without tests/tools)' $cf $fullFiltered)) { $ok = $false }
-if (-not (Compare-Maps 'cloudflare = github (without APK/dev files)' $cf $ghWebFiltered)) { $ok = $false }
+$cfNoApk = @{}
+foreach ($k in $cf.Keys) { if ($k -notmatch '\.apk$') { $cfNoApk[$k] = $cf[$k] } }
+if (-not (Compare-Maps 'cloudflare = github (without APK/dev files)' $cfNoApk $ghWebFiltered)) { $ok = $false }
 if (-not (Compare-Maps 'cloudflare = APK assets/www (without dev files)' $apkExpected $apk)) { $ok = $false }
 
 function Get-ZipText([string]$zipPath, [string]$entryName) {

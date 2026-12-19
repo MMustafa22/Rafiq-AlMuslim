@@ -1,4 +1,4 @@
-"use strict";const SW_VERSION="9.06.42";const VERSION_HASH="rm-v498-radio-1594";try{importScripts("./rafiq-weekly-reminders.js")}catch(e){console.warn("[SW] weekly reminders",e&&e.message)}
+"use strict";const SW_VERSION="9.06.43";const VERSION_HASH="rm-v499-frame-1594";try{importScripts("./rafiq-weekly-reminders.js")}catch(e){console.warn("[SW] weekly reminders",e&&e.message)}
 function _wkDay(d){try{return (d||new Date).getDay()}catch(e){return 0}}
 function _wkDayKey(d){try{var x=d||new Date;return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}catch(e){return ""}}
 function _wkAthkar(kind,idx){try{var W=self.RAFIQ_WEEKLY;if(W&&W.athkar&&W.athkar[kind]){var a=W.athkar[kind];return a[((idx%7)+7)%7]||null}}catch(e){}return null}
