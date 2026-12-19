@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '15.96';
-  var APP_VERSION_CODE = 1596;
+  var APP_VERSION = '15.97';
+  var APP_VERSION_CODE = 1597;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -63,7 +63,7 @@
   var updateState = { checking: false, ok: null, hasUpdate: false, remoteName: '', error: '', at: 0 };
 
   function isApkShell() { try { return location.hostname.indexOf('appassets') >= 0; } catch (_) { return false; } }
-  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/Rafiq-AlMuslim-15.96.apk' : './Rafiq-AlMuslim-15.96.apk'; }
+  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/Rafiq-AlMuslim.apk' : './Rafiq-AlMuslim.apk'; }
 
   function dismissedToday(name) {
     try {
@@ -76,14 +76,19 @@
     var b = $('rfqUpdBanner'); if (b) b.remove();
   }
 
+  function updateHint() {
+    var oldCert = APP_VERSION_CODE < 1596;
+    return '<div style="font-weight:400;font-size:.74rem;opacity:.9;margin-top:2px;line-height:1.5">قبل التثبيت اعمل نسخة احتياطية من الإعدادات (رمز QR).' + (oldCert ? ' نسختك الحالية بتوقيع قديم: امسح التطبيق ثم ثبّت النسخة الجديدة مرة واحدة (تحميلاتك على الويب تبقى).' : '') + '</div>';
+  }
+
   function showBanner(name) {
     var b = $('rfqUpdBanner');
-    if (b) { var t = b.querySelector('.rfq-upd-t'); if (t) t.textContent = 'يتوفر إصدار جديد ' + name; return; }
+    if (b) { var t = b.querySelector('.rfq-upd-t'); if (t) t.innerHTML = '<div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint(); return; }
     b = document.createElement('div');
     b.id = 'rfqUpdBanner';
     b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;z-index:13000;top:calc(8px + env(safe-area-inset-top,0px));inset-inline:10px;margin:auto;max-width:560px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;border:1px solid rgba(212,175,55,.6);background:linear-gradient(135deg,rgba(20,42,48,.98),rgba(15,23,42,.98));color:#fff8df;font:700 .86rem/1.5 Tajawal,Arial,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45)';
-    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0">يتوفر إصدار جديد ' + esc(name) + '</span>' +
+    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0"><div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + '</span>' +
       '<a class="rfq-upd-go" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" style="flex:none;text-decoration:none;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem">⬇️ تحميل الآن</a>' +
       '<button type="button" class="rfq-upd-x" aria-label="إغلاق" style="flex:none;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:30px;height:30px;font-size:1rem;cursor:pointer">×</button>';
     document.body.appendChild(b);
@@ -400,7 +405,7 @@
     try {
       new MutationObserver(function () { hookSettings(); }).observe(document.body, { childList: true, subtree: false });
     } catch (_) {}
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (_) {}
+    try { if (window.__rfqPersist) window.__rfqPersist(); } catch (_) {}
     setTimeout(function () { checkForUpdate(false); }, 4000);
     setInterval(function () { checkForUpdate(false); }, 6 * 60 * 60 * 1000);
     setInterval(maybeShowReminders, 45 * 1000);

@@ -141,7 +141,7 @@ function stepEp(dir){var arr=episodes();if(!arr.length)return;var idx=lastEp?arr
 function saveEp(x,btn){
   btn.disabled=true;btn.textContent='جارٍ الحفظ…';
   status('يتم تنزيل الحلقة'+(x.s?' ('+mb(x.s)+')':'')+' وحفظها على جهازك. لا تغلق الصفحة حتى يكتمل.');
-  var persist=Promise.resolve(false);try{if(navigator.storage&&navigator.storage.persist)persist=navigator.storage.persist()}catch(e){}
+  var persist=(window.__rfqPersist?window.__rfqPersist():Promise.resolve(false));
   Promise.resolve(persist).catch(function(){return false}).then(function(p){
     return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(blob){
       if(!blob.size)throw new Error('ملف فارغ');

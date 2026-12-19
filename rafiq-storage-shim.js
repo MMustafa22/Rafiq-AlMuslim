@@ -97,6 +97,13 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   window.addEventListener('pageshow', run);
+  window.__rfqPersist = function () {
+    try {
+      if (!(navigator.storage && navigator.storage.persist)) return Promise.resolve(false);
+      if (!window.__rfqPersistPromise) window.__rfqPersistPromise = navigator.storage.persist().catch(function () { return false; });
+      return window.__rfqPersistPromise;
+    } catch (e) { return Promise.resolve(false); }
+  };
   try {
     var pending = false;
     var mo = new MutationObserver(function (list) {

@@ -108,7 +108,7 @@
     if (bulk.run) return;
     if (!online()) { bulk.msg = 'لا يوجد إنترنت الآن. جرّب لما يرجع الاتصال.'; render(); return; }
     bulk = { run: true, cancel: false, f: f, done: 0, total: 0, fail: 0, msg: '' };
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try { if (window.__rfqPersist) window.__rfqPersist(); } catch (e) {}
     var have = (await scan())[f];
     var start = 1; try { if ($('readerView') && $('readerView').style.display !== 'none') start = Math.max(1, Math.min(TOTAL, currentPage)); } catch (e) {}
     var order = [];                                       /* نبدأ من صفحتك ثم نكمل للنهاية ثم نرجع للبداية */

@@ -198,7 +198,7 @@
     var btn = document.getElementById("rfqAdlGo"), stop = document.getElementById("rfqAdlStop"), del = document.getElementById("rfqAdlDel");
     btn.disabled = true; stop.disabled = false; del.disabled = true;
     setBar(0);
-    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (err) {}
+    try { if (window.__rfqPersist) await window.__rfqPersist(); } catch (err) {}
     var cache = await caches.open(CACHE);
     var done = 0, failed = 0;
     for (var i = 0; i < list.length; i++) {

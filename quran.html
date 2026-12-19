@@ -655,7 +655,7 @@ function dlTask(t,n){const isImg=t.indexOf("img")===0;let url;if(isImg)url=musha
 async function dlScan(){const out={};DL_TYPES.forEach(t=>{out[t]=new Set});try{const[a,b]=await Promise.all([caches.open(MUSHAF_CACHE).then(c=>c.keys()),caches.open(DATA_CACHE).then(c=>c.keys())]);[...a,...b].forEach(rq=>{const p=dlParse(rq.url);if(p&&out[p[0]])out[p[0]].add(p[1])})}catch(e){return null}return out}
 /* الكاش هو المرجع؛ السجل بيكشف لو المتصفح مسح حاجة من تحميلاتك */
 async function dlReconcile(){const sc=await dlScan();if(!sc)return null;const reg=dlRegLoad();let lost=0;DL_TYPES.forEach(t=>{reg[t].forEach(n=>{if(!sc[t].has(n))lost++});sc[t].forEach(n=>reg[t].add(n))});dlRegSave();return{sc,lost}}
-async function dlPersist(){try{if(navigator.storage&&navigator.storage.persist){if(navigator.storage.persisted&&await navigator.storage.persisted())return true;return await navigator.storage.persist()}}catch(e){}return false}
+async function dlPersist(){try{if(window.__rfqPersist)return await window.__rfqPersist()}catch(e){}return false}
 function _dlSleep(ms){return new Promise(r=>setTimeout(r,ms))}
 async function dlFetchImg(task,attempts){attempts=attempts||3;const cache=await caches.open(task.cacheName);
 try{const have=await cache.match(task.url);if(have&&(have.type==="opaque"||have.ok))return true}catch(e){}
@@ -1285,4 +1285,4 @@ T.forEach(function(t){document.addEventListener(t,function(ev){walk(ev,t)},true)
 })();
 </script>
 <script src="./rafiq-player-seek.js?v=2"></script>
-<script src="./rafiq-quran-home.js?v=12"></script><script src="./rafiq-quran-offline-audio.js?v=6"></script></body></html>
+<script src="./rafiq-quran-home.js?v=12"></script><script src="./rafiq-quran-offline-audio.js?v=7"></script></body></html>

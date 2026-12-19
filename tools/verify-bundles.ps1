@@ -55,32 +55,36 @@ if (-not $ok) { exit 1 }
 
 $apkZipEntries = Get-ZipHashes $apkZip
 $apkHash = (Get-FileHash $apkFile -Algorithm SHA256).Hash.ToLower()
-$entryName = "Rafiq-AlMuslim-$ver.apk"
+$entryName = 'Rafiq-AlMuslim.apk'
 if ($apkZipEntries.ContainsKey($entryName) -and $apkZipEntries[$entryName] -eq $apkHash) { Write-Host "PASS - APK inside apk.zip matches official APK hash" -ForegroundColor Green }
 else { Write-Host "FAIL - APK inside apk.zip differs" -ForegroundColor Red; $ok = $false }
 
 $ghEntries = Get-ZipHashes $ghZip
 if ($ghEntries.ContainsKey('Rafiq-AlMuslim.apk') -and $ghEntries['Rafiq-AlMuslim.apk'] -eq $apkHash) { Write-Host "PASS - APK inside github zip matches official APK hash" -ForegroundColor Green }
 else { Write-Host "FAIL - APK inside github zip differs" -ForegroundColor Red; $ok = $false }
+$cfEntries = Get-ZipHashes $cfZip
+$extraCf = @($cfEntries.Keys | Where-Object { $_ -match '\.md$|^RELEASE\.json$|^tests/|^tools/' })
+if ($extraCf.Count -eq 0) { Write-Host "PASS - cloudflare zip has no internal docs/tests/tools" -ForegroundColor Green }
+else { Write-Host "FAIL - cloudflare zip has internal files: $($extraCf -join ', ')" -ForegroundColor Red; $ok = $false }
 $ghWeb = @{}; foreach ($k in $ghEntries.Keys) { if ($k -notmatch '\.apk$') { $ghWeb[$k] = $ghEntries[$k] } }
 # dev/doc files are intentionally excluded from the cloudflare archive
-$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
-# cloudflare now also omits tests/ and tools/ (new exclusion); github keeps them
+$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^RELEASE-NOTES-KHAWATIR\.txt$|^RELEASE\.json$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
+# cloudflare omits tests/, tools/, docs (*.md) and RELEASE.json; github keeps docs
 $ghWebFiltered = @{}
-foreach ($k in $ghWeb.Keys) { if ($k -notmatch '^(tests/|tools/)') { $ghWebFiltered[$k] = $ghWeb[$k] } }
+foreach ($k in $ghWeb.Keys) { if ($k -notmatch '^(tests/|tools/)|\.md$|^RELEASE\.json$') { $ghWebFiltered[$k] = $ghWeb[$k] } }
 
 $cf = Get-ZipHashes $cfZip
 $full = Get-ZipHashes $fullZip ("^_stage-$([regex]::Escape($ver))/web-app/") "_stage-$ver/web-app/"
 $apk = Get-ZipHashes $apkFile '^assets/www/' 'assets/www/'
 
 # Dev/doc files that build.sh removes from the APK on purpose
-$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
+$devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^RELEASE-NOTES-KHAWATIR\.txt$|^RELEASE\.json$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
 $apkExpected = @{}
 foreach ($k in $cf.Keys) { if ($k -notmatch $devExclude) { $apkExpected[$k] = $cf[$k] } }
 
 $fullFiltered = @{}
-foreach ($k in $full.Keys) { if ($k -notmatch '^(tests/|tools/)') { $fullFiltered[$k] = $full[$k] } }
-if (-not (Compare-Maps 'cloudflare = full-source/web-app (without tests/tools)' $cf $fullFiltered)) { $ok = $false }
+foreach ($k in $full.Keys) { if ($k -notmatch '^(tests/|tools/)|\.md$|^RELEASE\.json$') { $fullFiltered[$k] = $full[$k] } }
+if (-not (Compare-Maps 'cloudflare = full-source/web-app (without tests/tools/docs)' $cf $fullFiltered)) { $ok = $false }
 $cfNoApk = @{}
 foreach ($k in $cf.Keys) { if ($k -notmatch '\.apk$') { $cfNoApk[$k] = $cf[$k] } }
 if (-not (Compare-Maps 'cloudflare = github (without APK/dev files)' $cfNoApk $ghWebFiltered)) { $ok = $false }

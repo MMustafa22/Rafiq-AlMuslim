@@ -56,7 +56,7 @@ function R(){return window.RafiqMuslim||{}}
 function toast(m){var e=document.createElement("div");e.className="rs-ok";e.textContent=m;document.body.appendChild(e);clearTimeout(okT);setTimeout(function(){e.remove()},1400)}
 function busy(b,t){if(!b||!b.classList)return;if(t){b.classList.add("busy");b._h=b.innerHTML;b.innerHTML='<span class="rs-ic">⏳</span><span class="rs-tt">'+t+"</span>"}else if(b._h){b.classList.remove("busy");b.innerHTML=b._h}}function fmt(v){v=Number(v)||0;return(v>0?"+":"")+v+" د"}
 var _swVer="";
-var RM_APP_VERSION="15.96"; /* ارفع هذا الرقم مع كل تحديث: 1.0.1 ثم 1.0.2 … وهكذا */
+var RM_APP_VERSION="15.97"; /* ارفع هذا الرقم مع كل تحديث: 1.0.1 ثم 1.0.2 … وهكذا */
 function _verText(){return "الإصدار: "+RM_APP_VERSION}
 function _refreshVer(){var e=document.getElementById("rsVer");if(e)e.textContent=_verText()}
 function _askSwVersion(){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({type:"CHECK_VERSION"})}catch(e){}_refreshVer()}
@@ -141,7 +141,7 @@ var lp="x";try{lp=(await navigator.permissions.query({name:"geolocation"})).stat
 var ps=false;try{ps=await navigator.storage.persisted()}catch(e){}row("💾 حماية التخزين",ps?true:null,ps?"محمي":"غير مضمون",ps?"":mb("persist","تفعيل"));
 row("🌐 الإنترنت",navigator.onLine,navigator.onLine?"متصل":"غير متصل");var st=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;row("📲 مثبّت كتطبيق",st?true:null,st?"نعم":"لا — ثبّته لحماية أفضل");el.innerHTML=rows.join("")},
 notifPerm:function(){Notification.requestPermission().then(function(){rafiqSettings.diag()})},
-persist:function(){navigator.storage.persist().then(function(){rafiqSettings.diag();toast("تم الطلب")})},
+persist:function(){(window.__rfqPersist?window.__rfqPersist():navigator.storage.persist()).then(function(){rafiqSettings.diag();toast("تم الطلب")})},
 update:function(){toast("⬆️ جارٍ البحث عن تحديث…");navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update()}).catch(function(){}).then(function(){setTimeout(function(){location.reload()},900)})},
 repair:function(){if(!confirm("هيتم مسح ذاكرة التطبيق المؤقتة وإعادة تحميله (تحميلات القرآن والتفسير وتلاوات الأذكار بتفضل زي ما هي). متأكد؟"))return;(window.caches?caches.keys():Promise.resolve([])).then(function(ks){return Promise.all(ks.filter(function(k){return !/^(quran-|rafiq-adhkar|rafiq-media-lazy|rfq-translations|rafiq-khawatir|rafiq-offline)/.test(k)}).map(function(k){return caches.delete(k)}))}).then(function(){return navigator.serviceWorker.getRegistrations()}).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).catch(function(){}).then(function(){location.reload()})},
 exportS:function(){try{var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("rm_notif_lock_")===0)continue;d[k]=localStorage.getItem(k)}var b=new Blob([JSON.stringify({app:"rafiq-almuslim",v:1,date:new Date().toISOString(),data:d})],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="rafiq-settings-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast("✅ تم حفظ النسخة الاحتياطية")}catch(e){alert("تعذّر حفظ الملف على هذا الجهاز")}},

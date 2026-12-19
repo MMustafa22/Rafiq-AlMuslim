@@ -22,5 +22,5 @@ window.rafiqHub={open:function(){if(!ov){var st=document.createElement("style");
 quran:function(){this.close();openQuranThen({type:"rm-download"})},
 athkar:function(){this.close();try{window.RFQ_OFFLINE.openPanel()}catch(e){alert("مدير تحميل الأذكار غير متاح الآن")}},
 save:async function(){var b=document.getElementById("hbSave");if(b){b.disabled=true;b.textContent="⏳ جارٍ الحفظ…"}for(var i=0;i<PAGES.length;i++){try{await fetch("./"+PAGES[i][1],{cache:"reload"})}catch(e){}}render()},
-persist:function(){navigator.storage.persist().then(render)}};
+persist:function(){(window.__rfqPersist?window.__rfqPersist():navigator.storage.persist()).then(render)}};
 })();

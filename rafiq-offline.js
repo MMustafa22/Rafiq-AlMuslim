@@ -138,7 +138,7 @@
     var tasks = [];
     rids.forEach(function (rid) { units().forEach(function (u) { if ((!o.only || o.only[u.id]) && unitSupported(rid, u) && !haveUnit(rid, u)) tasks.push({ rid: rid, u: u }); }); });
     if (!tasks.length) { toast("✓ كل ما اخترته محمّل بالفعل", false); return; }
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    try { if (window.__rfqPersist) window.__rfqPersist(); } catch (e) {}
     job = { active: true, tasks: tasks, total: tasks.length, done: 0, failed: [], ctl: new AbortController(), running: {}, rids: rids.slice(), conc: 3, bytes: 0 };
     emit(); runJob();
   };
@@ -344,7 +344,7 @@
     else if (a === "toggleall") { if (Object.keys(pick.off).length) pick.off = {}; else groups().forEach(function (g) { pick.off[g.id] = true; }); render(); }
     else if (a === "start") { pick.started = true; API.download(pick.rids, { only: selectedUnits() }); render(); }
     else if (a === "stop") API.stop();
-    else if (a === "persist") { try { navigator.storage.persist().then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
+    else if (a === "persist") { try { (window.__rfqPersist?window.__rfqPersist():navigator.storage.persist()).then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
     else if (a === "del") { if (confirm("حذف تحميلات هذا القارئ من الجهاز؟")) API.remove(r); }
     else if (a === "sel") { var i = reciters().findIndex(function (x) { return x.id === r; }); if (i > -1 && window.athMP_setReciter) { athMP_setReciter(i); setTimeout(render, 50); } }
     else if (a === "check") { t.disabled = true; t.textContent = "جارٍ الفحص…"; API.verifyLocal(true).then(function () { return API.readiness(); }).then(function (l) { _readyCache = l; render(); }); }

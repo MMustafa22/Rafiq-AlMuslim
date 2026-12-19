@@ -91,7 +91,7 @@ const swPath = path.join(APP, 'sw-rafiq.js');
 const sw = fs.existsSync(swPath) ? read(swPath) : '';
 const swVer = /const SW_VERSION="([^"]+)"/.exec(sw)?.[1] || '';
 const hash = /const VERSION_HASH="([^"]+)"/.exec(sw)?.[1] || '';
-check('SW_VERSION موجود', /^9\.\d+\.\d+$/.test(swVer), swVer);
+check('SW_VERSION يطابق versionName', swVer === name, swVer);
 check('VERSION_HASH يخص هذا الإصدار', hash.endsWith('-' + code), hash);
 function arr(src, key) {
   const i = src.indexOf('const ' + key + '=');
@@ -99,16 +99,11 @@ function arr(src, key) {
   const s = src.indexOf('[', i), e = src.indexOf('];', s);
   try { return JSON.parse(src.slice(s, e + 1)); } catch (_) { return null; }
 }
-const st = arr(sw, 'STATIC_FILES_RAW'), up = arr(sw, 'UPDATE_CHECK_FILES');
-check('قائمتا STATIC/UPDATE موجودتان', Array.isArray(st) && Array.isArray(up), `static=${st?.length} update=${up?.length}`);
-if (Array.isArray(st) && Array.isArray(up)) {
-  const map = new Map(st.map(x => [x.split('?')[0], x]));
-  const missing = up.filter(u => !map.has(u.split('?')[0]));
-  const effDiff = up.map(u => map.get(u.split('?')[0]) || u).filter((x, i) => x !== up[i]);
-  check('كل ملفات UPDATE_CHECK موجودة في STATIC', missing.length === 0, missing.slice(0, 5).join(', '));
-  check('إصدارات UPDATE_CHECK مطابقة لـ STATIC (قبل المطابقة التلقائية)', effDiff.length === 0, effDiff.slice(0, 5).join(', '));
-  check('rafiq-extras.js مُدرج في القائمتين', st.includes('./rafiq-extras.js?v=2') && up.includes('./rafiq-extras.js?v=2'));
-}
+const st = arr(sw, 'STATIC_FILES_RAW');
+check('قائمة STATIC موجودة', Array.isArray(st), `static=${st?.length}`);
+const extrasEntry = (st || []).find(x => x.startsWith('./rafiq-extras.js'));
+check('rafiq-extras.js مُدرج في STATIC', !!extrasEntry, extrasEntry || '');
+check('لا كود ميت لفحص التحديث في الـ SW', !sw.includes('startUpdateChecker') && !sw.includes('UPDATE_CHECK_FILES'));
 
 /* 3) rafiq-extras.js يطابق الإصدار */
 const extrasPath = path.join(APP, 'rafiq-extras.js');
@@ -119,7 +114,7 @@ if (fs.existsSync(extrasPath)) {
   check('rafiq-extras.js يطابق version.json', ev === name && ec === code, `${ec}/${ev}`);
 } else check('rafiq-extras.js موجود', false);
 const idxHtml = read(path.join(APP, 'index.html'));
-check('index.html يحمّل rafiq-extras.js', idxHtml.includes('./rafiq-extras.js?v=2'));
+check('index.html يحمّل rafiq-extras.js', !!extrasEntry && idxHtml.includes(extrasEntry));
 check('index.html يحمّل adhan محليًا (حساب بدون إنترنت)', idxHtml.includes('./adhan.umd.min.js'));
 
 /* ?v= consistency between index.html and STATIC_FILES_RAW */
@@ -166,6 +161,14 @@ if (!fs.existsSync(apkPath)) {
     check('zipalign -c -p 4', z.status === 0);
   }
 }
+
+/* 4.5) نظافة الملفات العامة والـ APK */
+check('RELEASE.json غير موجود في app/ (فقط في files/)', !fs.existsSync(path.join(APP, 'RELEASE.json')));
+const appApks = fs.readdirSync(APP).filter(f => f.endsWith('.apk'));
+check('نسخة APK واحدة فقط في app/ باسم ثابت', appApks.length === 1 && appApks[0] === 'Rafiq-AlMuslim.apk', appApks.join(', '));
+if (appApks.length === 1 && fs.existsSync(apkPath)) check('APK في app/ يطابق APK في files/', sha256(path.join(APP, appApks[0])) === sha256(apkPath));
+const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
+check('لا ملفات داخلية في حزمة Cloudflare', cfDocs.length === 0, cfDocs.join(', '));
 
 /* 5) RELEASE.json */
 const relPath = path.join(FILES, 'RELEASE.json');

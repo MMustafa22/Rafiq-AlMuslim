@@ -1,3 +1,17 @@
+# v15.97 — إصلاحات مراجعة شاملة
+- **كاش الـ SW مع ?v=:** مفتاح الكاش بقى يحتفظ بـ ?v= لملفات الواجهة (ويحذف الاستعلام فقط لصفحات التنقل index.html)، ومطابقة STATIC_FILES تتجاهل ?v=، فتتحدّث الملفات فعليًا عند تغيير الرقم.
+- **إزالة كود ميت:** حُذفت startUpdateChecker وUPDATE_CHECK_FILES و_checkForUpdate من الـ SW؛ فحص التحديث يعتمد على version.json.
+- **جسر RafiqNative:** كل الدوال (~30) تتحقق أن الصفحة الحالية داخل أصل التطبيق AssetServer.isAppUri قبل التنفيذ.
+- **خصوصية الموقع:** _ipLocate يسأل الخدمات بالتتابع ويتوقف عند أول نجاح بدل إرسال الـ IP لأربع خدمات معًا.
+- **نسخة APK واحدة:** Rafiq-AlMuslim.apk باسم ثابت في app/ (وروابط 15.95/15.96/15.97 تحوّل إليه)، وزر «تحميل الآن» يستخدم الرابط الثابت فلا ينزّل نسخة قديمة.
+- **RELEASE.json:** يُولَّد في files/ فقط، وغير موجود في الموقع العام أو الـ APK.
+- **تنظيف الحزم:** حزمة Cloudflare بلا README/CHANGES/CAPACITOR-IOS/RELEASE.json، والـ APK بلا RELEASE.json وRELEASE-NOTES-KHAWATIR.txt.
+- **إشعار قبل التحديث:** شريط الإصدار الجديد ينبّه لأخذ نسخة احتياطية (رمز QR) ولمن كان على توقيع قديم (قبل 15.96) بمسح التطبيق وتثبيت الجديد مرة واحدة. شهادة التوقيع النهائية هي 0AD274…9F24 ونسختها الاحتياطية في files/KEY-BACKUP.txt.
+- **bump-version:** سكربت .work/bump-version.mjs يرفع الرقم في version.json وAndroidManifest وSW وrafiq-extras وindex-part-08 وfiles/VERSION مرة واحدة. SW_VERSION بقى يساوي رقم الإصدار (15.97).
+- **أمان Java:** BootReceiver أصبح exported=false، حُذفت صلاحية ACCESS_WIFI_STATE غير المستخدمة وصلاحية USE_EXACT_ALARM، وكل catch الفارغة (~58) تسجّل Log.w.
+- **تخزين دائم:** دالة مشتركة window.__rfqPersist في rafiq-storage-shim.js بدل تكرار navigator.storage.persist في 11 ملفًا.
+- الإصدار 1597/15.97 · service worker 15.97 وكاش rm-v501-keep-1597.
+
 # v15.96 — حماية التحميلات من الحذف بعد التحديثات
 - **صفحات المصحف والتفسير:** تبقى في الكاش الدائم `quran-mushaf-v1` و`quran-data-v1` ولا تُحذف مع أي تحديث؛ الحذف فقط بطلب المستخدم من زر الحذف داخل صفحة القرآن.
 - **صوت الأذكار والتلاوات:** يبقى في الكاش `rafiq-adhkar-quran-v1` وتحسينات الصوت في `rafiq-adhkar-quran-voice-v1` — محمية من التنظيف ولا تُلمس عند التحديث.
