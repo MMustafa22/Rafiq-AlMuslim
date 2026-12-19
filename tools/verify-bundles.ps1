@@ -47,7 +47,7 @@ $cfZip = Join-Path $files "Rafiq-$ver-cloudflare.zip"
 $fullZip = Join-Path $files "Rafiq-$ver-full-source.zip"
 $ghZip = Join-Path $files "Rafiq-Al-Muslim-$ver-github-source.zip"
 $apkZip = Join-Path $files "Rafiq-AlMuslim-$ver-apk.zip"
-$apkFile = Join-Path $files "Rafiq-AlMuslim-$ver-cert9999.apk"
+$apkFile = Join-Path $files "Rafiq-AlMuslim-$ver.apk"
 foreach ($p in @($cfZip, $fullZip, $ghZip, $apkZip, $apkFile)) {
   if (-not (Test-Path $p)) { Write-Host "FAIL - missing: $(Split-Path $p -Leaf)" -ForegroundColor Red; $ok = $false }
 }
@@ -62,7 +62,7 @@ else { Write-Host "FAIL - APK inside apk.zip differs" -ForegroundColor Red; $ok 
 $ghEntries = Get-ZipHashes $ghZip
 if ($ghEntries.ContainsKey('Rafiq-AlMuslim.apk') -and $ghEntries['Rafiq-AlMuslim.apk'] -eq $apkHash) { Write-Host "PASS - APK inside github zip matches official APK hash" -ForegroundColor Green }
 else { Write-Host "FAIL - APK inside github zip differs" -ForegroundColor Red; $ok = $false }
-$ghWeb = @{}; foreach ($k in $ghEntries.Keys) { if ($k -ne 'Rafiq-AlMuslim.apk') { $ghWeb[$k] = $ghEntries[$k] } }
+$ghWeb = @{}; foreach ($k in $ghEntries.Keys) { if ($k -notmatch '\.apk$') { $ghWeb[$k] = $ghEntries[$k] } }
 # dev/doc files are intentionally excluded from the cloudflare archive
 $devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^_headers$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
 # cloudflare now also omits tests/ and tools/ (new exclusion); github keeps them

@@ -107,7 +107,7 @@ if (Array.isArray(st) && Array.isArray(up)) {
   const effDiff = up.map(u => map.get(u.split('?')[0]) || u).filter((x, i) => x !== up[i]);
   check('كل ملفات UPDATE_CHECK موجودة في STATIC', missing.length === 0, missing.slice(0, 5).join(', '));
   check('إصدارات UPDATE_CHECK مطابقة لـ STATIC (قبل المطابقة التلقائية)', effDiff.length === 0, effDiff.slice(0, 5).join(', '));
-  check('rafiq-extras.js مُدرج في القائمتين', st.includes('./rafiq-extras.js?v=1') && up.includes('./rafiq-extras.js?v=1'));
+  check('rafiq-extras.js مُدرج في القائمتين', st.includes('./rafiq-extras.js?v=2') && up.includes('./rafiq-extras.js?v=2'));
 }
 
 /* 3) rafiq-extras.js يطابق الإصدار */
@@ -119,7 +119,7 @@ if (fs.existsSync(extrasPath)) {
   check('rafiq-extras.js يطابق version.json', ev === name && ec === code, `${ec}/${ev}`);
 } else check('rafiq-extras.js موجود', false);
 const idxHtml = read(path.join(APP, 'index.html'));
-check('index.html يحمّل rafiq-extras.js', idxHtml.includes('./rafiq-extras.js?v=1'));
+check('index.html يحمّل rafiq-extras.js', idxHtml.includes('./rafiq-extras.js?v=2'));
 check('index.html يحمّل adhan محليًا (حساب بدون إنترنت)', idxHtml.includes('./adhan.umd.min.js'));
 
 /* ?v= consistency between index.html and STATIC_FILES_RAW */
@@ -136,7 +136,7 @@ check('?v= consistency index.html vs STATIC', vvMismatches.length === 0, vvMisma
 
 /* 4) فحوص APK */
 const argApk = process.argv[2] ? path.resolve(process.argv[2]) : '';
-const apkPath = argApk || path.join(FILES, `Rafiq-AlMuslim-${name}-cert9999.apk`);
+const apkPath = argApk || path.join(FILES, `Rafiq-AlMuslim-${name}.apk`);
 if (!fs.existsSync(apkPath)) {
   check('ملف APK موجود', false, apkPath);
 } else {
