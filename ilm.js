@@ -539,6 +539,6 @@
     if (window.parent && window.parent !== window) {
       try { window.parent.postMessage({ type: 'rafiq:open', app: 'qasas' }, '*'); return; } catch (e) {}
     }
-    location.href = 'qasas.html';
+    location.href = 'qasas.html?v=2';
   });
 })();

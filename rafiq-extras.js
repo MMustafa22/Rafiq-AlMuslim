@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '15.98';
-  var APP_VERSION_CODE = 1598;
+  var APP_VERSION = '15.99';
+  var APP_VERSION_CODE = 1599;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -63,7 +63,7 @@
   var updateState = { checking: false, ok: null, hasUpdate: false, remoteName: '', error: '', at: 0 };
 
   function isApkShell() { try { return location.hostname.indexOf('appassets') >= 0; } catch (_) { return false; } }
-  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/Rafiq-AlMuslim.apk' : './Rafiq-AlMuslim.apk'; }
+  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/download.html' : './download.html'; }
 
   function dismissedToday(name) {
     try {

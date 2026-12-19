@@ -117,17 +117,49 @@ const idxHtml = read(path.join(APP, 'index.html'));
 check('index.html يحمّل rafiq-extras.js', !!extrasEntry && idxHtml.includes(extrasEntry));
 check('index.html يحمّل adhan محليًا (حساب بدون إنترنت)', idxHtml.includes('./adhan.umd.min.js'));
 
-/* ?v= consistency between index.html and STATIC_FILES_RAW */
-const idxVerMap = new Map();
-for (const m of idxHtml.matchAll(/(?:src|href)=["']\.\/([^"']+?)\?v=([^"']+)["']/g)) idxVerMap.set(m[1], m[2]);
-const swVerMap = new Map(st.map(x => { const [p, q] = String(x).split('?'); const name = p.replace(/^\.\//, ''); const qv = q ? q.split('=').slice(1).join('=') : ''; return [name, qv]; }));
-const vvMismatches = [];
-for (const [name, swQ] of swVerMap) {
-  if (!idxVerMap.has(name)) continue;
-  const idxQ = idxVerMap.get(name);
-  if (swQ && (!idxQ || swQ !== idxQ)) vvMismatches.push(name + ': sw=' + swQ + ' index=' + (idxQ || '(none)'));
+/* ?v= consistency: كل رابط ?v= في HTML/JS/CSS لازم يطابق STATIC_FILES_RAW حرفيًا، ونسخة واحدة لكل ملف */
+const swRawList = (st || []).map(x => String(x));
+const swRawSet = new Set(swRawList);
+const swByPath = new Map();
+const dupSw = [];
+for (const x of swRawList) {
+  const [p, q] = x.split('?');
+  const key = p.replace(/^\.\//, '');
+  if (swByPath.has(key)) dupSw.push(key);
+  swByPath.set(key, q || '');
 }
-check('?v= consistency index.html vs STATIC', vvMismatches.length === 0, vvMismatches.slice(0, 5).join(', '));
+const vRefFiles = fs.readdirSync(APP).filter(f => /\.(html|js|css)$/.test(f) && f !== 'sw-rafiq.js');
+const vRefRe = /(?<![A-Za-z0-9_./:-])(?:\.\/)?((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:js|css|json|png|jpe?g|svg|html|woff2?))\?v=([A-Za-z0-9_.-]+)/g;
+const refVersions = new Map();
+for (const f of vRefFiles) {
+  const text = read(path.join(APP, f));
+  let m; vRefRe.lastIndex = 0;
+  while ((m = vRefRe.exec(text))) {
+    if (!refVersions.has(m[1])) refVersions.set(m[1], new Set());
+    refVersions.get(m[1]).add(m[2]);
+  }
+}
+const vConflicts = [], vMissing = [];
+for (const [f, vers] of refVersions) {
+  if (vers.size > 1) vConflicts.push(f + ' ?v=' + [...vers].join(' / '));
+  const v = [...vers][0];
+  if (!swRawSet.has('./' + f + '?v=' + v)) {
+    const swq = swByPath.has(f) ? (swByPath.get(f) || 'بدون ?v=') : 'غير موجود';
+    vMissing.push(f + '?v=' + v + ' (SW: ' + swq + ')');
+  }
+}
+check('?v= موحّد لكل ملف (لا تعارض بين الصفحات والسكربتات)', vConflicts.length === 0, vConflicts.slice(0, 5).join(', '));
+check('كل روابط ?v= موجودة حرفيًا في STATIC_FILES_RAW', vMissing.length === 0, vMissing.slice(0, 6).join(', '));
+check('STATIC_FILES_RAW بلا مسارات مكررة', dupSw.length === 0, dupSw.slice(0, 5).join(', '));
+const plainHtmlRefs = [];
+for (const f of vRefFiles.filter(x => x.endsWith('.html'))) {
+  const text = read(path.join(APP, f));
+  for (const m of text.matchAll(/(?:src|href)=["']\.?\/([^"'?]+\.(?:js|css|html))["']/g)) {
+    const key = m[1];
+    if (swByPath.has(key) && swByPath.get(key)) plainHtmlRefs.push(f + ' → ' + key + ' (SW: ?' + swByPath.get(key) + ')');
+  }
+}
+check('لا روابط HTML بدون ?v= لملفات الـ SW تستخدم ?v=', plainHtmlRefs.length === 0, plainHtmlRefs.slice(0, 5).join(', '));
 
 /* 4) فحوص APK */
 const argApk = process.argv[2] ? path.resolve(process.argv[2]) : '';

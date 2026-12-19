@@ -1,3 +1,13 @@
+# v15.99 — إصلاحات مراجعة 15.98
+- **توحيد `?v=` مع `STATIC_FILES_RAW`:** نسخة واحدة لكل ملف في كل المراجع، وتطابق حرفي مع روابط الـ precache: `rafiq-skin.js?v=17` (وكان `asbab.html` على 4)، `rafiq-skin.css?v=23`، `rafiq-v13.js?v=9`، `quran-i18n.js?v=5`، `rafiq-3d.css?v=1`، `books-link.js?v=4`، `rafiq-mobile-polish.js?v=3`، `quran-resume-guard.js?v=8` (وكان 7 في الرئيسية)، `rafiq-reading.js?v=20261107-contest-overlay`، `rafiq-tarbeya.js?v=10` (وكان 9 في `rafiq-lazy-sections.js`)، `rafiq-ibtihalat.js?v=5` (وكان 4)، `rafiq-tv.js?v=3` (وكان 1 في quran.html)، `data/quran-pages.js?v=3` (في quran.html وtilawa.html)، `data/tafsir-muyassar.js?v=1` و`data/tafsir-saadi.js?v=1`، `qasas.html?v=2` (وكان `ilm.js` يفتحه بدون `?v=`)، `sahaba.html?v=20260927-102-stories` (وكانت الرئيسية ومدير التحميل يفتحانه بدون `?v=`).
+- **رفع `?v=` للملفات المعدّلة:** `rafiq-lazy-sections.js` 2→3، `rafiq-extras.js` 4→5، `index-part-08.js` 17→18.
+- **فحص `preflight`:** يتحقق من توحيد `?v=` لكل ملف، وتطابق كل رابط `?v=` في HTML/JS/CSS مع `STATIC_FILES_RAW` حرفيًا، وعدم تكرار المسارات في القائمة، وعدم وجود روابط HTML بدون `?v=` لملفات الـ SW تستخدم `?v=`.
+- **تحذير التوقيع القديم:** صفحة تحميل جديدة `download.html` (التحذير أول صفحة + زر APK مباشر + ملاحظة الخصوصية)، ورابط التحميل في الإعدادات وشريط التحديث يفتحها، وأول سطر في `README.md`، مع `warning` في `files/RELEASE.json`.
+- **`bump-version.mjs`:** يوضّح أنه لا يغيّر `?v=` وأن `preflight` يفرض المزامنة؛ `tools/README.md` يوضّح اعتماد `preflight` و`bump-version` على هيكل المشروع (`app/` و`files/` و`.work/`) وAndroid build-tools.
+- **ملاحظة Google Play:** `USE_EXACT_ALARM` و`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` مناسبان للتوزيع المباشر؛ عند النشر على Google Play قد يحتاجان إقرارًا/تصريحًا.
+- **سياسة الخصوصية:** أُضيف ملخص في README (وفي `download.html`): تحديد الموقع بالـ IP يستخدم ipwho.is أولًا ثم الخدمات التالية بالتسلسل عند الفشل، وأول نتيجة ناجحة فقط، مع بديل المنطقة الزمنية عند عدم الدقة.
+- الإصدار 1599/15.99 · service worker 15.99 وكاش rm-v502-keep-1599.
+
 # v15.98 — إصلاحات تكميلية لمراجعة 15.97
 - **تحذير المستخدمين القدماء:** حُذف شرط `oldCert` الميت من `rafiq-extras.js` الذي كان لا يظهر أبدًا. التحذير أصبح ظاهرًا دائمًا في شريط الإصدار الجديد، وفي قسم «📲 التطبيق والتحميل» بالإعدادات (مع رابط تحميل مباشر للـ APK)، وفي `version.json.notes`: من كان على نسخة أقدم من 15.96 (توقيع قديم) يمسح التطبيق ثم يثبّت النسخة الجديدة مرة واحدة — تحميلات الويب تبقى.
 - **تحديد الموقع بالـ IP:** حُذفت الكتلة الميتة (تصويت الخدمات) من `_ipLocate` وأصبح المسار تسلسليًا صريحًا: أول خدمة تنجح تُستخدم، وإن فشلت كلها يُستخدم بديل المنطقة الزمنية ثم `null`.

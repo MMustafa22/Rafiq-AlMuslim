@@ -3,7 +3,8 @@
    الاستخدام: node tools/bump-version.mjs <versionName> [versionCode]
    مثال: node tools/bump-version.mjs 15.98   → 1598
    يحدّث: app/version.json · files/VERSION · AndroidManifest.xml في آخر _stage (ويسمّي المجلد _stage-<ver>)
-          app/sw-rafiq.js (SW_VERSION + VERSION_HASH) · app/rafiq-extras.js · app/index-part-08.js · app/_redirects */
+          app/sw-rafiq.js (SW_VERSION + VERSION_HASH) · app/rafiq-extras.js · app/index-part-08.js · app/_redirects
+   لا يغيّر أرقام ?v=؛ ارفع ?v= لأي ملف عدّلته في مراجعه وفي STATIC_FILES_RAW (يفحصه preflight). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
