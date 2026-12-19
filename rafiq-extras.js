@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '15.97';
-  var APP_VERSION_CODE = 1597;
+  var APP_VERSION = '15.98';
+  var APP_VERSION_CODE = 1598;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -77,8 +77,7 @@
   }
 
   function updateHint() {
-    var oldCert = APP_VERSION_CODE < 1596;
-    return '<div style="font-weight:400;font-size:.74rem;opacity:.9;margin-top:2px;line-height:1.5">قبل التثبيت اعمل نسخة احتياطية من الإعدادات (رمز QR).' + (oldCert ? ' نسختك الحالية بتوقيع قديم: امسح التطبيق ثم ثبّت النسخة الجديدة مرة واحدة (تحميلاتك على الويب تبقى).' : '') + '</div>';
+    return '<div style="font-weight:400;font-size:.74rem;opacity:.9;margin-top:2px;line-height:1.5">قبل التثبيت اعمل نسخة احتياطية من الإعدادات (رمز QR). لو نسختك أقدم من 15.96 وظهر خطأ «لم يتم تثبيت التطبيق»: امسح التطبيق ثم ثبّت النسخة الجديدة مرة واحدة (تحميلاتك على الويب تبقى).</div>';
   }
 
   function showBanner(name) {

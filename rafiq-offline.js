@@ -344,7 +344,7 @@
     else if (a === "toggleall") { if (Object.keys(pick.off).length) pick.off = {}; else groups().forEach(function (g) { pick.off[g.id] = true; }); render(); }
     else if (a === "start") { pick.started = true; API.download(pick.rids, { only: selectedUnits() }); render(); }
     else if (a === "stop") API.stop();
-    else if (a === "persist") { try { (window.__rfqPersist?window.__rfqPersist():navigator.storage.persist()).then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
+    else if (a === "persist") { try { (window.__rfqPersist?window.__rfqPersist():Promise.resolve(false)).then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
     else if (a === "del") { if (confirm("حذف تحميلات هذا القارئ من الجهاز؟")) API.remove(r); }
     else if (a === "sel") { var i = reciters().findIndex(function (x) { return x.id === r; }); if (i > -1 && window.athMP_setReciter) { athMP_setReciter(i); setTimeout(render, 50); } }
     else if (a === "check") { t.disabled = true; t.textContent = "جارٍ الفحص…"; API.verifyLocal(true).then(function () { return API.readiness(); }).then(function (l) { _readyCache = l; render(); }); }

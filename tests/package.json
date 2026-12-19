@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test:longpause": "node test-longpause-shared.mjs",
+    "test:offline": "node test-offline.mjs",
     "test:update-keeps-downloads": "node test-update-keeps-downloads.mjs"
   },
   "devDependencies": {

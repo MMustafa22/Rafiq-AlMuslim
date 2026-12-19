@@ -167,7 +167,7 @@ check('RELEASE.json غير موجود في app/ (فقط في files/)', !fs.exist
 const appApks = fs.readdirSync(APP).filter(f => f.endsWith('.apk'));
 check('نسخة APK واحدة فقط في app/ باسم ثابت', appApks.length === 1 && appApks[0] === 'Rafiq-AlMuslim.apk', appApks.join(', '));
 if (appApks.length === 1 && fs.existsSync(apkPath)) check('APK في app/ يطابق APK في files/', sha256(path.join(APP, appApks[0])) === sha256(apkPath));
-const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
+const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json', 'RELEASE-NOTES-KHAWATIR.txt'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
 check('لا ملفات داخلية في حزمة Cloudflare', cfDocs.length === 0, cfDocs.join(', '));
 
 /* 5) RELEASE.json */
