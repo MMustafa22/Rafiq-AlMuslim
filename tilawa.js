@@ -23,7 +23,7 @@
 
   var st = {
     s: 0, a: 1, mode: '5', hidden: false, listening: false, one: null,
-    manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0, lastPartial: ''
+    manualStop: false, selfMode: !CAN_VOICE, marked: {}, rec: null, finalText: '', chunks: [], restarts: 0, startFails: 0, lastPartial: ''
   };
 
   function toast(msg) {
@@ -440,6 +440,7 @@
   function startNative() {
     st.manualStop = false;
     st.restarts = 0;
+    st.startFails = 0;
     st.finalText = '';
     st.chunks = [];
     st.listening = true;
@@ -469,12 +470,13 @@
     if (!d || !st.listening) return;
     if (d.ev === 'partial') {
       var pt = String(d.text || '').trim();
-      if (pt) st.lastPartial = pt;
+      if (pt) { st.lastPartial = pt; st.startFails = 0; }
       $('swLive').textContent = (st.finalText + ' ' + pt).trim().slice(-180);
       return;
     }
     if (d.ev === 'result') {
       st.restarts = 0;
+      st.startFails = 0;
       var t = String(d.text || '').trim();
       var alts = [];
       if (Array.isArray(d.alts)) alts = d.alts.map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 3);
@@ -497,18 +499,30 @@
     if (d.ev === 'error') {
       var e = d.error || '';
       /* السكوت أو انشغال المحرك مش نهاية: نعيد السماع فورًا من غير ما نقفل الجلسة */
-      if (e === 'no-speech' || e === 'busy' || e === 'start-failed' || e === 'error' || e === 'client') {
+      if (e === 'no-speech' || e === 'busy' || e === 'start-failed' || e === 'client') {
         st.restarts++;
         if (e === 'no-speech' && st.lastPartial && st.lastPartial.trim()) { st.chunks.push([st.lastPartial.trim()]); st.finalText = (st.finalText + ' ' + st.lastPartial.trim()).trim(); st.lastPartial = ''; }
         if (st.restarts === 1 && e === 'no-speech') toast('أنا سامعك — اقرأ بصوت أوضح شوية');
-        /* أندرويد يعيد التشغيل بنفسه في no-speech/busy/error؛ نبدأ جلسة جديدة فقط لو المحرّك فشل في البدء */
-        if (e === 'start-failed') nativeRestart(250);
+        /* لو المحرك فشل في البدء أكثر من 5 مرات، اقفل الجلسة بدل إعادة المحاولة للأبد */
+        if (e === 'start-failed') {
+          st.startFails++;
+          if (st.startFails > 5) {
+            resetMicUI();
+            if ($('swListen')) $('swListen').textContent = 'تعذّر تشغيل الميكروفون — جرّب مرة أخرى.';
+            toast('تعذّر تشغيل الميكروفون');
+            return;
+          }
+          nativeRestart(250);
+        }
         return;
       }
       /* لو المحرك سمع كلام قبل خطأ غير قابل للإصلاح، نحسب النتيجة بالمسموع */
-      if (st.finalText.trim()) { finishListen(); return; }
+      if (st.finalText.trim() || (st.lastPartial && st.lastPartial.trim())) { finishListen(); return; }
+      /* أي خطأ آخر (error / not-allowed / network / audio-capture / unavailable) يقفل الجلسة ويظهر السبب */
       resetMicUI();
-      toast(e === 'not-allowed' ? 'لم تسمح بالوصول للميكروفون من إعدادات التطبيق'
+      if ($('swListen')) $('swListen').textContent = 'تعذّر السمع — جرّب مرة أخرى.';
+      toast(e === 'error' ? 'تعذّر السمع — جرّب مرة أخرى'
+        : e === 'not-allowed' ? 'لم تسمح بالوصول للميكروفون من إعدادات التطبيق'
         : e === 'network' ? 'التعرف على الصوت يحتاج إنترنت — تحقق من الاتصال'
         : e === 'audio-capture' ? 'لا يوجد ميكروفون متاح'
         : e === 'unavailable' ? 'محرّك التعرف على الصوت غير متاح على الجهاز'
@@ -540,6 +554,7 @@
     if (!SR || st.listening) return;
     st.manualStop = false;
     st.restarts = 0;
+    st.startFails = 0;
     var rec = new SR();
     st.rec = rec;
     rec.lang = 'ar-SA';
@@ -611,6 +626,8 @@
   }
   function resetMicUI() {
     st.listening = false;
+    if (_nrTimer) { clearTimeout(_nrTimer); _nrTimer = 0; }
+    if (_stopTimer) { clearTimeout(_stopTimer); _stopTimer = 0; }
     stopMeter();
     var mic = $('swMic');
     if (!mic) return;

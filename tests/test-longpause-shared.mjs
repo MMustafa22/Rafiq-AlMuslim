@@ -2,9 +2,12 @@
 // السيناريو:
 //  1) فتح سورة النساء من الفهرس بالتشغيل الفعلي (صوت حقيقي يتقدم).
 //  2) الصوت يعدّي آية 175 ويكمل بالتشغيل لحد آخر آية 176 (4:176) على الصفحة المشتركة 106.
-//  3) إيقاف مؤقت من زر الإيقاف، ثم وقفة طويلة (21 ثانية).
+//  3) إيقاف مؤقت من زر الإيقاف، ثم وقفة طويلة (5 دقائق افتراضيًا عبر LONG_PAUSE_MS=300000).
 //  4) الاستكمال من غير إعادة فتح الصفحة: مرة من زر التشغيل، ومرة من «استكمال من آخر آية مسموعة».
 //  5) التأكد إن السورة فضلت النساء (4) والصفحة 106، وإن صوت المائدة (005.mp3) ما اتطلبش.
+//  6) حالة ملف مدته المعلنة أطول من الفعلية: سورة الفاتحة (001.mp3) بياناتها الفعلية 3 ثواني
+//     والاختبار يعلن مدتها 300 ثانية (duration=300)؛ بعد محاولتين failover على نفس الموضع
+//     يكمّل للسورة التالية (002) بدون دورة لا نهائية.
 //
 // التشغيل: راجع tests/README.md
 import http from 'node:http';
@@ -18,7 +21,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(process.env.RFQ_APP_DIR || path.join(__dirname, '..'));
 const PORT = Number(process.env.RFQ_TEST_PORT || 8899);
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const LONG_PAUSE_MS = Number(process.env.LONG_PAUSE_MS || 21000);
+const LONG_PAUSE_MS = Number(process.env.LONG_PAUSE_MS || 300000);
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.mp3': 'audio/mpeg', '.webp': 'image/webp' };
 
@@ -37,6 +40,9 @@ function makeWav(seconds = 300, rate = 8000) {
   return buf;
 }
 const WAV = makeWav(300);
+// سورة الفاتحة (001.mp3): ملف قصير فعليًا (3 ثواني) والمتصفح يعلن مدته 300 ثانية (مدة معلنة أطول من الفعلية)
+// نحاكي إعلان المدة الأطول بمطابقة خاصية duration على عنصر الصوت في الاختبار قبل انتهاء التشغيل
+const TRUNC_WAV = makeWav(3);
 
 const server = http.createServer((req, res) => {
   try {
@@ -67,7 +73,7 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=420,860']
 });
 
-const out = { steps: [], errors: [], audioRequests: [], pass: false, fail: [] };
+const out = { steps: [], errors: [], audioRequests: [], truncRequests: [], pass: false, fail: [] };
 function check(cond, msg) { if (!cond) out.fail.push(msg); return !!cond; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -86,21 +92,25 @@ try {
     if (url.startsWith(`http://127.0.0.1:${PORT}/`)) { req.continue(); return; }
     if (/\.mp3(\?|$)/i.test(url) || /mp3quran|everyayah|islamic\.network/i.test(url)) {
       if (/\.mp3(\?|$)/i.test(url) && !/api\/v3\/ayat_timing/i.test(url)) {
-        out.audioRequests.push(url);
+        let pathname = '';
+        try { pathname = new URL(url).pathname; } catch (e) {}
+        const isTrunc = /\/0*1\.mp3$/.test(pathname);
+        if (isTrunc) out.truncRequests.push(url); else out.audioRequests.push(url);
+        const body0 = isTrunc ? TRUNC_WAV : WAV;
         const range = req.headers()['range'];
-        let start = 0, end = WAV.length - 1, status = 200;
+        let start = 0, end = body0.length - 1, status = 200;
         const headers = { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
         if (range) {
           const m = /bytes=(\d*)-(\d*)/.exec(range);
           if (m) {
             start = m[1] ? parseInt(m[1], 10) : 0;
-            end = m[2] ? Math.min(parseInt(m[2], 10), WAV.length - 1) : WAV.length - 1;
-            if (isNaN(start) || start >= WAV.length) { req.respond({ status: 416, headers: { 'Content-Range': `bytes */${WAV.length}` } }); return; }
+            end = m[2] ? Math.min(parseInt(m[2], 10), body0.length - 1) : body0.length - 1;
+            if (isNaN(start) || start >= body0.length) { req.respond({ status: 416, headers: { 'Content-Range': `bytes */${body0.length}` } }); return; }
             status = 206;
-            headers['Content-Range'] = `bytes ${start}-${end}/${WAV.length}`;
+            headers['Content-Range'] = `bytes ${start}-${end}/${body0.length}`;
           }
         }
-        const body = WAV.subarray(start, end + 1);
+        const body = body0.subarray(start, end + 1);
         headers['Content-Length'] = String(body.length);
         req.respond({ status, headers, body }).catch(() => {});
         return;
@@ -194,9 +204,9 @@ try {
   check(sPause.resume && sPause.resume.ayah === 176 && sPause.resume.ayahGlobal === 669, 'الحالة المحفوظة لازم آية 176/669: ' + JSON.stringify(sPause.resume));
   check(sPause.dataSurah === '4' && sPause.currentPage === 106 && String(sPause.title).includes('النساء'), 'بعد الإيقاف: الصفحة 106 والسورة النساء');
 
-  // 5) وقفة طويلة 21 ثانية
+  // 5) وقفة طويلة (5 دقائق افتراضيًا)
   await sleep(LONG_PAUSE_MS);
-  const sLong = await snap('after-long-pause-21s');
+  const sLong = await snap('after-long-pause');
   check(sLong.paused === true, 'لازم يفضل متوقف أثناء الوقفة الطويلة');
   check(sLong.resume && sLong.resume.surah === 4 && sLong.resume.ayah === 176 && sLong.resume.ayahGlobal === 669, 'الحالة بعد الوقفة الطويلة لازم سورة 4 آية 176');
   check(sLong.currentPage === 106 && sLong.dataSurah === '4' && String(sLong.title).includes('النساء'), 'بعد الوقفة الطويلة: صفحة 106 وسورة النساء');
@@ -242,6 +252,37 @@ try {
   const sPause3 = await snap('paused-after-resumeB');
   check(sPause3.resume && sPause3.resume.surah === 4 && sPause3.resume.ayahGlobal === 669, 'الحالة المحفوظة بعد rfqResumeAudio لازم سورة 4 آية 176: ' + JSON.stringify(sPause3.resume));
 
+  // 8) ملف مدته المعلنة أطول من الفعلية: سورة الفاتحة (001.mp3) بياناتها الفعلية 3 ثواني ونعلن مدتها 300 ثانية
+  //    المفروض بعد محاولتين failover على نفس الموضع ما يفضلش يعيد للأبد، وينتقل للسورة التالية (البقرة 002)
+  const truncBefore = out.truncRequests.length;
+  await page.evaluate(() => { window.backToIndex(); });
+  await sleep(400);
+  await page.click('#surah-card-1');
+  await page.waitForFunction(() => {
+    const ap = document.getElementById('quranAudioPlayer');
+    return ap && /\/0*1\.mp3(\?|$)/.test(ap.src) && ap.getAttribute('data-surah') === '1' && !ap.paused;
+  }, { timeout: 15000, polling: 60 });
+  /* نجعل المدة المعلنة 300 ثانية بينما بيانات الملف الفعلية 3 ثواني فقط */
+  await page.evaluate(() => {
+    const ap = document.getElementById('quranAudioPlayer');
+    try { Object.defineProperty(ap, 'duration', { get: () => 300, configurable: true }); } catch (e) {}
+  });
+  await sleep(300);
+  await snap('truncated-start-001');
+  await page.waitForFunction(() => {
+    const ap = document.getElementById('quranAudioPlayer');
+    return ap && ap.getAttribute('data-surah') === '2' && /\/0*2\.mp3(\?|$)/.test(ap.src);
+  }, { timeout: 40000, polling: 100 });
+  await sleep(400);
+  const sTrunc = await snap('truncated-advanced-to-002');
+  check(sTrunc.dataSurah === '2', 'بعد الملف ذي المدة الأطول من الفعلية لازم ينتقل للسورة 2: ' + sTrunc.dataSurah);
+  check(sTrunc.currentPage === 2, 'صفحة البقرة بعد الانتقال لازم تكون 2: ' + sTrunc.currentPage);
+  const truncTries = out.truncRequests.length - truncBefore;
+  check(truncTries >= 2, 'المفروض يحاول failover على الأقل مرة على نفس الموضع قبل الانتقال: ' + truncTries);
+  check(truncTries <= 8, 'عدد محاولات الملف المقطوع لازم يكون محدود: ' + truncTries);
+  await page.click('#mpPlayPause').catch(() => {});
+  await sleep(300);
+
   check(!out.audioRequests.some(u => /\/005\.mp3/.test(u)), 'لا يجب طلب ملف صوت سورة المائدة نهائيًا: ' + out.audioRequests.join(', '));
 } catch (e) {
   out.fail.push('exception: ' + (e && e.stack || e));
@@ -252,8 +293,8 @@ try {
   try { fs.rmSync(userDir, { recursive: true, force: true }); } catch (e) {}
 }
 
-console.log('RESULT ' + JSON.stringify({ pass: out.pass, fail: out.fail, errors: out.errors.slice(0, 10), audioRequests: out.audioRequests }, null, 1));
+console.log('RESULT ' + JSON.stringify({ pass: out.pass, fail: out.fail, errors: out.errors.slice(0, 10), audioRequests: out.audioRequests, truncRequests: out.truncRequests }, null, 1));
 for (const s of out.steps) {
-  console.log('STEP ' + s.label + ' ' + JSON.stringify({ paused: s.paused, dataSurah: s.dataSurah, currentPage: s.currentPage, title: s.title, lastGlobal: s.lastGlobal, badge: s.badge, resume: s.resume, t: s.currentTime && Math.round(s.currentTime * 10) / 10 }));
+  console.log('STEP ' + s.label + ' ' + JSON.stringify({ paused: s.paused, dataSurah: s.dataSurah, currentPage: s.currentPage, title: s.title, lastGlobal: s.lastGlobal, badge: s.badge, resume: s.resume, t: s.currentTime && Math.round(s.currentTime * 10) / 10, dur: s.duration && Math.round(s.duration * 10) / 10 }));
 }
 process.exit(out.pass ? 0 : 1);
