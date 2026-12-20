@@ -1,3 +1,10 @@
+# v16.05 — تذكير الفائتة مع التطبيق مغلق على أندرويد + إصلاح الجسر الأصلي
+- **تطبيق أندرويد — شيم الجدولة (assets/native/shim.js):** أُضيفت وظيفة missed في buildJobs عند missedCheckHour (0–23، افتراضي 23) بشرط missedReminderEnabled !== false، بنفس نص خدمة الويب وبنفس فلتر ساعات الهدوء؛ كانت غائبة عن الجدولة الأصلية فلم يكن تذكير الفائتة يوصل والتطبيق مغلق.
+- **تطبيق أندرويد — الجسر الأصلي (MainActivity.java):** isTrustedPage لم يعد ينادي webView.getUrl() من خيط JavaBridge (WebView الحديثة ترمي استثناء «A WebView method was called on thread 'JavaBridge'» فيُرفض كل نداء أصلي عند بدء التشغيل)؛ يعتمد الآن على currentPageUrl الذي يُحدَّث في الخيط الرئيسي فقط.
+- **تشخيص:** NativeBridge.scheduleNotifications وNotifier.arm يسجّلان عدد الوظائف المجدولة وأي فشل في alarm عند الحاجة.
+- **روابط التحميل:** _redirects يتضمن الآن /Rafiq-Al-Muslim-<version>.apk (بالشرطة) → /Rafiq-AlMuslim.apk 302 لكل الإصدارات 15.95–16.05، وbump-version.mjs يضيف الصيغتين معًا.
+- الإصدار 1605/16.05 · service worker 16.05 وكاش rm-v503-keep-1605.
+
 # v16.04 — تذكير الفائتة يعمل والتطبيق مغلق
 - **خدمة الخلفية (`sw-rafiq.js`):** أُضيفت وظيفة `missed` في جدول التنبيهات المجدولة (`TimestampTrigger`) عند `settings.missedCheckHour` (افتراضي 23:00) وبشرط `missedReminderEnabled!==false`، بنص عام لطيف لا يفترض معرفة ما لم يُصلَّ. وفي `_checkAndNotify` (المسار الاحتياطي كل 15 دقيقة و`periodicsync`) فحص مماثل مع مراعاة تجاوز منتصف الليل ونافذة 180 دقيقة.
 - **الصفحة (`prayer-qibla-notif.js`):** `checkMissedTasks` يعتبر الصلاة مُنجَزة أيضًا عند `S[k].v>0` (جدول تتبع العبادات) وليس من `rm_pq_completed_today` فقط؛ رفع الرابط إلى `?v=20`.
