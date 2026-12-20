@@ -3,22 +3,28 @@
    أدوات الواجهة في index-part-08.js، والمنطق هنا. */
 (function () {
   'use strict';
-  var KEY = 'rfq_widget_on', busy = false;
+  var KEY = 'rfq_widget_on', pending = null, pendingUntil = 0, token = 0, timers = [];
 
   function nb() {
     try {
       var n = window.RafiqNative;
-      return n && typeof n.widgetStatus === 'function' && typeof n.setWidgetEnabled === 'function' ? n : null;
+      return n && typeof n.setWidgetEnabled === 'function' ? n : null;
     } catch (e) { return null; }
+  }
+  function localOn() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
   }
   function status() {
     var n = nb();
-    if (!n) {
-      var on = false;
-      try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
-      return { web: true, enabled: on, added: false, canPin: false, pin: '' };
-    }
-    try { return JSON.parse(n.widgetStatus()); } catch (e) { return { enabled: false, added: false, canPin: false, pin: '' }; }
+    var base = { enabled: localOn(), added: false, canPin: false, pin: '', web: true, okNative: false };
+    if (!n || typeof n.widgetStatus !== 'function') return base;
+    try {
+      var st = JSON.parse(n.widgetStatus());
+      if (st && typeof st === 'object') {
+        return { web: false, okNative: true, enabled: !!st.enabled, added: !!st.added, canPin: !!st.canPin, pin: String(st.pin || '') };
+      }
+    } catch (e) {}
+    return base;
   }
   function label(st) {
     if (st.web) {
@@ -39,37 +45,52 @@
     var pin = document.getElementById('rfqWgPin');
     if (!cb && !hint && !pin) return;
     var st = status();
-    if (cb) cb.checked = !!st.enabled;
-    if (hint) hint.textContent = label(st);
-    if (pin) pin.hidden = !(st.enabled && !st.added && !st.web);
+    /* أثناء انتظار تنفيذ الطلب في الأندرويد نعرض الحالة المطلوبة بدل ما الزرار يرجع لوحده */
+    var shown = pending !== null ? pending : !!st.enabled;
+    if (cb) cb.checked = shown;
+    if (hint) hint.textContent = label({ web: st.web, enabled: shown, added: st.added, canPin: st.canPin, pin: st.pin });
+    if (pin) pin.hidden = !(shown && !st.added && !st.web);
   }
-  function later() {
-    setTimeout(paint, 900);
-    setTimeout(paint, 4000);
-    setTimeout(paint, 10000);
+  function clearTimers() {
+    while (timers.length) clearTimeout(timers.pop());
+  }
+  function poll(myToken) {
+    clearTimers();
+    [250, 700, 1400, 2400, 3600].forEach(function (d) {
+      timers.push(setTimeout(function () {
+        if (myToken !== token) return;
+        var st = status();
+        if (st.okNative && !!st.enabled === pending) pending = null;
+        if (Date.now() >= pendingUntil) pending = null;
+        paint();
+      }, d));
+    });
   }
 
   window.rfqWidgetRefresh = paint;
 
   window.rfqWidgetSet = function (on) {
-    if (busy) { paint(); return; }
-    busy = true;
+    on = !!on;
+    token++;
     var n = nb();
-    if (n) {
-      try { n.setWidgetEnabled(!!on); } catch (e) {}
-    } else {
-      try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
-    }
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+    if (!n) { pending = null; paint(); return; }
+    pending = on;
+    pendingUntil = Date.now() + 4500;
+    try { n.setWidgetEnabled(on); } catch (e) {}
     paint();
-    setTimeout(function () { busy = false; paint(); }, 1200);
-    later();
+    poll(token);
   };
 
   window.rfqWidgetPin = function () {
     var n = nb();
-    if (!n) { paint(); return; }
+    if (!n || typeof n.pinWidgetNow !== 'function') { paint(); return; }
+    token++;
+    pending = true;
+    pendingUntil = Date.now() + 4500;
     try { n.pinWidgetNow(); } catch (e) {}
-    later();
+    paint();
+    poll(token);
   };
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
