@@ -10,7 +10,7 @@
     'background:rgba(2,6,23,.66)!important;opacity:0;visibility:hidden;pointer-events:none;' +
     'transition:opacity .2s ease,visibility .2s}' +
     '.rs-ov.show{opacity:1;visibility:visible;pointer-events:auto}' +
-    '.rs-ov>.rs-box{width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;' +
+    '.rs-ov>.rs-box{width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;' +
     'background:linear-gradient(180deg,#0b1a2c,#07111f 60%)!important;border:1px solid rgba(212,175,55,.32);' +
     'border-radius:22px 22px 0 0;padding:0 14px calc(20px + env(safe-area-inset-bottom))!important;' +
     'box-shadow:0 -18px 50px rgba(0,0,0,.55);transform:translateY(100%);transition:transform .24s ease}' +

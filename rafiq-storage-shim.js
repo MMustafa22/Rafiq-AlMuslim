@@ -11,6 +11,42 @@
   'use strict';
   if (window.__RFQ_STORAGE_SHIM__) return;
   window.__RFQ_STORAGE_SHIM__ = true;
+  /* تعريف iOS مرة واحدة لكل الصفحات (rafiq-storage-shim.js يُحمّل أول ملف في كل الصفحات) */
+  try {
+    var _ua = navigator.userAgent || '';
+    window.RFQ_IOS = /iPhone|iPad|iPod/.test(_ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    window.RFQ_IOS_PWA = !!(window.RFQ_IOS && (navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)));
+  } catch (e) { window.RFQ_IOS = false; window.RFQ_IOS_PWA = false; }
+  /* حفظ ملف للجهاز: على iPhone عبر ورقة المشاركة (حفظ في الملفات) لأن روابط التنزيل تفتح معاينة بلا زر رجوع في التطبيق المثبّت.
+     على باقي الأجهزة نفس سلوك روابط التنزيل القديم. يعيد Promise<boolean>: true = تم العرض/الحفظ، false = تعذّر. */
+  window.rfqSaveFile = function (blob, name, title) {
+    name = name || 'file';
+    title = title || name;
+    if (window.RFQ_IOS) {
+      try {
+        var f = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          return navigator.share({ files: [f], title: title }).then(function () { return true; }).catch(function (e) {
+            if (e && e.name === 'AbortError') return true; /* المستخدم أغلق الورقة بنفسه */
+            if (window.RFQ_IOS_PWA) return false;
+            return _rfqAnchorSave(blob, name);
+          });
+        }
+      } catch (e) {}
+      if (window.RFQ_IOS_PWA) return Promise.resolve(false);
+    }
+    return Promise.resolve(_rfqAnchorSave(blob, name));
+  };
+  function _rfqAnchorSave(blob, name) {
+    try {
+      var u = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = u; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(u); } catch (e) {} }, 60000);
+      return true;
+    } catch (e) { return false; }
+  }
   var broken = [];
 
   function works(name) {

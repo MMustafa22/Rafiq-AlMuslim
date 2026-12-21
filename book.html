@@ -64,7 +64,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 #barFill{height:100%;width:0;background:linear-gradient(90deg,var(--emerald),var(--gold-soft));box-shadow:0 0 10px var(--gold-line)}
 header{
   position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;padding:10px 14px;
-  background:var(--glass);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid var(--line);
+  background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid var(--line);
   box-shadow:0 4px 24px rgba(120,88,23,.06);
 }
 .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);font-family:var(--font-ui);font-size:.8rem;font-weight:600;transition:.2s;white-space:nowrap}
@@ -77,7 +77,7 @@ header{
 html[data-theme="dark"] .brand b{color:var(--gold)}
 
 #cover{position:relative;z-index:1;min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:34px 18px 60px}
-.cover-card{position:relative;width:min(760px,100%);padding:clamp(24px,5vw,58px) clamp(18px,5vw,54px);text-align:center;background:var(--glass);backdrop-filter:blur(20px);border:1.5px solid var(--gold-line);border-radius:26px;box-shadow:var(--shadow-lg)}
+.cover-card{position:relative;width:min(760px,100%);padding:clamp(24px,5vw,58px) clamp(18px,5vw,54px);text-align:center;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1.5px solid var(--gold-line);border-radius:26px;box-shadow:var(--shadow-lg)}
 .cover-card::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:18px;pointer-events:none}
 .cover-card::after{content:"۞";position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);width:34px;height:34px;background:var(--bg);color:var(--gold);font-size:20px;line-height:32px;border:1px solid var(--line);border-radius:50%}
 .bismillah{font-family:var(--font-q);font-size:clamp(1.2rem,3.4vw,1.7rem);color:var(--emerald);margin-bottom:14px}
@@ -102,7 +102,7 @@ html[data-theme="dark"] .cover-title{background:linear-gradient(120deg,var(--gol
 #reader{position:relative;z-index:1;display:none}
 #reader.on{display:block}
 .layout{display:flex;align-items:flex-start;max-width:1440px;margin:0 auto}
-aside{position:sticky;top:59px;width:330px;flex:0 0 330px;height:calc(100vh - 59px);overflow-y:auto;border-left:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);padding:14px 10px 40px}
+aside{position:sticky;top:59px;width:330px;flex:0 0 330px;height:calc(100vh - 59px);overflow-y:auto;border-left:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:14px 10px 40px}
 aside h3{font-family:var(--font-d);font-size:1.05rem;color:var(--emerald);padding:6px 10px 10px;display:flex;justify-content:space-between;align-items:center}
 html[data-theme="dark"] aside h3{color:var(--gold)}
 aside h3 em{font-family:var(--font-ui);font-style:normal;font-size:.68rem;color:var(--ink-mute)}
@@ -151,7 +151,7 @@ html[data-theme="dark"] .qa-q{color:var(--gold-soft)}
 .nav-ch button:hover:not(:disabled){border-color:var(--gold);color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow)}
 .nav-ch button:disabled{opacity:.35;cursor:not-allowed}
 .nav-ch small{font-size:.64rem;color:var(--ink-mute)}
-.panel{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;background:rgba(20,14,4,.45);backdrop-filter:blur(5px);padding:70px 14px 20px;overflow-y:auto}
+.panel{position:fixed;inset:0;z-index:70;display:none;align-items:flex-start;justify-content:center;background:rgba(20,14,4,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:70px 14px 20px;overflow-y:auto}
 .panel.on{display:flex}
 .panel-card{width:min(760px,100%);background:var(--paper);border:1px solid var(--gold-line);border-radius:20px;box-shadow:var(--shadow-lg);padding:16px}
 .panel-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}

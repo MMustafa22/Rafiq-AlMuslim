@@ -1,7 +1,7 @@
 /* ربط كتاب «قصص الأنبياء لابن كثير» بالصفحة الرئيسية لرفيق المسلم */
 (function () {
   'use strict';
-  var SRC = 'qasas.html?v=2';
+  var SRC = 'qasas.html?v=3';
 
   function build() {
     if (document.getElementById('qasasOverlay')) return;

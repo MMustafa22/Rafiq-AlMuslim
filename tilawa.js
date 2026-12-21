@@ -18,7 +18,9 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   /* أندرويد WebView (نسخة APK) ما بيدعمش Web Speech، فبنستخدم محرّك النظام عبر RafiqNative */
   var NATIVE = !!(window.RafiqNative && typeof window.RafiqNative.startVoice === 'function');
-  var CAN_VOICE = !!(SR || NATIVE);
+  /* تطبيق iPhone المثبّت على الشاشة الرئيسية لا يدعم SpeechRecognition — نستخدم التسميع الذاتي ونوضّح السبب */
+  var IOS_NO_VOICE = !!(window.RFQ_IOS_PWA && !NATIVE);
+  var CAN_VOICE = !!(SR || NATIVE) && !IOS_NO_VOICE;
   var statsKey = 'rfq_tilawa_v1';
 
   var st = {
@@ -299,6 +301,15 @@
       el.textContent = '✅ محرّك التعرف على الصوت داخل التطبيق جاهز. اضغط الميكروفون واسمح بالوصول للميكروفون.';
       return;
     }
+    if (IOS_NO_VOICE) {
+      el.className = 'note';
+      el.style.display = 'block';
+      el.innerHTML = '🎙️ <b>التصحيح بالصوت لا يعمل في التطبيق المثبّت على iPhone.</b> افتح الموقع من <b>Safari</b> ليعمل التصحيح الصوتي، أو استخدم <b>التسميع الذاتي</b>: اضغط على أي كلمة أخطأت فيها ثم اضغط «احسب».';
+      $('swMicIcon').textContent = '✓';
+      $('swMicLbl').textContent = 'احسب';
+      $('swListen').textContent = 'وضع التسميع الذاتي: علّم الكلمات التي أخطأت فيها.';
+      return;
+    }
     if (SR) {
       el.className = 'note ok';
       el.style.display = 'block';
@@ -356,6 +367,7 @@
 
   function startListen() {
     if (st.listening) return;
+    if (IOS_NO_VOICE) { supportNote(); toast('التصحيح بالصوت لا يعمل في التطبيق المثبّت على iPhone — افتحه من Safari'); return; }
     if (meterBusy) { stopMeter(); meterBusy = false; }
     if (NATIVE) { startNative(); return; }
     if (!SR) return;

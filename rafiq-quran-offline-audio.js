@@ -21,6 +21,14 @@
   function reg() { if (!Object.keys(TOTALS).length) TOTALS = lsGet(); return TOTALS; }
   function saveReg() { lsSet(reg()); }
   function have(recId, n) { var r = reg()[recId]; return !!(r && r[n]); }
+  function notifySW(url, op) {
+    try {
+      var sw = navigator.serviceWorker; if (!sw || !url) return;
+      var send = function (w) { try { w.postMessage({ type: "RFQ_AUDIO_CACHE", url: String(url), op: op }); } catch (e) {} };
+      if (sw.controller) send(sw.controller);
+      else sw.ready.then(function (r) { if (r && r.active) send(r.active); }).catch(function () {});
+    } catch (e) {}
+  }
   function mark(recId, n, bytes) { var r = reg(); (r[recId] = r[recId] || {})[n] = bytes || 0; saveReg(); }
   function unmark(recId, n) { var r = reg(); if (r[recId]) { delete r[recId][n]; saveReg(); } }
   function mb(b) {
@@ -200,7 +208,7 @@
     setBar(0);
     try { if (window.__rfqPersist) await window.__rfqPersist(); } catch (err) {}
     var cache = await caches.open(CACHE);
-    var done = 0, failed = 0;
+    var done = 0, failed = 0, opaqueSkip = 0, quotaHit = false;
     for (var i = 0; i < list.length; i++) {
       if (cancel) break;
       var n = list[i];
@@ -212,9 +220,12 @@
           var key = canonical(n);
           if (!key) throw new Error("no url");
           if (res.type === "opaque") {
-            /* استجابة غير مقروءة (لا CORS): تُحفظ كما هي ويعمل تشغيلها بدون إنترنت */
+            /* استجابة غير مقروءة (لا CORS): غير موثوقة على iOS (Range لا يعمل معها) فلا تُحفظ هناك */
+            if (window.RFQ_IOS) { opaqueSkip++; throw new Error("الملف لا يمكن حفظه أوفلاين على iPhone"); }
+            /* تُحفظ كما هي ويعمل تشغيلها بدون إنترنت (باقي الأجهزة + التحميلات القديمة) */
             await cache.put(key, res);
             mark(state.recId, n, 0);
+            notifySW(key, "add");
             done++;
           } else {
             var buf = await res.arrayBuffer();
@@ -222,16 +233,20 @@
             if (bytes < 3000) throw new Error("ملف صغير");
             await cache.put(key, new Response(buf, { status: 200, headers: { "Content-Type": "audio/mpeg", "Content-Length": String(bytes) } }));
             mark(state.recId, n, bytes);
+            notifySW(key, "add");
             done++;
           }
-        } catch (err) { failed++; }
+        } catch (err) {
+          if (err && (err.name === "QuotaExceededError" || err.code === 22)) quotaHit = true;
+          failed++;
+        }
       } else failed++;
       setBar((i + 1) / list.length * 100);
       renderGrid();
     }
     running = false;
     btn.disabled = false; stop.disabled = true; del.disabled = false;
-    setStatus(cancel ? "⏹ تم الإيقاف — المحمّل: " + ar(done) : "✅ تم تحميل " + ar(done) + " سورة" + (failed ? " · تعذّر " + ar(failed) : ""));
+    setStatus((cancel ? "⏹ تم الإيقاف — المحمّل: " + ar(done) : "✅ تم تحميل " + ar(done) + " سورة" + (failed ? " · تعذّر " + ar(failed) : "")) + (opaqueSkip ? " · " + ar(opaqueSkip) + " سورة لا يمكن حفظها أوفلاين على iPhone" : "") + (quotaHit ? " · مساحة التخزين ممتلئة — احذف بعض التحميلات القديمة ثم أعد المحاولة" : ""));
     renderInfo();
   }
 
@@ -242,7 +257,7 @@
     var cache = await caches.open(CACHE), e = env();
     for (var i = 0; i < keys.length; i++) {
       var n = Number(keys[i]);
-      try { if (e.build) await cache.delete(e.build(state.recId, n)); } catch (err) {}
+      try { if (e.build) { var _k = e.build(state.recId, n); await cache.delete(_k); notifySW(_k, "delete"); } } catch (err) {}
       unmark(state.recId, n);
     }
     state.sel = {};

@@ -5,7 +5,7 @@ var CSS=".rm-modal{z-index:10001!important}.rs-ov{position:fixed;inset:0;z-index
 /* ===== إعادة تنسيق صفحة الإعدادات (v15.54) ===== */
 CSS += ".rs-ov{padding:0;background:radial-gradient(900px 420px at 15% -8%,rgba(212,175,55,.12),transparent 62%),radial-gradient(760px 420px at 92% 4%,rgba(16,185,129,.10),transparent 60%),linear-gradient(180deg,#071322,#050b14 70%)!important}" +
 ".rs-box{max-width:660px;padding:16px 14px 60px}" +
-".rs-head{top:auto;padding:14px 4px 12px;margin-bottom:10px;background:linear-gradient(180deg,rgba(7,19,34,.99),rgba(7,19,34,.86))!important;backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,.18)}" +
+".rs-head{top:auto;padding:14px 4px 12px;margin-bottom:10px;background:linear-gradient(180deg,rgba(7,19,34,.99),rgba(7,19,34,.86))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,.18)}" +
 ".rs-head h2{font-size:1.35rem;letter-spacing:.2px}" +
 ".rs-head::after{content:'تحكم كامل في الصوت والمواقيت والتنبيهات';position:absolute;top:46px;inset-inline-start:4px;font-size:.7rem;color:#8ea6c2;font-weight:700}" +
 ".rs-head{padding-bottom:26px!important}" +
@@ -56,7 +56,7 @@ function R(){return window.RafiqMuslim||{}}
 function toast(m){var e=document.createElement("div");e.className="rs-ok";e.textContent=m;document.body.appendChild(e);clearTimeout(okT);setTimeout(function(){e.remove()},1400)}
 function busy(b,t){if(!b||!b.classList)return;if(t){b.classList.add("busy");b._h=b.innerHTML;b.innerHTML='<span class="rs-ic">⏳</span><span class="rs-tt">'+t+"</span>"}else if(b._h){b.classList.remove("busy");b.innerHTML=b._h}}function fmt(v){v=Number(v)||0;return(v>0?"+":"")+v+" د"}
 var _swVer="";
-var RM_APP_VERSION="16.05"; /* ارفع هذا الرقم مع كل تحديث: 1.0.1 ثم 1.0.2 … وهكذا */
+var RM_APP_VERSION="16.06"; /* ارفع هذا الرقم مع كل تحديث: 1.0.1 ثم 1.0.2 … وهكذا */
 function _verText(){return "الإصدار: "+RM_APP_VERSION}
 function _refreshVer(){var e=document.getElementById("rsVer");if(e)e.textContent=_verText()}
 function _askSwVersion(){try{var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage({type:"CHECK_VERSION"})}catch(e){}_refreshVer()}

@@ -46,7 +46,7 @@ html[data-rafiq-theme="light"] .hdr{
   background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,251,240,.82))!important;
   border:1px solid var(--rfq-line)!important;
   box-shadow:0 10px 30px rgba(120,88,23,.10),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(16px) saturate(1)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1)!important;backdrop-filter:blur(16px) saturate(1)!important;
 }
 html[data-rafiq-theme="light"] .usr-det h3{color:#2b2115!important}
 html[data-rafiq-theme="light"] .usr-det span{
@@ -69,7 +69,7 @@ html[data-rafiq-theme="light"] .home-tile{
   background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,252,244,.86) 62%)!important;
   border:1px solid var(--rfq-line)!important;
   box-shadow:0 6px 18px rgba(120,88,23,.07),inset 0 1px 0 #fff!important;
-  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 html[data-rafiq-theme="light"] .home-tile::before{
   background:linear-gradient(120deg,transparent,rgba(255,255,255,.75),transparent)!important;
@@ -812,7 +812,7 @@ html[data-rafiq-theme="light"] #athMiniPlayer .mp-grades,
 html[data-rafiq-theme="light"] #athMiniPlayer .mp-offline-tag{color:#7b6a4f!important}
 
 /* ---------- الوضع النهاري — قائمة اختيار القارئ ---------- */
-html[data-rafiq-theme="light"] .ath-reciter-overlay{background:rgba(255,252,244,.74);backdrop-filter:blur(8px)}
+html[data-rafiq-theme="light"] .ath-reciter-overlay{background:rgba(255,252,244,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html[data-rafiq-theme="light"] .ath-reciter-menu{background:linear-gradient(135deg,#fffdf8,#f6eeda);border-color:rgba(163,120,19,.35);box-shadow:0 14px 36px rgba(120,88,23,.16)}
 html[data-rafiq-theme="light"] .ath-reciter-menu-title{color:#8a6408}
 html[data-rafiq-theme="light"] .ath-reciter-note{color:#7b6a4f}

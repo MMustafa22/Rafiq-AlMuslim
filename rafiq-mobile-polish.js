@@ -31,7 +31,7 @@
         .container:not(#mainApp){padding:10px 10px 86px!important}
         .op-i,.chk{min-height:48px!important;padding:13px 14px!important}
         .sec-nm{font-size:1rem!important}
-        .rfq-notif-slim .rm-modal-content{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:16px 12px 18px!important}
+        .rfq-notif-slim .rm-modal-content{width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:16px 12px 18px!important}
         .rfq-notif-group{padding:10px;margin:8px 0}
         .rfq-notif-copy{font-size:12px}.rfq-notif-copy small{font-size:10px}
         .rfq-notif-actions{grid-template-columns:1fr 1fr}
@@ -97,6 +97,9 @@
   function install(){injectStyle();if(!window.RafiqMuslim||!window.RafiqMuslim.openNotifModal){setTimeout(install,80);return}window.RafiqMuslim.openNotifModal=buildSlimNotifications;}
   function releaseScrollLock(){
     try{
+      /* لا تفك قفل التمرير وشاشة القرآن مفتوحة فوق الصفحة الرئيسية */
+      var qov=document.getElementById('quranOverlay');
+      if(qov&&getComputedStyle(qov).display!=='none')return;
       if(document.documentElement.style.overflow==='hidden')document.documentElement.style.overflow='';
       if(document.body.style.overflow!=='hidden')return;
       var open=document.querySelector('.suc-mdl.show,.rm-modal.show');

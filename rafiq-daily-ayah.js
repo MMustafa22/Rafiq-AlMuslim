@@ -21,7 +21,7 @@
     st.id = "rfqDailyCss";
     st.textContent =
       ".hub-btn-daily .hub-ic{color:#f3cd71}" +
-      "#rfqDailyPanel{position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.78);backdrop-filter:blur(6px)}" +
+      "#rfqDailyPanel{position:fixed;inset:0;z-index:100002;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}" +
       "#rfqDailyPanel.open{display:flex}" +
       "#rfqDailyPanel .box{width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:16px;border-radius:20px;border:1px solid rgba(212,175,55,.45);" +
       "background:linear-gradient(150deg,#16233a,#0f1b2d);color:#f8fafc;font-family:Tajawal,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}" +

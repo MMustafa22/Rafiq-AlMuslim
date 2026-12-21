@@ -46,7 +46,7 @@
     "z-index:9995;max-width:min(94vw,470px);width:max-content;box-sizing:border-box;display:none;align-items:center;gap:9px;",
     "padding:9px 13px;border-radius:13px;direction:rtl;font-family:Tajawal,sans-serif;font-size:.78rem;font-weight:700;",
     "line-height:1.6;color:#dbeafe;background:rgba(15,23,42,.96);border:1px solid rgba(96,165,250,.45);",
-    "box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}",
+    "box-shadow:0 10px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}",
     "#rfqNetBanner.show{display:flex}",
     "#rfqNetBanner[data-mode=warn]{border-color:rgba(251,191,36,.55);color:#fde68a;background:rgba(41,29,4,.96)}",
     "#rfqNetBanner[data-mode=ok]{border-color:rgba(52,211,153,.55);color:#a7f3d0;background:rgba(4,35,28,.96)}",

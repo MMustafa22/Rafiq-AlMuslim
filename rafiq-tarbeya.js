@@ -156,8 +156,10 @@ function downloadEp(x,btn){
     if(rec&&rec.blob)return rec.blob;
     return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()});
   }).then(function(blob){
+    var _fn=(x.t||'lesson').replace(/[\\/:*?"<>|]/g,'-')+'.mp3';
+    if(window.rfqSaveFile){window.rfqSaveFile(blob,_fn,x.t||_fn).then(function(ok){btn.disabled=false;btn.textContent='⬇ تنزيل للجهاز';status(ok?'تم تجهيز الحلقة — اختر حفظ في الملفات أو أي تطبيق.':'تعذّر حفظ الملف على هذا الجهاز.')});return;}
     var u=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=u;a.download=(x.t||'lesson').replace(/[\\/:*?"<>|]/g,'-')+'.mp3';document.body.appendChild(a);a.click();a.remove();
+    a.href=u;a.download=_fn;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(u)},60000);
     btn.disabled=false;btn.textContent='⬇ تنزيل للجهاز';status('بدأ تنزيل الحلقة إلى مجلد التنزيلات.');
   }).catch(function(e){

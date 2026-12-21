@@ -1,3 +1,16 @@
+# v16.06 — إصلاحات iPhone/PWA: زر القرآن والصوت والتحميل
+- **index.html:** `viewport-fit=cover` + `env(safe-area-inset-top/left/right)` لرأس `#quranOverlay` و`padding-bottom:env(safe-area-inset-bottom)` للـoverlay، و`overflow:hidden;overscroll-behavior:contain`، و`overscroll-behavior:none` للصفحة، ورؤوس باقي الـoverlays (رياض الصالحين، المسلم الصغير، الصحابة، العلم، الأذكار) بقت تحترم النوتش.
+- **قفل تمرير iOS (index-part-01.js + rafiq-mobile-polish.js):** `openQuranApp` يقفل `html/body` ويستخدم `position:fixed` على iOS فقط وأيضًا خلف iframe، و`closeQuranApp` يستعيد الموضع؛ `releaseScrollLock` ما بيفكّش القفل وشاشة القرآن مفتوحة؛ ترتيب فتح quran.html/إغلاق الإطار كما هو (الصوت ما بيتقطعش عند الرجوع).
+- **quran.html:** `backToIndex` ينتقل لـ`index.html` لو الصفحة مش داخل iframe (بعد حفظ آخر صفحة)، `theme-color` = `#050b14`، padding سفلي لـ`#navBar` في الفتح المباشر فقط، إخفاء شريط الصوت على iOS (`html.rfq-ios`)، `overscroll-behavior:none`، وزر `#downloadMp3Btn` يستخدم `rfqSaveFile` (ورقة المشاركة على iPhone) مع رسالة إرشاد عند التعذّر.
+- **قفل الصوت/الشاشة:** إيقاف مؤقت النوم مباشرة بدون تلاشٍ على iOS (quran-audio-extras.js)، ومتابعة/تنبيه لتحميل المصحف على iPhone (wakeLock غير متاح).
+- **Service Worker (sw-rafiq.js):** `_savedAudioUrls` تُبنى من مفاتيح `rafiq-adhkar-quran-v1` (نفس الاسم) وتُحدَّث عند التفعيل/الإصابة/رسالة `RFQ_AUDIO_CACHE`؛ الطلبات الخارجية للوسائط غير المحفوظة لا تُعترض؛ `_serveSavedAudio` لـالمحفوظ فقط. Range بـ`blob.slice` بدل `arrayBuffer`، دعم `bytes=-N`، 416 عند الخطأ، وopaque يُعاد كما هو.
+- **rafiq-quran-offline-audio.js:** إبلاغ الـSW عند الحفظ/الحذف، عدم حفظ opaque جديد على iOS مع رسالة «لا يمكن حفظها أوفلاين»، رسائل QuotaExceededError.
+- **rfqSaveFile (rafiq-storage-shim.js) + RFQ_IOS/RFQ_IOS_PWA:** دالة حفظ مشتركة: iPhone → `navigator.share` بملف إن أمكن ثم تنزيل عادي خارج التطبيق المثبّت؛ باقي الأجهزة → نفس `a.download`. مُستخدمة في quran.html، rafiq-khawatir.js، rafiq-tarbeya.js، rafiq-ibtihalat.js، تصدير النسخة الاحتياطية في index-part-03.js.
+- **توافق iOS:** fallback `vh` قبل `dvh` (quran.html، rafiq-mushaf.css، وملفات أخرى)، `-webkit-backdrop-filter` قبل `backdrop-filter` في كل الملفات، `AbortController` بدل `AbortSignal.timeout` في prayer-qibla-notif.js، `showPicker` بـfallback، وتنبيه التصحيح الصوتي في tilawa.js لتطبيق iPhone المثبّت (التسميع الذاتي).
+- **شاشة بداية iPhone:** إضافة `apple-touch-startup-image` لعشرة مقاسات (splash-*.png) في index.html وإدراجها في STATIC_FILES_RAW.
+- **رفع ?v=** للملفات المعدّلة في الصفحات وSTATIC_FILES_RAW.
+- الإصدار 1606/16.06 · service worker 16.06 وكاش rm-v503-keep-1606.
+
 # v16.05 — تذكير الفائتة مع التطبيق مغلق على أندرويد + إصلاح الجسر الأصلي
 - **تطبيق أندرويد — شيم الجدولة (assets/native/shim.js):** أُضيفت وظيفة missed في buildJobs عند missedCheckHour (0–23، افتراضي 23) بشرط missedReminderEnabled !== false، بنفس نص خدمة الويب وبنفس فلتر ساعات الهدوء؛ كانت غائبة عن الجدولة الأصلية فلم يكن تذكير الفائتة يوصل والتطبيق مغلق.
 - **تطبيق أندرويد — الجسر الأصلي (MainActivity.java):** isTrustedPage لم يعد ينادي webView.getUrl() من خيط JavaBridge (WebView الحديثة ترمي استثناء «A WebView method was called on thread 'JavaBridge'» فيُرفض كل نداء أصلي عند بدء التشغيل)؛ يعتمد الآن على currentPageUrl الذي يُحدَّث في الخيط الرئيسي فقط.

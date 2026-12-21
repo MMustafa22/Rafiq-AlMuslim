@@ -158,7 +158,7 @@
         event.preventDefault();
         try {
           if (typeof langPicker.showPicker === 'function') langPicker.showPicker();
-          else { langPicker.focus(); langPicker.click(); }
+          else { langPicker.click(); }
         } catch (_) {
           langPicker.focus();
           langPicker.click();
