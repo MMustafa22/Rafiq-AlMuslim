@@ -1,3 +1,11 @@
+# v16.07 — صوت الأذكار يكمل في الخلفية وعلى شاشة القفل
+- **rafiq-audio.js:** الانتقال بين الأذكار (والصفحات) فوري داخل حدث `ended` بدون `setTimeout`، مع تخطي الذكر الذي لا تسجيل له والاستمرار للذي يليه بدل التوقف؛ `athPlayAll` و`athPlayDhikr` يغطيان كل صفحات القسم.
+- **Media Session للأذكار:** `MediaMetadata` باسم الذكر والقسم (أو القارئ للمقاطع القرآنية) + أزرار `play/pause/stop/nexttrack/previoustrack` مربوطة بالمشغّل، وتُلغى عند الإيقاف/إغلاق المشغّل حتى لا تتعارض مع مشغّل القرآن.
+- **عنصر الصوت:** إلحاق audio بالصفحة (مخفي) + `preload="auto"` + `playsinline` + `webkit-playsinline`، واستعادة تلقائية عند عودة الصفحة للظهور أو إذا أوقف النظام الصوت في الخلفية (مع احترام إيقاف المستخدم والأذان والمكالمات).
+- **Android shim:** `__rfqNative.pauseAll` ينادي معالج `pause` في Media Session أولًا (ليُعلَّم الإيقاف لأجل المكالمة ويستكمل بعدها عبر `play`)، والإشعار الأصلي يعرض بيانات Media Session الجديدة.
+- **?v=:** `rafiq-audio.js` و`index-part-02.js` → `20261222-1607` في index.html وSTATIC_FILES_RAW.
+- الإصدار 1607/16.07 · service worker 16.07 وكاش rm-v503-keep-1607.
+
 # v16.06 — إصلاحات iPhone/PWA: زر القرآن والصوت والتحميل
 - **index.html:** `viewport-fit=cover` + `env(safe-area-inset-top/left/right)` لرأس `#quranOverlay` و`padding-bottom:env(safe-area-inset-bottom)` للـoverlay، و`overflow:hidden;overscroll-behavior:contain`، و`overscroll-behavior:none` للصفحة، ورؤوس باقي الـoverlays (رياض الصالحين، المسلم الصغير، الصحابة، العلم، الأذكار) بقت تحترم النوتش.
 - **قفل تمرير iOS (index-part-01.js + rafiq-mobile-polish.js):** `openQuranApp` يقفل `html/body` ويستخدم `position:fixed` على iOS فقط وأيضًا خلف iframe، و`closeQuranApp` يستعيد الموضع؛ `releaseScrollLock` ما بيفكّش القفل وشاشة القرآن مفتوحة؛ ترتيب فتح quran.html/إغلاق الإطار كما هو (الصوت ما بيتقطعش عند الرجوع).
