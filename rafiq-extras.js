@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.14';
-  var APP_VERSION_CODE = 1614;
+  var APP_VERSION = '16.15';
+  var APP_VERSION_CODE = 1615;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -63,7 +63,7 @@
   var updateState = { checking: false, ok: null, hasUpdate: false, remoteName: '', error: '', at: 0 };
 
   function isApkShell() { try { return location.hostname.indexOf('appassets') >= 0; } catch (_) { return false; } }
-  function downloadUrl() { return isApkShell() ? 'https://rafiqalmuslim.pages.dev/download.html' : './download.html'; }
+  function downloadUrl() { return 'https://github.com/MMustafa22/Rafiq-AlMuslim/releases/latest'; }
 
   function dismissedToday(name) {
     try {

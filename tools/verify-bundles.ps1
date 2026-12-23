@@ -60,8 +60,9 @@ if ($apkZipEntries.ContainsKey($entryName) -and $apkZipEntries[$entryName] -eq $
 else { Write-Host "FAIL - APK inside apk.zip differs" -ForegroundColor Red; $ok = $false }
 
 $ghEntries = Get-ZipHashes $ghZip
-if ($ghEntries.ContainsKey('Rafiq-AlMuslim.apk') -and $ghEntries['Rafiq-AlMuslim.apk'] -eq $apkHash) { Write-Host "PASS - APK inside github zip matches official APK hash" -ForegroundColor Green }
-else { Write-Host "FAIL - APK inside github zip differs" -ForegroundColor Red; $ok = $false }
+$ghApkEntries = @($ghEntries.Keys | Where-Object { $_ -match '\.apk$' })
+if ($ghApkEntries.Count -eq 0) { Write-Host "PASS - github zip contains no APK (official APK lives on GitHub Releases only)" -ForegroundColor Green }
+else { Write-Host "FAIL - github zip must not contain an APK: $($ghApkEntries -join ', ')" -ForegroundColor Red; $ok = $false }
 $cfEntries = Get-ZipHashes $cfZip
 $extraCf = @($cfEntries.Keys | Where-Object { $_ -match '\.md$|^RELEASE\.json$|^tests/|^tools/|^RELEASE-NOTES-KHAWATIR\.txt$' })
 if ($extraCf.Count -eq 0) { Write-Host "PASS - cloudflare zip has no internal docs/tests/tools" -ForegroundColor Green }

@@ -72,11 +72,13 @@
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">⏳ الاستعداد للأذان<small>قبل دخول الوقت بـ 15 دقيقة.</small></div><span style="color:#fbbf24;font-size:11px;white-space:nowrap">📿 تسبيحة</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 الأذكار وتلاوة القرآن<small>الصباح والمساء والنوم، وقراءة القرآن 20:00.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 الذكر الدوري<small>كل ساعة من 7:00 حتى 22:00.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+
+        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📜 رياض الصالحين<small>حديث كل ساعة من 7:00 حتى 22:00.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">🕌 الأذان<small>عند دخول وقت الصلاة.</small></div><span style="color:#34d399;font-size:11px;white-space:nowrap">يبقى دائمًا</span></div>'+
       '</section>'+ 
 '<section class="rfq-notif-group"><h3>📱 إشعارات الجهاز</h3>'+ 
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">التنبيهات خارج التطبيق<small>فعّلها من هنا ثم اسمح للمتصفح عند الطلب.</small></div>'+sw('desktopNotifEnabled',true)+'</div>'+ 
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">تذكير الأذكار<small>الصباح والمساء والنوم.</small></div>'+sw('athkarNotificationsEnabled',true)+'</div>'+ 
+        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📜 حديث رياض الصالحين<small>كل ساعة من 7:00 حتى 22:00 — نص متجدد.</small></div>'+sw('riyadHourlyEnabled',true)+'</div>'+ 
       '</section>'+ 
       '<section class="rfq-notif-group"><h3>🔊 الصوت</h3><div class="rfq-notif-row"><div class="rfq-notif-copy">مستوى الصوت</div><input id="rfq-notif-volume" type="range" min="0" max="100" value="'+Math.round((st.settings.notifVolume==null?.8:st.settings.notifVolume)*100)+'" style="width:145px"></div></section>'+ 
       '<div class="rfq-notif-actions"><button type="button" class="rm-btn" id="rfq-test-notif">🔔 اختبار التنبيه</button><button type="button" class="rm-btn" id="rfq-permission">🔐 السماح بالتنبيهات</button></div>'+ 
@@ -94,20 +96,33 @@
     return true;
   }
   function install(){injectStyle();if(!window.RafiqMuslim||!window.RafiqMuslim.openNotifModal){setTimeout(install,80);return}window.RafiqMuslim.openNotifModal=buildSlimNotifications;}
+  function anyOverlayOpen(){
+    try{
+      var cand=document.querySelectorAll('.suc-mdl.show,.rm-modal.show,[role="dialog"],[id$="Overlay"]');
+      for(var i=0;i<cand.length;i++){
+        var el=cand[i], cs=getComputedStyle(el);
+        if(cs.display==='none'||cs.visibility==='hidden'||Number(cs.opacity)===0)continue;
+        if(!el.getClientRects||el.getClientRects().length===0)continue;
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function releaseScrollLock(){
     try{
-      /* لا تفك قفل التمرير وشاشة القرآن مفتوحة فوق الصفحة الرئيسية */
-      var qov=document.getElementById('quranOverlay');
-      if(qov&&getComputedStyle(qov).display!=='none')return;
+      /* لا تفك قفل التمرير وشاشة القرآن أو أي نافذة مفتوحة فوق الصفحة الرئيسية */
+      if(anyOverlayOpen())return;
       if(document.documentElement.style.overflow==='hidden')document.documentElement.style.overflow='';
       if(document.body.style.overflow!=='hidden')return;
-      var open=document.querySelector('.suc-mdl.show,.rm-modal.show');
-      if(open&&getComputedStyle(open).display!=='none')return;
       document.body.style.overflow='';
     }catch(e){}
   }
   releaseScrollLock();
   setTimeout(releaseScrollLock,1500);setTimeout(releaseScrollLock,3000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)releaseScrollLock()});
+  /* أي محاولة تمرير بالعجلة أو اللمس بعد إغلاق نافذة تفك أي قفل تمرير عالق */
+  document.addEventListener('wheel',releaseScrollLock,{passive:true});
+  document.addEventListener('touchstart',releaseScrollLock,{passive:true});
+  document.addEventListener('touchmove',releaseScrollLock,{passive:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();

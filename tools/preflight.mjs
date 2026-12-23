@@ -198,9 +198,8 @@ if (!fs.existsSync(apkPath)) {
 check('RELEASE.json غير موجود في app/ (فقط في files/)', !fs.existsSync(path.join(APP, 'RELEASE.json')));
 const appApks = fs.readdirSync(APP).filter(f => f.endsWith('.apk'));
 const redir = fs.existsSync(path.join(APP, '_redirects')) ? read(path.join(APP, '_redirects')) : '';
-const ghRelUrl = 'https://github.com/MMustafa22/Rafiq-AlMuslim/releases/download/v' + name + '/Rafiq-AlMuslim.apk';
 check('لا يوجد APK داخل app/ (يُستضاف على GitHub Releases)', appApks.length === 0, appApks.join(', '));
-check('_redirects يحوّل روابط APK إلى GitHub Releases', redir.split('\n').some(l => l.trim() === '/Rafiq-AlMuslim.apk ' + ghRelUrl + ' 302') && redir.split('\n').some(l => l.trim() === '/Rafiq-AlMuslim-' + name + '.apk ' + ghRelUrl + ' 302') && redir.split('\n').some(l => l.trim() === '/Rafiq-Al-Muslim-' + name + '.apk ' + ghRelUrl + ' 302'));
+check('_redirects بلا أي روابط APK (التحميل من GitHub Releases مباشرة)', !/\.apk\b/i.test(redir) && redir.split('\n').some(l => l.trim() === '/download.html https://github.com/MMustafa22/Rafiq-AlMuslim/releases/latest 302'));
 const bigFiles = [];
 (function scanBig(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -103,7 +103,10 @@ const dhuhrIqama = byEvent('iqama', 'dhuhr');
 ok('iqama scheduled at azan + 15', dhuhrIqama && dhuhrIqama.opts.showTrigger.timestamp === ts(2026, 12, 23, 12, 15), dhuhrIqama && dhuhrIqama.opts.showTrigger.timestamp);
 ok('post scheduled after iqama (+10) not at 12:15', dhuhrPost && dhuhrPost.opts.showTrigger.timestamp === ts(2026, 12, 23, 12, 25), dhuhrPost && dhuhrPost.opts.showTrigger.timestamp);
 ok('post has prayed action "صليت ✅"', dhuhrPost && dhuhrPost.opts.actions.some(a => a.action === 'prayed' && a.title.includes('صليت')));
-ok('iqama does not have prayed action', dhuhrIqama && !dhuhrIqama.opts.actions.some(a => a.action === 'prayed'));
+ok('iqama has prayed action "صليت ✅"', dhuhrIqama && dhuhrIqama.opts.actions.some(a => a.action === 'prayed' && a.title.includes('صليت')));
+const dhuhrAzan = byEvent('azan', 'dhuhr');
+ok('azan has prayed action "صليت ✅"', dhuhrAzan && dhuhrAzan.opts.actions.some(a => a.action === 'prayed' && a.title.includes('صليت')));
+ok('hourly Riyad hadith scheduled 12:00..22:00', jobs.some(j => j.opts.data && j.opts.data.rmEvent === 'riyad' && j.opts.data.prayerKey === 'h12') && jobs.some(j => j.opts.data && j.opts.data.rmEvent === 'riyad' && j.opts.data.prayerKey === 'h22') && !jobs.some(j => j.opts.data && j.opts.data.rmEvent === 'riyad' && j.opts.data.prayerKey === 'h23'));
 
 jobs = await schedule([2026, 12, 23, 11, 0], { ...settings, iqamaDelayMinutes: 25, postAzanMinutes: 15 });
 ok('iqama 25 -> post at 12:35 (not 12:25)', (() => { const p = jobs.find(j => j.opts.data && j.opts.data.rmEvent === 'post' && j.opts.data.prayerKey === 'dhuhr'); return p && p.opts.showTrigger.timestamp === ts(2026, 12, 23, 12, 35); })());

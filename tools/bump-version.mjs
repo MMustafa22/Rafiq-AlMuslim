@@ -71,17 +71,5 @@ write(manifest, mf);
   s = s.replace(/var RM_APP_VERSION="[^"]+"/, 'var RM_APP_VERSION="' + name + '"');
   write(f, s);
 }
-/* _redirects: الاسم المرقّم للإصدار الجديد يحوّل للاسم الثابت */
-{
-  const f = path.join(APP, '_redirects');
-  if (fs.existsSync(f)) {
-    let s = read(f);
-    if (!s.trim()) s = '';
-    if (!s.includes('/Rafiq-AlMuslim-' + name + '.apk ')) {
-      if (s && !s.endsWith('\n')) s += '\n';
-      s += '/Rafiq-AlMuslim-' + name + '.apk /Rafiq-AlMuslim.apk 302\n';
-      write(f, s);
-    }
-  }
-}
+/* _redirects: لا تُضاف أي روابط APK بعد الآن — التحميل من GitHub Releases مباشرة */
 console.log('version ->', code, name, '| stage:', '_stage-' + name, '| previous:', oldName || '(none)');
