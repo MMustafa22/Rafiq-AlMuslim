@@ -40,7 +40,9 @@
     'border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:10px;font-size:.72rem;' +
     'direction:ltr;font-family:ui-monospace,monospace;word-break:break-all}' +
     '#rfqWgPin{margin-top:8px}' +
-    '#rfqWgPin[hidden]{display:none!important}';
+    '#rfqWgPin[hidden]{display:none!important}' +
+    '.rs-ov .rs-ver{color:#f4d58d!important;opacity:1!important;padding-bottom:24px!important}' +
+    'html.rs-lock #rafiqHub{display:none!important}';
 
   function injectCss() {
     var old = document.getElementById('rfqGearCss');

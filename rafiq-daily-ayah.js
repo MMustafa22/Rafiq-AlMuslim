@@ -235,7 +235,7 @@
     var secs = box.querySelectorAll("details.rs-sec");
     for (var i = 0; i < secs.length; i++) {
       var h = (secs[i].querySelector("summary") || {}).textContent || "";
-      if (h.indexOf("الأذكار") > -1 && h.indexOf("الإشعارات") > -1) { target = secs[i].querySelector(".rs-in"); break; }
+      if (h.indexOf("الأذكار") > -1) { target = secs[i].querySelector(".rs-in"); break; }
     }
     if (!target) return false;
     var row = document.createElement("div");

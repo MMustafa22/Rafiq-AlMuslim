@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.10';
-  var APP_VERSION_CODE = 1610;
+  var APP_VERSION = '16.11';
+  var APP_VERSION_CODE = 1611;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -363,7 +363,8 @@
     var wrap = document.createElement('div');
     wrap.innerHTML = settingsSectionHtml();
     var sec = wrap.firstChild;
-    box.appendChild(sec);
+    var verEl = box.querySelector("#rsVer");
+    if (verEl) box.insertBefore(sec, verEl); else box.appendChild(sec);
     $('rfqUpdCheck').addEventListener('click', function () { checkForUpdate(true); });
     Array.prototype.forEach.call($('rfqPreAzanBtns').querySelectorAll('button'), function (b) {
       b.addEventListener('click', function () { setPreAzan(b.getAttribute('data-min')); paintToggles(); });
