@@ -1,6 +1,7 @@
 /* رفيق المسلم — الأذكار الصوتية أوفلاين
  * - يحمّل آيات/سور الأذكار للقراء الستة داخل Cache Storage ويشغّلها بدون إنترنت.
- * - يتحقق من تسجيلات الأذكار المحلية (59 + 8 سبحة) ويصلح الناقص.
+ * - يتحقق من التسجيلات المحلية المتبقية (8 مقاطع آيات + 8 سبحة) ويصلح الناقص.
+ * - صوت الأذكار الموحّد (صباح/مساء/نوم) يُشغَّل من الإنترنت ويُحمَّل مرة واحدة ليعمل بدون إنترنت.
  * - لا يحمّل أي شيء تلقائياً: كل التحميل يبدأ بضغطة منك بعد أن ترى قائمة ما سيُحمَّل.
  * - لا يعتمد على الـ Service Worker في التشغيل (blob URL من الكاش).
  */
@@ -179,15 +180,73 @@
     }).then(function () { saveIdx(); emit(); });
   };
 
+  /* ---------- صوت الأذكار الموحّد (صباح/مساء/نوم): بعيد عن الحزمة، يُبثّ ويُخزَّن أوفلاين في نفس كاش التحميلات ---------- */
+  var mergedJob = null;
+  var MERGED_LABELS = { "0": "أذكار الصباح", "1": "أذكار المساء", "2": "أذكار النوم" };
+  function mergedList() {
+    var M = window.RFQ_ADHKAR_MERGED || {}, out = [];
+    for (var k in M) if (M[k] && M[k].f) out.push({ key: k, f: M[k].f, label: MERGED_LABELS[k] || ("قسم " + k) });
+    out.sort(function (a, b) { return Number(a.key) - Number(b.key); });
+    return out;
+  }
+  function mergedHaveBytes(f) { var b = idx[abs(f)]; return b != null && b > 1 ? b : 0; }
+  function mergedState() {
+    var list = mergedList(), have = 0, bytes = 0;
+    list.forEach(function (x) { var b = mergedHaveBytes(x.f); if (b) { have++; bytes += b; } });
+    return { list: list, have: have, total: list.length, bytes: bytes, done: list.length > 0 && have === list.length };
+  }
+  API.mergedState = mergedState;
+  API.downloadMerged = function () {
+    if (!hasCaches) { toast("المتصفح لا يدعم التخزين للأوفلاين", true); return; }
+    if (navigator.onLine === false) { toast("📴 لا يوجد اتصال — التحميل يحتاج إنترنت", true); return; }
+    if (mergedJob && mergedJob.active) return;
+    var missing = mergedList().filter(function (x) { return !mergedHaveBytes(x.f); });
+    if (!missing.length) { toast("✓ صوت الأذكار محمّل بالفعل", false); return; }
+    try { if (window.__rfqPersist) window.__rfqPersist(); } catch (e) {}
+    mergedJob = { active: true, done: 0, total: missing.length, bytes: 0, failed: [], ctl: new AbortController() };
+    emit();
+    caches.open(CACHE_NAME).then(function (c) {
+      var q = missing.slice();
+      function next() {
+        if (!mergedJob || !mergedJob.active) return Promise.resolve();
+        var it = q.shift(); if (!it) return Promise.resolve();
+        return fetch(it.f, { signal: mergedJob.ctl.signal, cache: "no-store" }).then(function (r) {
+          if (!r || !r.ok) throw new Error("HTTP " + (r && r.status));
+          return r.blob();
+        }).then(function (blob) {
+          if (!blob || blob.size < 5000) throw new Error("ملف صغير");
+          return c.put(abs(it.f), new Response(blob, { headers: { "Content-Type": "audio/mpeg", "X-Rafiq-Bytes": String(blob.size) } })).then(function () {
+            idx[abs(it.f)] = blob.size; mergedJob.bytes += blob.size; saveIdx();
+          });
+        }).catch(function (e) {
+          if (!(e && e.name === "AbortError")) mergedJob.failed.push(it.label || it.f);
+        }).then(function () { mergedJob.done++; emit(); return next(); });
+      }
+      return next();
+    }).then(function () {
+      if (!mergedJob) return;
+      mergedJob.active = false; mergedJob.finished = true;
+      if (mergedJob.stopped) toast("تم إيقاف تحميل صوت الأذكار", false);
+      else if (mergedJob.failed.length) toast("⚠️ تعذّر تحميل " + mergedJob.failed.length + " ملف من صوت الأذكار — أعد المحاولة", true);
+      else toast("✅ صوت الأذكار جاهز بدون إنترنت", false);
+      emit();
+    }).catch(function (e) { if (mergedJob) mergedJob.active = false; emit(); toast("⚠️ تعذّر التحميل: " + (e && e.message || e), true); });
+  };
+  API.stopMerged = function () { if (mergedJob && mergedJob.active) { mergedJob.active = false; mergedJob.stopped = true; try { mergedJob.ctl.abort(); } catch (e) {} emit(); } };
+  API.removeMerged = function () {
+    if (!hasCaches) return Promise.resolve();
+    return caches.open(CACHE_NAME).then(function (c) {
+      return Promise.all(mergedList().map(function (x) { delete idx[abs(x.f)]; return c.delete(abs(x.f)); }));
+    }).then(function () { saveIdx(); emit(); toast("تم حذف صوت الأذكار المحمَّل", false); });
+  };
+
   /* ---------- التسجيلات المحلية (الأدعية والسبحة) ---------- */
   function localFiles() {
     var set = {}, dir = "audio/adhkar-sabah/";
-    function add(f) { set[f.indexOf("/") > -1 ? f : dir + f] = 1; }
-    var F = window.LOCAL_DHIKR_FULL || {}, P = window.LOCAL_DHIKR_PARTS || {};
-    for (var k in F) add(F[k]);
-    for (var k2 in P) for (var m in P[k2]) add(P[k2][m]);
-    var MG = window.RFQ_ADHKAR_MERGED || {};
-    for (var k3 in MG) if (MG[k3] && MG[k3].f) set[MG[k3].f] = 1;
+    /* المتبقي داخل الحزمة: مقاطع آيات إدريس أبكر (ayat-*.mp3) + التسبيح.
+       أما ملفات الأذكار القديمة وصوت الأذكار الموحّد (merged) فأصبحت بعيدة عن الحزمة. */
+    var AYAT = ["002255", "009051", "010107", "011006", "011056", "029060", "035002", "039038"];
+    AYAT.forEach(function (a) { set[dir + "ayat-" + a + ".mp3"] = 1; });
     TASBIH.forEach(function (n) { set["audio/tasbih/" + n + ".mp3"] = 1; });
     return Object.keys(set);
   }
@@ -217,6 +276,8 @@
     ]).then(function (a) {
       out.push({ ok: a[0], label: "واجهة التطبيق محفوظة", fix: "افتح التطبيق مرة واحدة مع اتصال ثابت" });
       out.push({ ok: a[1].have === a[1].total && a[1].total > 0, label: "تسجيلات الأدعية والسبحة (" + a[1].have + "/" + a[1].total + ")", fix: "اضغط «فحص وإصلاح» وأنت متصل" });
+      var mg = mergedState();
+      out.push({ ok: mg.done, label: "صوت الأذكار الموحّد — صباح/مساء/نوم (" + mg.have + "/" + mg.total + ")", fix: "اضغط «تحميل…» في بطاقة صوت الأذكار (مرة واحدة، ≈ 47 م.ب) ليعمل بدون إنترنت" });
       if (s) out.push({ ok: s.done, label: "آيات وسور الأذكار بصوت " + cur.short + " (" + s.have + "/" + s.total + ")" + (cur.noPartial ? " • 🎧 سور كاملة فقط" : ""), fix: "اضغط «تحميل» تحت اسم القارئ" });
       return out;
     });
@@ -290,6 +351,9 @@
         (s.done ? "" : '<button class="rfo-btn" data-a="pick" data-r="' + r.id + '"' + (busy ? " disabled" : "") + '>' + (fresh ? "تحميل الجديد" : s.have ? "إكمال التحميل" : "تحميل") + '…</button>') + '</div></div>';
     });
     h += '<div class="rfo-card"><button class="rfo-btn" style="width:100%" data-a="pickall"' + (busy ? " disabled" : "") + '>⬇ اختيار وتحميل القراء الستة…</button></div>';
+    var mg = mergedState(), mgBusy = mergedJob && mergedJob.active;
+    var mgMeter = mgBusy && mergedJob.total ? mergedJob.done / mergedJob.total : (mg.total ? mg.have / mg.total : 0);
+    h += '<div class="rfo-card' + (mg.done ? " cur" : "") + '"><div class="rfo-row"><b>🎧 صوت الأذكار الموحّد (صباح/مساء/نوم)</b>' + (mg.done ? '<span class="rfo-tag">✓ محمّل</span>' : '<span class="rfo-tag w">' + mg.have + "/" + mg.total + '</span>') + '</div><div class="rfo-bar' + (mgBusy ? " live" : "") + '"><i style="--p:' + mgMeter.toFixed(3) + '"></i></div><div class="rfo-sub"><span>' + (mg.done ? "يعمل بدون إنترنت • " + mb(mg.bytes) : "ثلاثة ملفات صوتية واحدة لكل ورد (~47 م.ب). التشغيل المباشر يحتاج إنترنت؛ حمّلها مرة واحدة لتعمل بدون إنترنت.") + '</span><span class="rfo-sp"></span>' + (mgBusy ? '<button class="rfo-btn d" data-a="mstop">إيقاف</button>' : (mg.done ? '<button class="rfo-btn d" data-a="mdel">حذف</button>' : '<button class="rfo-btn" data-a="mdown"' + (online ? "" : " disabled") + '>' + (mg.have ? "إكمال التحميل" : "تحميل") + '…</button>')) + '</div>' + (mgBusy ? '<div class="rfo-now">⬇ جارٍ تحميل صوت الأذكار… ' + mergedJob.done + "/" + mergedJob.total + '</div>' : "") + '</div>';
     h += '<div class="rfo-card"><div class="rfo-row"><b>🩺 فحص الجاهزية</b><button class="rfo-btn g" data-a="check">فحص وإصلاح</button></div><ul class="rfo-chk">' + (_readyCache ? chkHtml(_readyCache) : "<li>اضغط «فحص وإصلاح» للتأكد أن كل شيء يعمل بدون إنترنت. (الإصلاح يحمّل فقط تسجيلات الأدعية الناقصة من التطبيق نفسه.)</li>") + '</ul><div class="rfo-sub" id="rfoStore" style="margin-top:8px"></div></div>';
     h += '<div class="rfo-card rfo-safe"><div class="rfo-row"><b>🛡 تحميلاتك محفوظة مع كل تحديث</b></div><p class="rfo-sub" style="margin:6px 0;line-height:1.8">عند صدور نسخة جديدة من التطبيق تبقى المقاطع المحمَّلة على جهازك ولا تحتاج لتحميلها مرة أخرى؛ لو أُضيف مقطع جديد يُعرض لك اختياريًا فقط. تُحذف فقط إذا ضغطت «حذف» أو مسحت بيانات الموقع من المتصفح.' + (API.appVersion() ? "<br>نسخة التطبيق الحالية: <b>" + esc(API.appVersion()) + "</b>" : "") + '</p><div class="rfo-sub" id="rfoPersist"></div></div>';
     return h;
@@ -348,6 +412,9 @@
     else if (a === "stop") API.stop();
     else if (a === "persist") { try { (window.__rfqPersist?window.__rfqPersist():Promise.resolve(false)).then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
     else if (a === "del") { if (confirm("حذف تحميلات هذا القارئ من الجهاز؟")) API.remove(r); }
+    else if (a === "mdown") API.downloadMerged();
+    else if (a === "mstop") API.stopMerged();
+    else if (a === "mdel") { if (confirm("حذف صوت الأذكار المحمَّل من الجهاز؟ (سيحتاج التشغيل إلى إنترنت)")) API.removeMerged(); }
     else if (a === "sel") { var i = reciters().findIndex(function (x) { return x.id === r; }); if (i > -1 && window.athMP_setReciter) { athMP_setReciter(i); setTimeout(render, 50); } }
     else if (a === "check") { t.disabled = true; t.textContent = "جارٍ الفحص…"; API.verifyLocal(true).then(function () { return API.readiness(); }).then(function (l) { _readyCache = l; render(); }); }
   });
