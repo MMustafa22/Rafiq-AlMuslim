@@ -7,6 +7,7 @@
 - **ملف نافذة الصلاة الموحّد:** `prayer-window.js` (toMin / isWindowOpen / postAfter) يستخدمه الـ service worker والصفحة.
 - **الاختبارات:** مسار Chrome افتراضي حسب النظام + `CHROME_PATH`، واختبار جديد `test-notifications-fake-clock.mjs` بساعة وهمية (نافذة الوقت، وقت التذكير، تخطيه بعد «صليت»، وتخزين prayed عند الضغط).
 - **تصحيح جدول آيات القرآن:** إصلاح `SURAH_AYAT_COUNT` بعد سورة 95 (المجموع 6236 آية).
+- **استضافة APK:** حجم التطبيق (71MB) تجاوز حد Cloudflare Pages (25MB للملف)، فصار APK يُرفع على GitHub Releases (وسم v16.09) وروابط `/Rafiq-AlMuslim.apk` و`/Rafiq-AlMuslim-16.09.apk` و`/Rafiq-Al-Muslim-16.09.apk` تحوّل إليه 302.
 - الإصدار 1609/16.09 · service worker 16.09 وكاش rm-v503-keep-1609 · `prayer-qibla-notif.js?v=23` · `rafiq-audio.js?v=20261222-1609` · `prayer-window.js?v=1` · `adhkar-merged.js?v=1`.
 
 # v16.08 — إصلاح إشعارات الصلاة · استمرار الأذكار · تنقية صوت الأذكار

@@ -197,8 +197,20 @@ if (!fs.existsSync(apkPath)) {
 /* 4.5) نظافة الملفات العامة والـ APK */
 check('RELEASE.json غير موجود في app/ (فقط في files/)', !fs.existsSync(path.join(APP, 'RELEASE.json')));
 const appApks = fs.readdirSync(APP).filter(f => f.endsWith('.apk'));
-check('نسخة APK واحدة فقط في app/ باسم ثابت', appApks.length === 1 && appApks[0] === 'Rafiq-AlMuslim.apk', appApks.join(', '));
-if (appApks.length === 1 && fs.existsSync(apkPath)) check('APK في app/ يطابق APK في files/', sha256(path.join(APP, appApks[0])) === sha256(apkPath));
+const redir = fs.existsSync(path.join(APP, '_redirects')) ? read(path.join(APP, '_redirects')) : '';
+const ghRelUrl = 'https://github.com/MMustafa22/Rafiq-AlMuslim/releases/download/v' + name + '/Rafiq-AlMuslim.apk';
+check('لا يوجد APK داخل app/ (يُستضاف على GitHub Releases)', appApks.length === 0, appApks.join(', '));
+check('_redirects يحوّل روابط APK إلى GitHub Releases', redir.split('\n').some(l => l.trim() === '/Rafiq-AlMuslim.apk ' + ghRelUrl + ' 302') && redir.split('\n').some(l => l.trim() === '/Rafiq-AlMuslim-' + name + '.apk ' + ghRelUrl + ' 302') && redir.split('\n').some(l => l.trim() === '/Rafiq-Al-Muslim-' + name + '.apk ' + ghRelUrl + ' 302'));
+const bigFiles = [];
+(function scanBig(dir) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['.git', 'node_modules', 'tests', 'tools', '.github', '.wrangler'].includes(ent.name)) continue;
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) scanBig(p);
+    else { const sz = fs.statSync(p).size; if (sz > 25 * 1024 * 1024) bigFiles.push(path.relative(APP, p) + ' ' + sz); }
+  }
+})(APP);
+check('لا ملفات تتجاوز 25MiB في app/ (حد Cloudflare Pages للملف)', bigFiles.length === 0, bigFiles.join(', '));
 const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json', 'RELEASE-NOTES-KHAWATIR.txt'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
 check('لا ملفات داخلية في حزمة Cloudflare', cfDocs.length === 0, cfDocs.join(', '));
 
