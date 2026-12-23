@@ -7,7 +7,7 @@
   window.__rfqLazySections = true;
 
   var jobs = {
-    tarbeya: ["rafiq-tarbeya-data.js?v=9", "rafiq-tarbeya.js?v=11"],
+    tarbeya: ["rafiq-tarbeya-data.js?v=9", "rafiq-tarbeya.js?v=12"],
     khawatir: ["rafiq-khawatir.js?v=10"]
   };
   var loading = {};

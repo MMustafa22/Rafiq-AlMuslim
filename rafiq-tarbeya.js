@@ -9,6 +9,17 @@ var DATA=window.RFQ_TARBEYA||{sheikhs:[],total:0};
 var DB='rafiq-tarbeya-offline-v1',STORE='tracks',PAGE_SIZE=40;
 
 var view='home',curSheikh=null,ser='all',query='',page=0,saved=new Set(),audio=null,currentUrl=null,currentEp=null,lastEp=null;
+var POS_KEY='rm_tarbeya_pos_v1',posSaveAt=0,fallbackIdx=0;
+function posRead(){try{var o=JSON.parse(localStorage.getItem(POS_KEY)||'{}');if(!o||typeof o!=='object')o={};if(!o.map||typeof o.map!=='object')o.map={};return o}catch(e){return {map:{}}}}
+function posWrite(o){try{localStorage.setItem(POS_KEY,JSON.stringify(o))}catch(e){}}
+function fmtPos(s){s=Math.max(0,Math.floor(Number(s)||0));var m=Math.floor(s/60),ss=s%60;return m+':'+(ss<10?'0':'')+ss}
+function savePos(force){try{if(!lastEp||!audio||!isFinite(audio.duration)||audio.duration<20)return;var t=audio.currentTime||0;if(t<5)return;var now=Date.now();if(!force&&now-posSaveAt<4000)return;posSaveAt=now;var o=posRead();if(t>=audio.duration-15){delete o.map[lastEp.u];if(o.last&&o.last.u===lastEp.u)delete o.last}else{var rec={t:lastEp.t||'',pos:Math.floor(t),dur:Math.floor(audio.duration),at:now};o.map[lastEp.u]=rec;o.last=Object.assign({u:lastEp.u},rec);var ks=Object.keys(o.map);if(ks.length>80){ks.sort(function(a,b){return (o.map[a].at||0)-(o.map[b].at||0)});for(var i=0;i<ks.length-80;i++)delete o.map[ks[i]]}}posWrite(o)}catch(e){}}
+function savedPosFor(u){try{var r=posRead().map[u];if(!u||!r)return 0;if(r.pos>=8&&(!r.dur||r.pos<r.dur-15))return r.pos}catch(e){}return 0}
+function findEpAll(u){for(var i=0;i<DATA.sheikhs.length;i++){var sh=DATA.sheikhs[i];for(var j=0;j<sh.series.length;j++){var se=sh.series[j];for(var k=0;k<se.e.length;k++){if(se.e[k].u===u)return {sh:sh.id,ep:{t:se.e[k].t,u:se.e[k].u,s:se.e[k].s||0,series:se.n}}}}}return null}
+function archiveParts(u){try{var m=/^https:\/\/archive\.org\/download\/([^\/]+)\/(.+)$/.exec(u);if(!m)return null;return {id:decodeURIComponent(m[1]),file:decodeURIComponent(m[2].split('?')[0])}}catch(e){return null}}
+function epCandidates(u){var out=[u];var a=archiveParts(u);if(a){var s='https://archive.org/serve/'+encodeURIComponent(a.id)+'/'+a.file.split('/').map(encodeURIComponent).join('/');if(out.indexOf(s)<0)out.push(s)}return out}
+function tryMetaResolve(u){var a=archiveParts(u);if(!a)return Promise.reject(new Error('no-meta'));return fetch('https://archive.org/metadata/'+encodeURIComponent(a.id),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(!j||!j.server||!j.dir||!Array.isArray(j.files))throw new Error('meta');var base=a.file.split('/').pop().toLowerCase();var match=null;for(var i=0;i<j.files.length;i++){var fn=j.files[i]&&j.files[i].name;if(!fn)continue;if(String(fn).toLowerCase()===base||String(fn).toLowerCase()===base.replace(/\.[a-z0-9]+$/,'')+'.mp3'){match=String(fn);break}}if(!match)throw new Error('file-missing');return 'https://'+j.server+String(j.dir).replace(/\/$/,'')+'/'+match.split('/').map(encodeURIComponent).join('/')})}
+function fetchEp(u){var cand=epCandidates(u),i=0;function next(){if(i>=cand.length)return tryMetaResolve(u).then(function(mu){return fetch(mu,{mode:'cors'})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).catch(function(){throw new Error('تعذر الوصول للملف من المصدر أو البديل')});var cur=cand[i++];return fetch(cur,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).catch(function(){return next()})}return next()}
 
 var css=
 '#tarbeya.page{padding-bottom:40px}.tb-wrap{max-width:960px;margin:0 auto;padding:18px 14px 32px;direction:rtl}'+
@@ -59,6 +70,9 @@ var css=
 'html[data-rafiq-theme="light"] .tb-card .tb-cc{color:#8a6a1f}'+
 'html[data-rafiq-theme="light"] .tb-status{color:#7a5c14}'+
 'html[data-rafiq-theme="light"] .tb-sub{color:#6b5a44}'+
+'.tb-resume{border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:12px 14px;margin:10px 0 4px;background:linear-gradient(135deg,rgba(24,73,58,.9),rgba(12,30,44,.94));color:#f8edce;font-family:Tajawal,sans-serif}'+
+'.tb-resume-t{font-size:.82rem;font-weight:800;color:#f1d18a}.tb-resume-n{font-size:.92rem;font-weight:800;margin:3px 0;line-height:1.6}.tb-resume-m{font-size:.75rem;color:#cbd5e1}.tb-resume-a{display:flex;gap:8px;margin-top:8px}'+
+'html[data-rafiq-theme="light"] .tb-resume{background:#fffdf8;color:#2b2115;border-color:rgba(163,120,19,.3)}html[data-rafiq-theme="light"] .tb-resume-t{color:#7a5c14}html[data-rafiq-theme="light"] .tb-resume-m{color:#6b5a44}'+
 '@media(max-width:560px){.tb-item{grid-template-columns:1fr}.tb-actions{justify-content:flex-start}}';
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -92,7 +106,9 @@ function renderHome(){
   }).join('')+'</div>';
   var idx=document.getElementById('tbIndex');if(idx)idx.hidden=true;
   var cnt=document.getElementById('tbCount');if(cnt)cnt.textContent=DATA.total.toLocaleString('en-US')+'حلقة في '+DATA.sheikhs.length+' مكتبات صوتية';
+  renderResumeCard();
 }
+function renderResumeCard(){var host=document.getElementById('tbResume');if(!host)return;var last=null;try{last=posRead().last}catch(e){}var found=last&&last.u?findEpAll(last.u):null;if(!found||!(last.pos>=8)||(last.dur&&last.pos>=last.dur-15)){host.innerHTML='';host.hidden=true;return}host.hidden=false;var pct=last.dur?Math.min(100,Math.round(last.pos*100/last.dur)):0;host.innerHTML='<div class="tb-resume"><div class="tb-resume-t">▶ متابعة الاستماع</div><div class="tb-resume-n">'+esc(found.ep.t)+'</div><div class="tb-resume-m">توقفت عند '+fmtPos(last.pos)+(last.dur?' من '+fmtPos(last.dur)+' ('+pct+'%)':'')+'</div><div class="tb-resume-a"><button type="button" class="tb-btn" data-resume="'+esc(last.u)+'">متابعة</button><button type="button" class="tb-btn save" data-resume-clear="1">إخفاء</button></div></div>'}
 
 function renderSheikhHead(){
   var sh=sheikh();if(!sh)return '';
@@ -126,16 +142,24 @@ function renderList(){
 }
 
 function showNow(title){var t=document.getElementById('tbNowTitle');if(t)t.textContent=title;var n=document.getElementById('tbNow');if(n)n.hidden=false}
-function playLocal(blob,title){currentEp=null;notifyOther();var src=URL.createObjectURL(blob);if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}}currentUrl=src;audio.src=src;audio.play().catch(function(){status('اضغط تشغيل من المشغّل لبدء الاستماع.')});showNow(title)}
+function seekToSaved(want,x){if(!want)return;var done=false;var clean=function(){try{audio.removeEventListener('loadedmetadata',go);audio.removeEventListener('canplay',go)}catch(e){}};var go=function(){if(done)return;try{if(audio.duration&&want<audio.duration-5){audio.currentTime=want;done=true;clean()}}catch(e){}};audio.addEventListener('loadedmetadata',go);audio.addEventListener('canplay',go);setTimeout(go,120);setTimeout(go,600);setTimeout(function(){clean();done=true},8000)}
+function playLocal(blob,title,x,want){currentEp=null;if(x)lastEp=x;notifyOther();var src=URL.createObjectURL(blob);if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}}currentUrl=src;audio.src=src;seekToSaved(want,x);audio.play().catch(function(){status('اضغط تشغيل من المشغّل لبدء الاستماع.')});showNow(title)}
 function playEp(x){
-  lastEp=x;
+  lastEp=x;fallbackIdx=0;try{x.__metaTried=false}catch(e){}
+  var want=savedPosFor(x.u);
   getSaved(x.u).then(function(rec){
-    if(rec&&rec.blob){saved.add(x.u);playLocal(rec.blob,x.t);status('تشغيل النسخة المحفوظة داخل التطبيق — تعمل دون إنترنت.');return}
+    if(rec&&rec.blob){saved.add(x.u);playLocal(rec.blob,x.t,x,want);status('تشغيل النسخة المحفوظة داخل التطبيق — تعمل دون إنترنت.'+(want?' (استكمال من '+fmtPos(want)+')':''));return}
     notifyOther();
     if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}currentUrl=null}
-    currentEp=x;audio.src=x.u;audio.load();audio.play().catch(function(){status('اضغط تشغيل من المشغّل، أو تحقق من الاتصال.')});showNow(x.t);
-    status('تشغيل مباشر من أرشيف الإنترنت.');
-  }).catch(function(){notifyOther();currentEp=x;audio.src=x.u;audio.play().catch(function(){});showNow(x.t);status('تشغيل مباشر من المصدر.')});
+    currentEp=x;audio.src=x.u;audio.load();seekToSaved(want,x);audio.play().catch(function(){status('اضغط تشغيل من المشغّل، أو تحقق من الاتصال.')});showNow(x.t);
+    status(want?('تشغيل مباشر — استكمال من '+fmtPos(want)):'تشغيل مباشر من أرشيف الإنترنت.');
+  }).catch(function(){notifyOther();currentEp=x;audio.src=x.u;audio.load();if(want)seekToSaved(want,x);audio.play().catch(function(){});showNow(x.t);status('تشغيل مباشر من المصدر.')});
+}
+function onAudioError(){
+  if(!currentEp)return;var ep=currentEp,cand=epCandidates(ep.u);
+  if(fallbackIdx+1<cand.length){fallbackIdx++;status('تعذّر الرابط الأساسي — جارٍ تجربة رابط بديل…');audio.src=cand[fallbackIdx];audio.load();audio.play().catch(function(){});return}
+  if(archiveParts(ep.u)&&!ep.__metaTried){ep.__metaTried=true;status('جارٍ البحث عن رابط بديل من أرشيف الإنترنت…');var orig=currentEp;tryMetaResolve(ep.u).then(function(mu){if(currentEp!==orig)return;audio.src=mu;audio.load();return audio.play()}).catch(function(){if(currentEp===orig)status('تعذّر تشغيل الحلقة — جرّب لاحقًا أو استخدم «تنزيل للجهاز».')});return}
+  status('تعذّر تشغيل الحلقة — تحقق من الاتصال أو جرّب لاحقًا.');
 }
 function stepEp(dir){var arr=episodes();if(!arr.length)return;var idx=lastEp?arr.findIndex(function(e){return e.u===lastEp.u}):-1;if(idx<0)idx=dir<0?0:-1;var nx=arr[(idx+dir+arr.length)%arr.length];if(nx)playEp(nx)}
 function saveEp(x,btn){
@@ -143,7 +167,7 @@ function saveEp(x,btn){
   status('يتم تنزيل الحلقة'+(x.s?' ('+mb(x.s)+')':'')+' وحفظها على جهازك. لا تغلق الصفحة حتى يكتمل.');
   var persist=(window.__rfqPersist?window.__rfqPersist():Promise.resolve(false));
   Promise.resolve(persist).catch(function(){return false}).then(function(p){
-    return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}).then(function(blob){
+    return fetchEp(x.u).then(function(blob){
       if(!blob.size)throw new Error('ملف فارغ');
       return tx('readwrite',function(s){return s.put({u:x.u,t:x.t,series:x.series,blob:blob,size:blob.size,savedAt:Date.now()})}).then(function(){return p});
     });
@@ -154,7 +178,7 @@ function downloadEp(x,btn){
   btn.disabled=true;btn.textContent='جارٍ التجهيز…';
   getSaved(x.u).catch(function(){return null}).then(function(rec){
     if(rec&&rec.blob)return rec.blob;
-    return fetch(x.u,{mode:'cors'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()});
+    return fetchEp(x.u);
   }).then(function(blob){
     var _fn=(x.t||'lesson').replace(/[\\/:*?"<>|]/g,'-')+'.mp3';
     if(window.rfqSaveFile){window.rfqSaveFile(blob,_fn,x.t||_fn).then(function(ok){btn.disabled=false;btn.textContent='⬇ تنزيل للجهاز';status(ok?'تم تجهيز الحلقة — اختر حفظ في الملفات أو أي تطبيق.':'تعذّر حفظ الملف على هذا الجهاز.')});return;}
@@ -189,7 +213,7 @@ function ensureUI(){
     '<p>اختر المحاضر ليظهر لك كل حلقاته: استماع مباشر، وتنزيل للجهاز، وحفظ داخل التطبيق للاستماع دون إنترنت.</p>'+
     '<div class="tb-meta" id="tbCount">'+DATA.total.toLocaleString('en-US')+' حلقة في '+DATA.sheikhs.length+' مكتبات</div>'+
     '<div class="tb-cite">المصدر: <a href="https://archive.org" target="_blank" rel="noopener">أرشيف الإنترنت</a> — الملفات تُشغَّل وتُنزَّل من المصدر مباشرة.</div></header>'+
-    '<div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
+    '<div id="tbResume" hidden></div><div class="tb-now" id="tbNow" hidden><div class="tb-now-head"><strong id="tbNowTitle"></strong><button class="tb-car-btn" type="button" id="tbCarBtn">🚗 شاشة السيارة</button></div><audio id="tbAudio" controls preload="none"></audio></div>'+
     '<div id="tbBody"></div>'+
     '<div class="tb-status" id="tbStatus" aria-live="polite"></div>'+
     '<div class="tb-storage">الحلقات المحفوظة تبقى في مساحة هذا المتصفح بعد تحديث التطبيق ما دام على النطاق نفسه ولم تُمسح بيانات الموقع. لتنزيل دائم خارج التطبيق اختر «تنزيل للجهاز».</div></div>';
@@ -197,6 +221,12 @@ function ensureUI(){
   if(main&&main.parentNode)main.parentNode.insertBefore(p,main.nextSibling);else document.body.appendChild(p);
 
   audio=document.getElementById('tbAudio');
+  audio.addEventListener('timeupdate',function(){savePos(false)});
+  audio.addEventListener('pause',function(){savePos(true)});
+  audio.addEventListener('ended',function(){savePos(true)});
+  audio.addEventListener('error',function(){onAudioError()});
+  window.addEventListener('pagehide',function(){savePos(true)});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)savePos(true)});
   audio.addEventListener('ended',function(){stepEp(1)});
   document.getElementById('tbBack').addEventListener('click',function(){
     if(typeof shPg==='function')shPg('mainApp');
@@ -208,6 +238,8 @@ function ensureUI(){
   document.getElementById('tbCarBtn').addEventListener('click',openCar);
   var body=document.getElementById('tbBody');
   body.addEventListener('click',function(e){
+    var res=e.target.closest&&e.target.closest('[data-resume],[data-resume-clear]');
+    if(res){if(res.hasAttribute('data-resume-clear')){try{var o=posRead();delete o.last;posWrite(o)}catch(_){}renderResumeCard();return}var f=findEpAll(res.getAttribute('data-resume'));if(f){curSheikh=f.sh;view='sheikh';ser='all';query='';page=0;renderList();var ix=document.getElementById('tbIndex');if(ix)ix.hidden=false;playEp(f.ep)}return}
     var card=e.target.closest&&e.target.closest('[data-sheikh]');
     if(card){openSheikh(card.getAttribute('data-sheikh'));return}
     var chip=e.target.closest&&e.target.closest('.tb-chip');
@@ -254,5 +286,5 @@ document.addEventListener('click',function(e){
 });
 function init(){try{ensureUI()}catch(e){if(window.console)console.error('[tarbeya]',e)}refreshSaved()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-window.addEventListener('beforeunload',function(){if(currentUrl)try{URL.revokeObjectURL(currentUrl)}catch(e){}});
+window.addEventListener('beforeunload',function(){savePos(true);if(currentUrl)try{URL.revokeObjectURL(currentUrl)}catch(e){}});
 })();

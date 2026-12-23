@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.16';
-  var APP_VERSION_CODE = 1616;
+  var APP_VERSION = '16.17';
+  var APP_VERSION_CODE = 1617;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -63,7 +63,36 @@
   var updateState = { checking: false, ok: null, hasUpdate: false, remoteName: '', error: '', at: 0 };
 
   function isApkShell() { try { return location.hostname.indexOf('appassets') >= 0; } catch (_) { return false; } }
+  function hasNative() { try { return !!(window.RafiqNative && typeof window.RafiqNative === 'object'); } catch (_) { return false; } }
+  function hasNativeUpdater() { try { return !!(window.RafiqNative && typeof window.RafiqNative.apkUpdateStart === 'function'); } catch (_) { return false; } }
   function downloadUrl() { return 'https://github.com/MMustafa22/Rafiq-AlMuslim/releases/latest'; }
+  var REMOTE_BASES = ['https://mmustafa22.github.io/Rafiq-AlMuslim/', 'https://rafiqalmuslim.pages.dev/'];
+  var apkState = { phase: 'idle', pct: 0, received: 0, total: 0 };
+
+  function fetchWithTimeout(url, ms) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, ms || 12000) : 0;
+    var opts = { cache: 'no-store' };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function remoteJson(name) {
+    var i = 0;
+    function next() {
+      if (i >= REMOTE_BASES.length) return Promise.reject(new Error('تعذّر الاتصال بالخادم'));
+      var base = REMOTE_BASES[i++];
+      return fetchWithTimeout(base + name + '?t=' + Date.now(), 12000).catch(function () { return next(); });
+    }
+    return next();
+  }
+  function fetchVersionJson() {
+    if (isApkShell()) return remoteJson('version.json');
+    return fetchWithTimeout('version.json?t=' + Date.now(), 12000).catch(function () { return remoteJson('version.json'); });
+  }
 
   function dismissedToday(name) {
     try {
@@ -77,21 +106,126 @@
   }
 
   function updateHint() {
+    if (hasNativeUpdater()) return '<div style="font-weight:400;font-size:.74rem;opacity:.9;margin-top:2px;line-height:1.5">سيتم تنزيل التحديث داخل التطبيق مع شريط تقدّم، والتحقق من بصمة الملف، ثم فتح شاشة التثبيت مباشرة.</div>';
     return '<div style="font-weight:400;font-size:.74rem;opacity:.9;margin-top:2px;line-height:1.5">قبل التثبيت اعمل نسخة احتياطية من الإعدادات (رمز QR). لو نسختك أقدم من 15.96 وظهر خطأ «لم يتم تثبيت التطبيق»: امسح التطبيق ثم ثبّت النسخة الجديدة مرة واحدة (تحميلاتك على الويب تبقى).</div>';
+  }
+
+  function apkErrText(code) {
+    if (code === 'hash') return 'البصمة غير مطابقة — أُلغي التنزيل حفاظًا على الأمان.';
+    if (code === 'network') return 'تعذّر تنزيل التحديث. تحقق من الاتصال وحاول مرة أخرى.';
+    if (code === 'install') return 'تعذّر فتح شاشة التثبيت.';
+    if (code === 'input') return 'رابط التحديث أو بصمته غير صالحة.';
+    if (code === 'cancelled') return 'تم إلغاء التنزيل.';
+    if (code === 'prepare') return (apkState && apkState.msg) || 'تعذّر تجهيز التحديث.';
+    return 'تعذّر التحديث.';
+  }
+  function progText() {
+    var p = apkState || {};
+    if (p.phase === 'prepare') return 'جارٍ تجهيز التحديث…';
+    if (p.phase === 'download') {
+      var pct = Number(p.pct) || 0;
+      var size = p.total > 0 ? (' (' + (p.received / 1048576).toFixed(1) + ' / ' + (p.total / 1048576).toFixed(1) + ' م.ب)') : '';
+      return 'جارٍ تنزيل التحديث… ' + pct.toFixed(0) + '%' + size;
+    }
+    if (p.phase === 'verified') return '✓ تم التحقق من بصمة الملف — جارٍ تجهيز التثبيت…';
+    if (p.phase === 'need_permission') return 'اسمح بتثبيت التطبيقات من الإعدادات التي فُتحت، ثم ارجع للتطبيق — سيبدأ التثبيت تلقائيًا.';
+    if (p.phase === 'installing') return 'جارٍ فتح شاشة التثبيت…';
+    if (p.phase === 'error') return '⚠️ ' + apkErrText(p.code);
+    return '';
+  }
+  function paintApkProgress() {
+    var p = apkState || { phase: 'idle' };
+    var active = ['prepare', 'download', 'verified', 'need_permission', 'installing', 'error'].indexOf(p.phase) >= 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.rfq-upd-prog'), function (el) {
+      el.hidden = !active;
+      if (!active) return;
+      var bar = el.querySelector('.rfq-upd-bar i');
+      var txt = el.querySelector('.rfq-upd-ptxt');
+      if (txt) txt.textContent = progText();
+      var pct = p.phase === 'download' ? Number(p.pct) || 0 : (p.phase === 'verified' || p.phase === 'installing' || p.phase === 'need_permission') ? 100 : p.phase === 'prepare' ? 3 : 0;
+      if (bar) { bar.style.width = pct + '%'; bar.style.background = p.phase === 'error' ? '#ef4444' : '#f4d58d'; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('button.rfq-upd-go'), function (b) {
+      var busy = p.phase === 'prepare' || p.phase === 'download' || p.phase === 'installing';
+      b.disabled = busy;
+      b.style.opacity = busy ? '.65' : '1';
+      b.textContent = p.phase === 'download' ? ('⏳ ' + (Number(p.pct) || 0).toFixed(0) + '%') : p.phase === 'need_permission' ? '🔄 إعادة المحاولة' : '⬇️ تحديث الآن';
+    });
+  }
+  function onApkProgress(d) {
+    if (!d || typeof d !== 'object') return;
+    apkState = d;
+    if (d.phase === 'error') toast('تعذّر تحديث التطبيق', apkErrText(d.code));
+    else if (d.phase === 'need_permission') toast('خطوة أخيرة للتثبيت', 'اسمح بتثبيت التطبيقات ثم ارجع للتطبيق.');
+    else if (d.phase === 'verified') toast('تم التحقق من التحديث ✓', 'جارٍ فتح شاشة التثبيت.');
+    paintApkProgress();
+  }
+  function startUpdateFlow() {
+    if (!hasNativeUpdater()) {
+      try { window.open(downloadUrl(), '_blank', 'noopener'); } catch (_) {}
+      return;
+    }
+    if (apkState && (apkState.phase === 'prepare' || apkState.phase === 'download' || apkState.phase === 'installing')) return;
+    // لو الملف سبق تنزيله والتحقق منه وناقص فقط السماح بالتثبيت: أكمل بدون إعادة تنزيل.
+    try {
+      if (window.RafiqNative && typeof window.RafiqNative.apkRetryInstall === 'function') {
+        if (window.RafiqNative.apkRetryInstall()) {
+          if (!apkState || apkState.phase !== 'need_permission') apkState = { phase: 'installing' };
+          paintApkProgress();
+          return;
+        }
+      }
+    } catch (_) {}
+    apkState = { phase: 'prepare' };
+    paintApkProgress();
+    remoteJson('apk-info.json').then(function (info) {
+      if (!info || !(Number(info.versionCode) > APP_VERSION_CODE)) throw new Error('لا يتوفر ملف تحديث مطابق لهذا الإصدار بعد.');
+      if (!/^[0-9a-fA-F]{64}$/.test(String(info.sha256 || ''))) throw new Error('بصمة التحديث غير متوفرة.');
+      if (!/^https:\/\/github\.com\/.+\/releases\/download\/.+\.apk$/i.test(String(info.url || ''))) throw new Error('رابط التحديث غير صالح.');
+      apkState = { phase: 'download', pct: 0, received: 0, total: Number(info.size) || 0 };
+      paintApkProgress();
+      var ok = false;
+      try { ok = window.RafiqNative.apkUpdateStart(String(info.url), String(info.sha256)); } catch (_) {}
+      if (!ok) throw new Error('تعذّر بدء التنزيل.');
+    }).catch(function (e) {
+      onApkProgress({ phase: 'error', code: 'prepare', msg: (e && e.message) || '' });
+    });
+  }
+
+  function bindBanner(b) {
+    var x = b.querySelector('.rfq-upd-x');
+    if (x) x.onclick = function () {
+      var last = loadLastCheck();
+      dismissBanner((updateState && updateState.remoteName) || (last && last.name) || '');
+    };
+    var g = b.querySelector('button.rfq-upd-go');
+    if (g) g.onclick = function () { startUpdateFlow(); };
   }
 
   function showBanner(name) {
     var b = $('rfqUpdBanner');
-    if (b) { var t = b.querySelector('.rfq-upd-t'); if (t) t.innerHTML = '<div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint(); return; }
+    var native = hasNativeUpdater();
+    var btn = native
+      ? '<button type="button" class="rfq-upd-go" style="flex:none;border:0;cursor:pointer;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem;font-family:inherit">⬇️ تحديث الآن</button>'
+      : '<a class="rfq-upd-go" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" style="flex:none;text-decoration:none;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem">⬇️ تحميل الآن</a>';
+    var prog = '<div class="rfq-upd-prog" hidden style="margin-top:6px;font-weight:400;font-size:.74rem;line-height:1.5"><div class="rfq-upd-bar" style="height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:4px"><i style="display:block;height:100%;width:0;background:#f4d58d;transition:width .25s"></i></div><span class="rfq-upd-ptxt"></span></div>';
+    if (b) {
+      var t = b.querySelector('.rfq-upd-t');
+      if (t) t.innerHTML = '<div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + prog;
+      bindBanner(b);
+      paintApkProgress();
+      return;
+    }
     b = document.createElement('div');
     b.id = 'rfqUpdBanner';
     b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;z-index:13000;top:calc(8px + env(safe-area-inset-top,0px));inset-inline:10px;margin:auto;max-width:560px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;border:1px solid rgba(212,175,55,.6);background:linear-gradient(135deg,rgba(20,42,48,.98),rgba(15,23,42,.98));color:#fff8df;font:700 .86rem/1.5 Tajawal,Arial,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45)';
-    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0"><div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + '</span>' +
-      '<a class="rfq-upd-go" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" style="flex:none;text-decoration:none;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem">⬇️ تحميل الآن</a>' +
+    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0"><div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + prog + '</span>' +
+      btn +
       '<button type="button" class="rfq-upd-x" aria-label="إغلاق" style="flex:none;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:30px;height:30px;font-size:1rem;cursor:pointer">×</button>';
     document.body.appendChild(b);
-    b.querySelector('.rfq-upd-x').addEventListener('click', function () { dismissBanner(name); });
+    bindBanner(b);
+    paintApkProgress();
   }
 
   function setLastCheck(res) {
@@ -105,8 +239,7 @@
     if (updateState.checking) return Promise.resolve(updateState);
     updateState.checking = true;
     renderUpdateStatus();
-    return fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    return fetchVersionJson()
       .then(function (v) {
         var code = Number(v && v.versionCode) || 0;
         var name = String((v && v.versionName) || '');
@@ -121,7 +254,7 @@
         }
         renderUpdateStatus();
         if (manual) {
-          toast(has ? 'يوجد إصدار جديد ' + name : 'التطبيق محدّث', has ? 'اضغط «تحميل الآن» للتحديث إلى أحدث نسخة.' : 'أنت على أحدث إصدار (' + APP_VERSION + ').');
+          toast(has ? 'يوجد إصدار جديد ' + name : 'التطبيق محدّث', has ? (hasNativeUpdater() ? 'اضغط «تحديث الآن» — سيُنزَّل داخل التطبيق ويُثبَّت مباشرة.' : 'اضغط «تحميل الآن» للتحديث إلى أحدث نسخة.') : 'أنت على أحدث إصدار (' + APP_VERSION + ').');
         }
         return updateState;
       })
@@ -327,12 +460,285 @@
     }
   }
 
+  /* ===================== إشعارات: فحص + اختبار + ملخص أسبوعي ===================== */
+  function diagRow(ok, label, detail, fix) {
+    var icon = ok === true ? '✅' : ok === false ? '❌' : 'ℹ️';
+    return '<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.8rem;line-height:1.65"><span style="flex:none">' + icon + '</span><span><b>' + esc(label) + '</b>' + (detail ? ' — ' + esc(detail) : '') + (fix ? '<br><span style="opacity:.85">' + esc(fix) + '</span>' : '') + '</span></div>';
+  }
+  function supportsScheduledNotifs() {
+    try { return ('Notification' in window) && typeof TimestampTrigger === 'function' && ('showTrigger' in Notification.prototype); } catch (_) { return false; }
+  }
+  function runNotificationDiagnostics() {
+    var out = $('rfqNotifDiag');
+    if (!out) return;
+    out.innerHTML = '<div class="rs-sub">⏳ جارٍ فحص حالة الإشعارات…</div>';
+    var rows = [];
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = false;
+    try { standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) {}
+    var nd = null;
+    if (hasNative()) { try { nd = JSON.parse(window.RafiqNative.notifDiagnostics() || '{}') || {}; } catch (_) { nd = null; } }
+    if (nd && nd.platform === 'android') {
+      var man = String(nd.manufacturer || '').toLowerCase();
+      rows.push(diagRow(nd.permission === 'granted', 'إذن الإشعارات', nd.permission === 'granted' ? 'مفعّل' : (nd.permission === 'denied' ? 'مرفوض' : 'لم يُطلب بعد'), nd.permission === 'granted' ? '' : 'اضغط «إعدادات الإشعارات» وفعّل إشعارات التطبيق.'));
+      rows.push(diagRow(nd.notificationsEnabled !== false, 'إشعارات التطبيق في النظام', nd.notificationsEnabled !== false ? 'مسموحة' : 'مغلقة', nd.notificationsEnabled !== false ? '' : 'افتح «إعدادات الإشعارات» وفعّل السماح بالإشعارات.'));
+      rows.push(diagRow(!nd.channelBlocked, 'قنوات الأذان والتنبيهات', nd.channelBlocked ? 'إحدى القنوات مكتومة' : 'تعمل', nd.channelBlocked ? 'من «إعدادات الإشعارات» فعّل قنوات الأذان والتنبيهات.' : ''));
+      rows.push(diagRow(nd.exactAlarm !== false, 'المنبهات الدقيقة', nd.exactAlarm !== false ? 'مفعّلة' : 'متوقفة — قد تتأخر الإشعارات المجدولة', nd.exactAlarm !== false ? '' : 'اضغط «المنبهات الدقيقة» وفعّلها (سامسونج: المنبهات والتذكيرات).'));
+      rows.push(diagRow(!nd.batteryOptimized, 'توفير البطارية', nd.batteryOptimized ? 'مفعّل — قد يمنع الإشعارات عند إغلاق التطبيق' : 'غير مقيّد', nd.batteryOptimized ? 'اضغط «إعدادات البطارية» واختر عدم التقييد / بدون قيود.' : ''));
+      if (/xiaomi|redmi|poco/.test(man)) rows.push(diagRow(null, 'نصيحة شاومي', 'من إعدادات التطبيق: الإشعارات العائمة + القفل + «بدون قيود» للبطارية، وفعّل «التشغيل التلقائي».'));
+      else if (/samsung/.test(man)) rows.push(diagRow(null, 'نصيحة سامسونج', 'من العناية بالجهاز: أخرج التطبيق من «النوم العميق» و«النوم» وفعّل المنبهات والتذكيرات.'));
+      else if (/huawei|honor/.test(man)) rows.push(diagRow(null, 'نصيحة هواوي', 'من إعدادات التطبيق: التشغيل التلقائي، وإدارة البطارية «إدارة تلقائية» ثم إيقاف التوفير.'));
+      else if (/oppo|realme|oneplus/.test(man)) rows.push(diagRow(null, 'نصيحة OPPO/Realme', 'فعّل التشغيل التلقائي، واسمح بالنشاط في الخلفية، واختر «بدون قيود» للبطارية.'));
+      else if (/vivo/.test(man)) rows.push(diagRow(null, 'نصيحة Vivo', 'اسمح بالتشغيل في الخلفية من إدارة البطارية.'));
+      var pj = Number(nd.pendingJobs) || 0;
+      rows.push(diagRow(null, 'تنبيهات مجدولة قادمة', pj + ' تنبيه', pj ? 'ستعمل والتطبيق مغلق طالما المنبهات الدقيقة مفعّلة والبطارية غير مقيّدة.' : 'افتح التطبيق وأعد تفعيل الإشعارات من إعدادات الأذان.'));
+      if (nd.canInstallApk === false) rows.push(diagRow(null, 'تثبيت التحديثات', 'السماح بتثبيت التطبيقات غير مفعّل', 'سيُطلب منك السماح تلقائيًا عند أول تحديث داخل التطبيق.'));
+    } else {
+      var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      rows.push(diagRow(perm === 'granted', 'إذن الإشعارات', perm === 'granted' ? 'مفعّل' : perm === 'denied' ? 'مرفوض' : perm === 'unsupported' ? 'المتصفح لا يدعم الإشعارات' : 'لم يُطلب بعد', perm === 'granted' ? '' : 'اضغط «إشعار تجريبي الآن» للسماح، أو فعّل الإشعارات من إعدادات الموقع/المتصفح.'));
+      var swOk = ('serviceWorker' in navigator);
+      var ctl = false; try { ctl = !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (_) {}
+      if (swOk) rows.push(diagRow(ctl, 'خدمة الخلفية (Service Worker)', ctl ? 'نشطة' : 'غير نشطة بعد', ctl ? '' : 'أعد تحميل الصفحة مرة، وتأكد أنك تستخدم https.'));
+      else rows.push(diagRow(false, 'خدمة الخلفية', 'غير مدعومة في هذا المتصفح', 'استخدم Chrome أو تطبيق أندرويد.'));
+      var sched = supportsScheduledNotifs();
+      rows.push(diagRow(sched, 'جدولة إشعارات مع إغلاق التطبيق', sched ? 'مدعومة في هذا المتصفح' : 'غير مدعومة — الجدولة تحتاج Chrome على أندرويد أو تطبيق أندرويد', sched ? '' : 'على iPhone أو بعض المتصفحات قد لا يصل الأذان والتطبيق مغلق؛ تطبيق أندرويد هو الأكثر اعتمادية.'));
+      rows.push(diagRow(standalone ? true : null, 'تثبيت التطبيق', standalone ? 'مثبّت على الجهاز' : 'يعمل من المتصفح', standalone ? '' : 'ثبّت التطبيق (إضافة إلى الشاشة الرئيسية) لتحسين الإشعارات والاستمرارية.'));
+      if (ios) rows.push(diagRow(null, 'ملاحظة iPhone', 'إشعارات PWA على iPhone محدودة عند إغلاق التطبيق ولا تدعم الجدولة الكاملة.', 'إن أردت اعتمادية أعلى للأذان استخدم تطبيق أندرويد.'));
+      var ns = notifSettings();
+      rows.push(diagRow(null, 'الوضع الهادئ', ns.quietEnabled === true ? ('مفعّل من ' + (ns.quietStart || '23:30') + ' إلى ' + (ns.quietEnd || '05:00')) : 'غير مفعّل', 'الأذان لا يتأثر بالوضع الهادئ.'));
+    }
+    out.innerHTML = rows.join('');
+  }
+
+  function testNotificationNow() {
+    if (hasNative()) {
+      try {
+        if (window.RafiqNative.notifPermission() !== 'granted') {
+          try { window.RafiqNative.requestNotifPermission(); } catch (_) {}
+          toast('الإشعارات غير مفعّلة', 'وافق على طلب الإذن ثم اضغط الاختبار مرة أخرى.');
+          return;
+        }
+        window.RafiqNative.showNotificationEx('🔔 اختبار الإشعارات', 'إذا ظهر هذا الإشعار فالإشعارات الفورية تعمل الآن.', 'rafiq-test-now-' + Date.now(), false, '', '', '');
+        toast('تم إرسال إشعار تجريبي', 'اسحب شريط الإشعارات لرؤيته.');
+        return;
+      } catch (_) {}
+    }
+    if (!('Notification' in window)) { toast('الإشعارات غير مدعومة', 'هذا المتصفح لا يدعم إشعارات النظام.'); return; }
+    function fire() {
+      var opts = { body: 'إذا ظهر هذا الإشعار فالإشعارات الفورية تعمل الآن.', tag: 'rafiq-test-now', dir: 'rtl', lang: 'ar', data: { testId: 'now-' + Date.now() } };
+      var p;
+      if ('serviceWorker' in navigator) p = navigator.serviceWorker.ready.then(function (reg) { return reg.showNotification('🔔 اختبار الإشعارات', opts); });
+      else p = Promise.resolve(new Notification('🔔 اختبار الإشعارات', opts));
+      Promise.resolve(p).then(function () { toast('تم إرسال إشعار تجريبي', 'لو ما وصلش، استخدم الفحص أعلاه.'); }).catch(function (e) { toast('تعذّر عرض الإشعار', (e && e.message) || 'تحقق من الإذن.'); });
+    }
+    if (Notification.permission === 'granted') fire();
+    else if (Notification.permission === 'denied') toast('الإشعارات مرفوضة', 'فعّلها من إعدادات المتصفح/النظام.');
+    else Notification.requestPermission().then(function (p) { if (p === 'granted') fire(); else toast('لم يُسمح بالإشعارات', ''); });
+  }
+
+  function testNotificationMinute() {
+    if (hasNative()) {
+      try {
+        if (window.RafiqNative.notifPermission() !== 'granted') {
+          try { window.RafiqNative.requestNotifPermission(); } catch (_) {}
+          toast('الإشعارات غير مفعّلة', 'وافق على طلب الإذن ثم أعد المحاولة.');
+          return;
+        }
+        var ok = window.RafiqNative.scheduleOne('rafiq-test-min-' + Date.now(), '⏱️ اختبار إشعار مجدول', 'إذا ظهر هذا الإشعار بعد دقيقة فجدولة التنبيهات تعمل.', Date.now() + 60000, false);
+        if (!ok) { toast('تعذّر جدولة الاختبار', 'تحقق من إذن الإشعارات والمنبهات الدقيقة.'); return; }
+        toast('⏱️ تم جدولة اختبار بعد دقيقة', 'تقدر تقفل التطبيق لاختبار وصوله في الخلفية.');
+        return;
+      } catch (_) {}
+    }
+    if (!supportsScheduledNotifs()) { toast('الجدولة غير مدعومة هنا', 'المتصفح لا يدعم إشعارات مجدولة مع الإغلاق. جرّب Chrome على أندرويد أو تطبيق أندرويد.'); return; }
+    if (!('Notification' in window) || Notification.permission !== 'granted') { toast('فعّل الإذن أولًا', 'اضغط «إشعار تجريبي الآن» للسماح بالإشعارات.'); return; }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.showNotification('⏱️ اختبار إشعار مجدول', { body: 'إذا ظهر هذا الإشعار بعد دقيقة فجدولة التنبيهات تعمل.', tag: 'rafiq-test-min', dir: 'rtl', lang: 'ar', showTrigger: new TimestampTrigger(Date.now() + 60000), data: { testId: 'min-' + Date.now() } });
+    }).then(function () { toast('⏱️ تم جدولة اختبار بعد دقيقة', 'تقدر تقفل التطبيق لو المتصفح يدعم الجدولة.'); }).catch(function (e) { toast('تعذّر جدولة الاختبار', (e && e.message) || ''); });
+  }
+
+  function dayKey(d) { return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+  function readSWPrayed() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open('rm-sw-data', 1);
+        r.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('schedule')) db.createObjectStore('schedule');
+          if (!db.objectStoreNames.contains('notified')) db.createObjectStore('notified');
+        };
+        r.onerror = function () { res({}); };
+        r.onsuccess = function () {
+          try {
+            var db = r.result, map = {};
+            if (!db.objectStoreNames.contains('notified')) { db.close(); res(map); return; }
+            var tx = db.transaction('notified', 'readonly');
+            var c = tx.objectStore('notified').openCursor();
+            c.onsuccess = function () {
+              var cur = c.result;
+              if (!cur) { try { db.close(); } catch (_) {} res(map); return; }
+              var k = String(cur.key || '');
+              var m = /^prayed-(\d{8})-([a-z]+)$/.exec(k);
+              if (m && cur.value) { (map[m[1]] = map[m[1]] || {})[m[2]] = true; }
+              cur.continue();
+            };
+            c.onerror = function () { try { db.close(); } catch (_) {} res(map); };
+          } catch (_) { try { r.result.close(); } catch (_2) {} res({}); }
+        };
+      } catch (_) { res({}); }
+    });
+  }
+  function getWeeklyAdherence() {
+    var keys = [], labels = [], now = new Date();
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      keys.push(dayKey(d));
+      labels.push(DAYS_AR[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1));
+    }
+    var nativeMap = {};
+    if (hasNative()) { try { nativeMap = JSON.parse(window.RafiqNative.getPrayedLog(7) || '{}') || {}; } catch (_) { nativeMap = {}; } }
+    return readSWPrayed().then(function (swMap) {
+      var prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      return keys.map(function (k, idx) {
+        var set = {};
+        [swMap[k], nativeMap[k]].forEach(function (o) { if (o) Object.keys(o).forEach(function (pk) { if (pk !== 'duha' && o[pk]) set[pk] = true; }); });
+        var count = 0;
+        prayers.forEach(function (p) { if (set[p]) count++; });
+        return { key: k, label: labels[idx], count: count, total: 5 };
+      });
+    });
+  }
+  function showWeeklySummary() {
+    var out = $('rfqWeeklyOut');
+    if (!out) return;
+    out.innerHTML = '<div class="rs-sub">جارٍ الحساب…</div>';
+    getWeeklyAdherence().then(function (rows) {
+      var total = 0, all = rows.length * 5;
+      rows.forEach(function (r) { total += r.count; });
+      var pct = all ? Math.round(total * 100 / all) : 0;
+      out.innerHTML = rows.map(function (r) {
+        return '<div class="rs-row" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.82rem"><span>' + esc(r.label) + '</span><span>' + (r.count ? '✅✅✅✅✅'.slice(0, r.count * 2) + ' ' : '') + r.count + '/5</span></div>';
+      }).join('') + '<div class="rs-sub" style="margin-top:6px"><b>المجموع: ' + total + ' من ' + all + ' صلوات (' + pct + '%)</b><br>يُحسب من زر «صليت ✅» في إشعارات الأذان والإقامة والتذكير خلال آخر 7 أيام.</div>';
+    }).catch(function () { out.innerHTML = '<div class="rs-sub">تعذّر حساب الملخص.</div>'; });
+  }
+
+  /* ===================== نسخة احتياطية مشفّرة (تُحفظ في سحابة المستخدم) ===================== */
+  function b64enc(buf) {
+    var b = new Uint8Array(buf), s = '';
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function b64dec(str) {
+    var s = atob(String(str || '')), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  function deriveBackupKey(pass, salt, iter) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function backupSay(msg, err) {
+    var st = $('rfqBkStatus');
+    if (st) { st.textContent = msg; st.style.color = err ? '#fca5a5' : 'rgba(241,209,138,.95)'; }
+  }
+  function collectBackupData() {
+    var d = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k || !/^(rm_|rfq_|rafiq_|khatma)/.test(k)) continue;
+      if (k.indexOf('rfq_contest_session') === 0) continue;
+      var v = localStorage.getItem(k);
+      if (typeof v !== 'string' || v.length > 300000) continue;
+      d[k] = v;
+    }
+    return d;
+  }
+  function applyBackupData(data) {
+    var ok = 0;
+    Object.keys(data).forEach(function (k) {
+      if (!/^(rm_|rfq_|rafiq_|khatma)/.test(k)) return;
+      if (k.indexOf('rfq_contest_session') === 0) return;
+      var v = data[k];
+      if (typeof v !== 'string' || v.length > 300000) return;
+      if (k === 'rm_pq_location') {
+        try {
+          var loc = JSON.parse(v);
+          if (!loc || typeof loc !== 'object' || Array.isArray(loc)) return;
+          if (typeof loc.city === 'string') loc.city = loc.city.replace(/[<>"'&]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+          if (typeof loc.country === 'string') loc.country = loc.country.replace(/[<>"'&]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+          v = JSON.stringify(loc);
+        } catch (_) { return; }
+      }
+      try { localStorage.setItem(k, v); ok++; } catch (_) {}
+    });
+    return ok;
+  }
+  function exportEncryptedBackup() {
+    var passEl = $('rfqBkPass');
+    var pass = passEl ? String(passEl.value || '') : '';
+    if (pass.length < 4) { backupSay('اكتب كلمة مرور (4 أحرف على الأقل) لتشفير النسخة.', true); return; }
+    if (!window.crypto || !crypto.subtle || !TextEncoder) { backupSay('التشفير غير متاح على هذا الجهاز.', true); return; }
+    backupSay('جارٍ التشفير…');
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var plain = JSON.stringify({ app: 'rafiq-almuslim', kind: 'encrypted-backup', v: 1, date: new Date().toISOString(), data: collectBackupData() });
+    deriveBackupKey(pass, salt, 200000).then(function (key) {
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(plain));
+    }).then(function (ct) {
+      var env = JSON.stringify({ app: 'rafiq-almuslim', kind: 'encrypted-backup', v: 1, enc: 'AES-GCM', kdf: 'PBKDF2-SHA256', iter: 200000, date: new Date().toISOString(), salt: b64enc(salt), iv: b64enc(iv), data: b64enc(ct) });
+      var blob = new Blob([env], { type: 'application/json' });
+      var name = 'rafiq-backup-' + todayKey() + '.rafiqbackup';
+      var p = window.rfqSaveFile ? window.rfqSaveFile(blob, name, 'نسخة احتياطية مشفّرة') : Promise.resolve(false);
+      return Promise.resolve(p).catch(function () { return false; }).then(function () {
+        backupSay('✅ تم تجهيز الملف المشفّر (' + Math.max(1, Math.round(env.length / 1024)) + ' ك.ب). احفظه في السحابة أو الملفات. كلمة المرور غير محفوظة — احتفظ بها.');
+      });
+    }).catch(function (e) { backupSay('تعذّر التشفير: ' + ((e && e.message) || 'خطأ'), true); });
+  }
+  function importEncryptedBackup(file) {
+    var passEl = $('rfqBkPass');
+    var pass = passEl ? String(passEl.value || '') : '';
+    if (!file) return;
+    if (pass.length < 4) { backupSay('اكتب كلمة المرور المستخدمة عند إنشاء النسخة أولًا.', true); return; }
+    if (file.size > 8 * 1024 * 1024) { backupSay('الملف أكبر من المتوقع.', true); return; }
+    if (!window.crypto || !crypto.subtle) { backupSay('فك التشفير غير متاح على هذا الجهاز.', true); return; }
+    backupSay('جارٍ فك التشفير…');
+    var fr = new FileReader();
+    fr.onerror = function () { backupSay('تعذّر قراءة الملف.', true); };
+    fr.onload = function () {
+      try {
+        var env = JSON.parse(String(fr.result || ''));
+        if (!env || env.app !== 'rafiq-almuslim' || env.kind !== 'encrypted-backup' || env.enc !== 'AES-GCM' || !env.salt || !env.iv || !env.data) throw new Error('bad');
+        var iter = Math.max(100000, Math.min(600000, Number(env.iter) || 200000));
+        deriveBackupKey(pass, b64dec(env.salt), iter).then(function (key) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64dec(env.iv) }, key, b64dec(env.data));
+        }).then(function (pt) {
+          var obj = JSON.parse(new TextDecoder().decode(pt));
+          if (!obj || obj.app !== 'rafiq-almuslim' || !obj.data || typeof obj.data !== 'object') throw new Error('bad');
+          if (!confirm('هتستبدل إعداداتك الحالية بالنسخة المشفّرة بتاريخ ' + String(obj.date || '').slice(0, 10) + '. متأكد؟')) { backupSay('أُلغيت الاستعادة.'); return; }
+          var n = applyBackupData(obj.data);
+          backupSay('✅ تمت الاستعادة (' + n + ' إعداد). جارٍ إعادة التشغيل…');
+          setTimeout(function () { location.reload(); }, 500);
+        }).catch(function () { backupSay('كلمة المرور غير صحيحة أو الملف تالف.', true); });
+      } catch (_) { backupSay('الملف غير صالح أو غير مشفّر بهذه الصيغة.', true); }
+    };
+    fr.readAsText(file);
+  }
+
   /* ===================== حقن قسم الإعدادات ===================== */
   function settingsSectionHtml() {
-    return '<details class="rs-sec" id="rfqExtrasSec"><summary>➕ التحديث والتنبيهات والتقويم</summary><div class="rs-in">' +
+    var native = hasNativeUpdater();
+    var updBtn = native
+      ? '<button type="button" id="rfqUpdGo" class="rs-btn" hidden style="background:#f4d58d;color:#111;font-weight:900">⬇️ تحديث الآن</button>'
+      : '<a id="rfqUpdGo" class="rs-btn" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#f4d58d;color:#111;font-weight:900">⬇️ تحميل الآن</a>';
+    var nativeBtns = '<button type="button" class="rs-btn rfq-native-only" id="rfqOpenNotifSet">🔔 إعدادات الإشعارات</button>' +
+      '<button type="button" class="rs-btn rfq-native-only" id="rfqOpenBattSet">🔋 إعدادات البطارية</button>' +
+      '<button type="button" class="rs-btn rfq-native-only" id="rfqOpenAlarmSet">⏰ المنبهات الدقيقة</button>';
+    return '<details class="rs-sec" id="rfqExtrasSec"><summary>➕ التحديث والإشعارات والتقويم</summary><div class="rs-in">' +
       '<div class="rs-sub" style="margin-top:6px"><b>🔄 تحديث التطبيق</b><br><span id="rfqUpdStatus">الإصدار الحالي: ' + APP_VERSION + '</span></div>' +
-      '<div class="rs-grid" style="margin-bottom:12px"><button type="button" class="rs-btn" id="rfqUpdCheck">🔍 تحقق من وجود تحديث</button>' +
-      '<a id="rfqUpdGo" class="rs-btn" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" hidden style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#f4d58d;color:#111;font-weight:900">⬇️ تحميل الآن</a></div>' +
+      '<div class="rs-grid" style="margin-bottom:6px"><button type="button" class="rs-btn" id="rfqUpdCheck">🔍 تحقق من وجود تحديث</button>' + updBtn + '</div>' +
+      '<div class="rfq-upd-prog" hidden style="margin:4px 0 10px;font-size:.78rem;line-height:1.6"><div class="rfq-upd-bar" style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:4px"><i style="display:block;height:100%;width:0;background:#f4d58d;transition:width .25s"></i></div><span class="rfq-upd-ptxt"></span></div>' +
       '<div class="rs-sub"><b>⏰ التنبيه قبل الأذان</b><br>اختار المدة اللي تحب يصلك فيها تذكير قبل الأذان.</div>' +
       '<div class="rs-grid" id="rfqPreAzanBtns" style="margin-bottom:12px">' +
       [5, 10, 15].map(function (m) { return '<button type="button" class="rs-btn" data-min="' + m + '">' + m + ' دقائق</button>'; }).join('') + '</div>' +
@@ -340,6 +746,20 @@
       '<div class="rs-grid" style="margin-bottom:12px"><button type="button" class="rs-btn full" id="rfqMonthOpen">🗓️ افتح جدول مواقيت الشهر</button></div>' +
       '<div class="rs-row" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:.88rem"><span>🌙 تنبيه الإمساك والإفطار في رمضان</span><button type="button" class="rs-btn" id="rfqTglRamadan" style="padding:7px 12px"></button></div>' +
       '<div class="rs-row" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:.88rem"><span>🕌 تذكير الصلاة على النبي يوم الجمعة</span><button type="button" class="rs-btn" id="rfqTglFriday" style="padding:7px 12px"></button></div>' +
+      '<hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">' +
+      '<div class="rs-sub"><b>🔔 فحص الإشعارات</b><br>اعرف سبب عدم وصول الإشعار: الإذن، توفير البطارية، المنبهات الدقيقة، أو دعم المتصفح. وجرّب إشعارًا فوريًا أو مجدولًا بعد دقيقة.</div>' +
+      '<div class="rs-grid" style="margin-bottom:8px"><button type="button" class="rs-btn" id="rfqDiagRun">🩺 فحص حالة الإشعارات</button><button type="button" class="rs-btn" id="rfqNotifTestNow">🔔 إشعار تجريبي الآن</button><button type="button" class="rs-btn" id="rfqNotifTestMin">⏱️ إشعار بعد دقيقة</button>' + nativeBtns + '</div>' +
+      '<div id="rfqNotifDiag" style="margin-bottom:10px"></div>' +
+      '<hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">' +
+      '<div class="rs-sub"><b>📊 ملخص الالتزام الأسبوعي</b><br>آخر 7 أيام من زر «صليت ✅» في إشعارات الصلاة.</div>' +
+      '<div class="rs-grid" style="margin-bottom:8px"><button type="button" class="rs-btn full" id="rfqWeeklyRun">📊 عرض ملخص الأسبوع</button></div>' +
+      '<div id="rfqWeeklyOut"></div>' +
+      '<hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">' +
+      '<div class="rs-sub"><b>☁️ نسخة احتياطية مشفّرة (سحابة)</b><br>تُشفَّر إعداداتك على جهازك بكلمة مرور قبل الحفظ. احفظ الملف في Google Drive أو iCloud أو الملفات، ثم استورده على أي جهاز آخر بنفس كلمة المرور. لا يُرفع شيء إلى أي خادم، وكلمة المرور لا تُحفظ.</div>' +
+      '<input type="password" id="rfqBkPass" autocomplete="new-password" placeholder="كلمة مرور النسخة (4 أحرف على الأقل)" style="width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,.4);background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:right">' +
+      '<div class="rs-grid" style="margin-bottom:6px"><button type="button" class="rs-btn" id="rfqBkExport">📤 إنشاء ملف مشفّر</button><button type="button" class="rs-btn" id="rfqBkImportBtn">📥 استعادة من ملف مشفّر</button></div>' +
+      '<input type="file" id="rfqBkFile" accept=".rafiqbackup,.json,application/json" hidden>' +
+      '<div id="rfqBkStatus" class="rs-sub" style="min-height:18px;line-height:1.6"></div>' +
       '</div></details>';
   }
 
@@ -359,13 +779,15 @@
     if (!ov || !ov.classList.contains('show')) return;
     var box = ov.querySelector('.rs-box');
     if (!box) return;
-    if (box.querySelector('#rfqExtrasSec')) { paintToggles(); return; }
+    if (box.querySelector('#rfqExtrasSec')) { paintToggles(); paintApkProgress(); return; }
     var wrap = document.createElement('div');
     wrap.innerHTML = settingsSectionHtml();
     var sec = wrap.firstChild;
     var verEl = box.querySelector("#rsVer");
     if (verEl) box.insertBefore(sec, verEl); else box.appendChild(sec);
     $('rfqUpdCheck').addEventListener('click', function () { checkForUpdate(true); });
+    var updGo = $('rfqUpdGo');
+    if (updGo && updGo.tagName === 'BUTTON') updGo.addEventListener('click', function () { startUpdateFlow(); });
     Array.prototype.forEach.call($('rfqPreAzanBtns').querySelectorAll('button'), function (b) {
       b.addEventListener('click', function () { setPreAzan(b.getAttribute('data-min')); paintToggles(); });
     });
@@ -376,7 +798,20 @@
     $('rfqTglFriday').addEventListener('click', function () {
       var v = !fridayEnabled(); setNotifSetting('fridaySalawatEnabled', v); paintToggles(); toast(v ? 'تم تفعيل تذكير الجمعة' : 'تم إيقاف تذكير الجمعة', '');
     });
+    Array.prototype.forEach.call(sec.querySelectorAll('.rfq-native-only'), function (b) { b.style.display = hasNative() ? '' : 'none'; });
+    $('rfqDiagRun').addEventListener('click', runNotificationDiagnostics);
+    $('rfqNotifTestNow').addEventListener('click', testNotificationNow);
+    $('rfqNotifTestMin').addEventListener('click', testNotificationMinute);
+    if ($('rfqOpenNotifSet')) $('rfqOpenNotifSet').addEventListener('click', function () { try { window.RafiqNative.openNotificationSettings(); } catch (_) {} });
+    if ($('rfqOpenBattSet')) $('rfqOpenBattSet').addEventListener('click', function () { try { window.RafiqNative.openBatterySettings(); } catch (_) {} });
+    if ($('rfqOpenAlarmSet')) $('rfqOpenAlarmSet').addEventListener('click', function () { try { window.RafiqNative.openExactAlarmSettings(); } catch (_) {} });
+    $('rfqWeeklyRun').addEventListener('click', showWeeklySummary);
+    $('rfqBkExport').addEventListener('click', exportEncryptedBackup);
+    $('rfqBkImportBtn').addEventListener('click', function () { var f = $('rfqBkFile'); if (f) { f.value = ''; f.click(); } });
+    $('rfqBkFile').addEventListener('change', function () { importEncryptedBackup(this.files && this.files[0]); });
     paintToggles();
+    paintApkProgress();
+    setTimeout(function () { try { runNotificationDiagnostics(); } catch (_) {} }, 60);
   }
 
   function hookSettings() {
@@ -401,6 +836,7 @@
 
   /* ===================== بدء التشغيل ===================== */
   function init() {
+    window.__rfqApkProgress = onApkProgress;
     hookSettings();
     try {
       new MutationObserver(function () { hookSettings(); }).observe(document.body, { childList: true, subtree: false });
