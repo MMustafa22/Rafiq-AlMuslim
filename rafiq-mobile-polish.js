@@ -65,11 +65,10 @@
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">بعد الأذان بـ<small>الافتراضي 15 دقيقة من وقت الأذان. غيّرها لأي مدة تحبها وهي تفضل محفوظة.</small></div><input id="rfq-iqama-delay" class="rm-input" type="number" min="1" max="120" step="1" value="'+(n.iqamaDelayMinutes||15)+'" style="width:78px;text-align:center"><span style="color:#94a3b8;font-size:11px">دقيقة</span></div>'+
       '</section>'+ 
             '<section class="rfq-notif-group"><h3>🌙 الوضع الهادئ</h3>'+ 
-        '<div class="rfq-notif-row"><div class="rfq-notif-copy">الوضع الهادئ (مُفعّل افتراضيًا)<small>يصمت الإقامة والاستعداد للأذان والأذكار وقراءة القرآن والذكر الدوري، ويُبقي الأذان وحده.</small></div>'+sw('quietEnabled',true)+'</div>'+
-        '<div class="rfq-notif-row"><div class="rfq-notif-copy">إبقاء الأذان في البوابة الليلية<small>البوابة الليلية من 23:30 حتى 05:00 تُصمت كل شيء ما عدا الأذان.</small></div>'+sw('quietKeepAzan',true)+'</div>'+
+        '<div class="rfq-notif-row"><div class="rfq-notif-copy">الوضع الهادئ (مُفعّل افتراضيًا)<small>الأذان والإقامة بيشتغلوا عادي، ويوقف الاستعداد للأذان والأذكار وقراءة القرآن والذكر الدوري.</small></div>'+sw('quietEnabled',true)+'</div>'+
       '</section>'+ 
       '<section class="rfq-notif-group"><h3>🔁 قائمة التكرار</h3>'+ 
-        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📢 الإقامة<small>بعد انتهاء الأذان — مع كل صلاة.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+
+        '<div class="rfq-notif-row"><div class="rfq-notif-copy">📢 الإقامة<small>بعد انتهاء الأذان — مع كل صلاة.</small></div><span style="color:#34d399;font-size:11px;white-space:nowrap">تعمل دائمًا</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">⏳ الاستعداد للأذان<small>قبل دخول الوقت بـ 15 دقيقة.</small></div><span style="color:#fbbf24;font-size:11px;white-space:nowrap">📿 تسبيحة</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 الأذكار وتلاوة القرآن<small>الصباح والمساء والنوم، وقراءة القرآن 20:00.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+
         '<div class="rfq-notif-row"><div class="rfq-notif-copy">📿 الذكر الدوري<small>كل ساعة من 7:00 حتى 22:00.</small></div><span style="color:#94a3b8;font-size:11px;white-space:nowrap">مُصمت</span></div>'+

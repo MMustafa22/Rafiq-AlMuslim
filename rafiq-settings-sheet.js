@@ -48,6 +48,10 @@
     'html[data-rafiq-theme="light"] .rs-grab{background:linear-gradient(180deg,#fffdf8,#fffdf8 70%,transparent)!important}' +
     'html[data-rafiq-theme="light"] .rs-grab::after{background:rgba(163,120,19,.35)}' +
     'html[data-rafiq-theme="light"] .rs-ov .rs-ver{color:#6b4a08!important}' +
+    'html[data-rafiq-theme="light"] #rsOv>.rs-box,' +
+    'html[data-rafiq-theme="light"] #rsOv .rs-grab,' +
+    'html[data-rafiq-theme="light"] #rsOv .rs-head{background:#fbf6ea!important}' +
+    'html[data-rafiq-theme="light"] #rsOv .rs-ver{color:#5c4308!important;opacity:1!important}' +
     'html.rs-lock #rafiqHub{display:none!important}';
 
   function injectCss() {
