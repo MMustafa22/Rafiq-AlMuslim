@@ -42,6 +42,12 @@
     '#rfqWgPin{margin-top:8px}' +
     '#rfqWgPin[hidden]{display:none!important}' +
     '.rs-ov .rs-ver{color:#f4d58d!important;opacity:1!important;padding-bottom:24px!important}' +
+    '.rs-ov .rs-btn.rs-danger{background:rgba(239,68,68,.16)!important;border-color:rgba(239,68,68,.55)!important;color:#fecaca!important}' +
+    'html[data-rafiq-theme="light"] .rs-btn.rs-danger{background:#fef2f2!important;border-color:#ef4444!important;color:#991b1b!important}' +
+    'html[data-rafiq-theme="light"] .rs-ov>.rs-box{background:linear-gradient(180deg,#fffdf8,#f6efdf 70%)!important;border-color:rgba(163,120,19,.28)!important;color:#2b2115!important}' +
+    'html[data-rafiq-theme="light"] .rs-grab{background:linear-gradient(180deg,#fffdf8,#fffdf8 70%,transparent)!important}' +
+    'html[data-rafiq-theme="light"] .rs-grab::after{background:rgba(163,120,19,.35)}' +
+    'html[data-rafiq-theme="light"] .rs-ov .rs-ver{color:#6b4a08!important}' +
     'html.rs-lock #rafiqHub{display:none!important}';
 
   function injectCss() {

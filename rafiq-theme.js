@@ -15,7 +15,7 @@
 
   function updateSettingsLabel(mode) {
     var name = document.getElementById('rsThemeName');
-    if (name) name.textContent = mode === 'light' ? 'الوضع النهاري ☀️' : 'الوضع الليلي 🌙';
+    if (name) name.textContent = mode === 'light' ? 'المظهر النهاري ☀️' : 'المظهر الليلي 🌙';
     var hint = document.getElementById('rsThemeHint');
     if (hint) hint.textContent = mode === 'light'
       ? 'مظهر مشرق بألوان السكري والذهبي — مريح للقراءة في النهار.'
