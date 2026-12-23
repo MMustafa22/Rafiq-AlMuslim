@@ -186,6 +186,8 @@
     var F = window.LOCAL_DHIKR_FULL || {}, P = window.LOCAL_DHIKR_PARTS || {};
     for (var k in F) add(F[k]);
     for (var k2 in P) for (var m in P[k2]) add(P[k2][m]);
+    var MG = window.RFQ_ADHKAR_MERGED || {};
+    for (var k3 in MG) if (MG[k3] && MG[k3].f) set[MG[k3].f] = 1;
     TASBIH.forEach(function (n) { set["audio/tasbih/" + n + ".mp3"] = 1; });
     return Object.keys(set);
   }

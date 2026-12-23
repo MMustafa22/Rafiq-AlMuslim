@@ -20,7 +20,7 @@ npm install
 node test-longpause-shared.mjs
 ```
 
-- يتطلب Chrome مثبتًا. المسار الافتراضي: `C:/Program Files/Google/Chrome/Application/chrome.exe`، ويمكن تغييره بمتغير البيئة `CHROME_PATH`.
+- يتطلب Chrome مثبتًا. المسار الافتراضي حسب النظام: ويندوز `C:/Program Files/Google/Chrome/Application/chrome.exe`، ماك `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`، لينكس `/usr/bin/google-chrome`، ويمكن تغييره بمتغير البيئة `CHROME_PATH`.
 - الصوت مكتوم (`--mute-audio`) والاختبار يخدم WAV صامتًا مكان طلبات الـ mp3، فلا يحتاج إنترنت للصوت.
 - متغيرات اختيارية: `RFQ_TEST_PORT` (افتراضي 8899)، `LONG_PAUSE_MS` (افتراضي 300000 = 5 دقائق)، `RFQ_APP_DIR` (افتراضي مجلد `app`).
 - الوقفة الطويلة الافتراضية 5 دقائق؛ الاختبار الكامل يستغرق حوالي 10 دقائق ونصف لأن الوقفة تتكرر مرتين.
@@ -44,3 +44,22 @@ node test-update-keeps-downloads.mjs
 ```
 
 نفس متغيرات البيئة: `CHROME_PATH`، `RFQ_TEST_PORT`، `RFQ_APP_DIR`.
+
+## اختبار إشعارات الصلاة بساعة وهمية (بدون Chrome)
+
+`test-notifications-fake-clock.mjs` يحمّل `prayer-window.js` و`sw-rafiq.js` في Node (vm) بساعة وهمية وتخزين وهمي ويتأكد من:
+
+1. نافذة وقت الصلاة (مثال القاهرة 14:59: الظهر مغلق والعصر مفتوح).
+2. `postAfter = max(postAzanMinutes, iqamaDelayMinutes + 10)` (إقامة 15 ← تذكير 12:25 وليس 12:15، إقامة 25 ← 12:35، تذكير 30 ← 12:30).
+3. زر «صليت ✅» موجود على إشعار التذكير فقط، و`prayed-<YYYYMMDD>-<prayer>` يمنع جدولة/إرسال التذكير.
+4. `_checkAndNotify` بدون TimestampTrigger: 12:15 إقامة فقط، 12:26 تذكير، 12:26 مع prayed لا تذكير، 14:59 لا إشعار ظهر.
+5. `notificationclick` بزر `prayed` يخزّن `prayed-20261223-dhuhr`.
+
+### التشغيل
+
+```bash
+cd tests
+node test-notifications-fake-clock.mjs
+```
+
+لا يحتاج Chrome ولا إنترنت. متغير اختياري: `RFQ_APP_DIR` (افتراضي مجلد `app`). نفس الاختبار متاح ضمن `npm run test:notifications`.

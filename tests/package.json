@@ -5,7 +5,8 @@
   "scripts": {
     "test:longpause": "node test-longpause-shared.mjs",
     "test:offline": "node test-offline.mjs",
-    "test:update-keeps-downloads": "node test-update-keeps-downloads.mjs"
+    "test:update-keeps-downloads": "node test-update-keeps-downloads.mjs",
+    "test:notifications": "node test-notifications-fake-clock.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^23.11.1"

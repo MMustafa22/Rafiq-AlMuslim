@@ -18,7 +18,7 @@ import puppeteer from 'puppeteer-core';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(process.env.RFQ_APP_DIR || path.join(__dirname, '..'));
 const PORT = Number(process.env.RFQ_TEST_PORT || 8899);
-const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome');
 const NEW_SW_VERSION = '9.99.99';
 const NEW_SW_HASH = 'rm-test-update';
 
