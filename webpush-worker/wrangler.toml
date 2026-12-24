@@ -1,0 +1,11 @@
+name = "rafiqalmuslim-push"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "PUSH_KV"
+id = "0d3298ea63bc48bb85421d618f306000"
+
+[triggers]
+crons = ["* * * * *"]

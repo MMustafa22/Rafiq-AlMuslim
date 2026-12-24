@@ -153,6 +153,7 @@
   function el(id) { return document.getElementById(id); }
 
   function setStatus(on, text) {
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = on ? 'playing' : 'paused'; } catch (e) {}
     var box = el('rdLive'); if (box) box.classList.toggle('on', on);
     var st = el('rdStatusText'); if (st) st.textContent = text;
     var btn = el('rdPlay'); if (btn) { btn.classList.toggle('on', on); btn.textContent = on ? '⏸' : '▶'; }
@@ -168,7 +169,7 @@
     if (audio) return audio;
     audio = new Audio();
     audio.preload = 'none';
-    audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); stallCount = 0; });
+    audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); stallCount = 0; try { if (navigator.mediaSession) { navigator.mediaSession.metadata = new MediaMetadata({ title: (current && (current.name || current.title)) || 'إذاعة رفيق المسلم', artist: 'رفيق المسلم', album: 'إذاعات القرآن الكريم' }); navigator.mediaSession.playbackState = 'playing'; } } catch (e) {} });
     audio.addEventListener('waiting', function () { if (playing) setStatus(true, 'جارٍ التحميل…'); });
     audio.addEventListener('stalled', function () { if (playing) recoverPlayback(); });
     audio.addEventListener('suspend', function () { if (playing) recoverPlayback(); });

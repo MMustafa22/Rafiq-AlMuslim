@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.17';
-  var APP_VERSION_CODE = 1617;
+  var APP_VERSION = '16.18';
+  var APP_VERSION_CODE = 1618;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -619,7 +619,7 @@
       var pct = all ? Math.round(total * 100 / all) : 0;
       out.innerHTML = rows.map(function (r) {
         return '<div class="rs-row" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:.82rem"><span>' + esc(r.label) + '</span><span>' + (r.count ? '✅✅✅✅✅'.slice(0, r.count * 2) + ' ' : '') + r.count + '/5</span></div>';
-      }).join('') + '<div class="rs-sub" style="margin-top:6px"><b>المجموع: ' + total + ' من ' + all + ' صلوات (' + pct + '%)</b><br>يُحسب من زر «صليت ✅» في إشعارات الأذان والإقامة والتذكير خلال آخر 7 أيام.</div>';
+      }).join('') + '<div class="rs-sub" style="margin-top:6px"><b>المجموع: ' + total + ' من ' + all + ' صلاة (' + pct + '%)</b><br>' + ((window.RFQ_MESSAGES && typeof window.RFQ_MESSAGES.weekly === "function") ? window.RFQ_MESSAGES.weekly(total, pct) : "استمر 🌿 كل صلاة خطوة قريبة من الله.") + '<br><span style="opacity:.75">يُحسب من زر «صليت ✅» في إشعارات التذكير خلال آخر 7 أيام.</span></div>';
     }).catch(function () { out.innerHTML = '<div class="rs-sub">تعذّر حساب الملخص.</div>'; });
   }
 
@@ -750,6 +750,8 @@
       '<div class="rs-sub"><b>🔔 فحص الإشعارات</b><br>اعرف سبب عدم وصول الإشعار: الإذن، توفير البطارية، المنبهات الدقيقة، أو دعم المتصفح. وجرّب إشعارًا فوريًا أو مجدولًا بعد دقيقة.</div>' +
       '<div class="rs-grid" style="margin-bottom:8px"><button type="button" class="rs-btn" id="rfqDiagRun">🩺 فحص حالة الإشعارات</button><button type="button" class="rs-btn" id="rfqNotifTestNow">🔔 إشعار تجريبي الآن</button><button type="button" class="rs-btn" id="rfqNotifTestMin">⏱️ إشعار بعد دقيقة</button>' + nativeBtns + '</div>' +
       '<div id="rfqNotifDiag" style="margin-bottom:10px"></div>' +
+      '<div class="rs-grid" style="margin-bottom:6px"><button type="button" class="rs-btn full" id="rfqPushBtn">🔔 تشغيل إشعارات الخلفية (Web Push)</button></div>' +
+      '<div id="rfqPushStatus" class="rs-sub" style="margin-bottom:8px;line-height:1.7"></div>' +
       '<hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">' +
       '<div class="rs-sub"><b>📊 ملخص الالتزام الأسبوعي</b><br>آخر 7 أيام من زر «صليت ✅» في إشعارات الصلاة.</div>' +
       '<div class="rs-grid" style="margin-bottom:8px"><button type="button" class="rs-btn full" id="rfqWeeklyRun">📊 عرض ملخص الأسبوع</button></div>' +
@@ -805,13 +807,16 @@
     if ($('rfqOpenNotifSet')) $('rfqOpenNotifSet').addEventListener('click', function () { try { window.RafiqNative.openNotificationSettings(); } catch (_) {} });
     if ($('rfqOpenBattSet')) $('rfqOpenBattSet').addEventListener('click', function () { try { window.RafiqNative.openBatterySettings(); } catch (_) {} });
     if ($('rfqOpenAlarmSet')) $('rfqOpenAlarmSet').addEventListener('click', function () { try { window.RafiqNative.openExactAlarmSettings(); } catch (_) {} });
+    window.__rfqPaintPush = function (msg) { var b = $('rfqPushBtn'), st = $('rfqPushStatus'); if (st) st.textContent = msg || (window.RafiqWebPush ? window.RafiqWebPush.statusText() : ''); if (b && window.RafiqWebPush) { var on = window.RafiqWebPush.isOn(); b.textContent = on ? '✅ إشعارات الخلفية مفعّلة — اضغط لإعادة المزامنة' : '🔔 تشغيل إشعارات الخلفية (Web Push)'; } };
+    if ($('rfqPushBtn')) $('rfqPushBtn').addEventListener('click', function () { var self = this; try { self.disabled = true; } catch (_) {} window.__rfqPaintPush('جارٍ التشغيل…'); Promise.resolve(window.RafiqWebPush && window.RafiqWebPush.subscribe()).then(function (r) { try { self.disabled = false; } catch (_) {} if (r && r.ok) window.__rfqPaintPush('✅ تم تشغيل إشعارات الخلفية (' + (r.jobs || 0) + ' تنبيهًا مجدولًا).'); else window.__rfqPaintPush('تعذّر التشغيل: ' + ((r && r.reason) || 'حاول مرة أخرى')); }).catch(function () { try { self.disabled = false; } catch (_) {} window.__rfqPaintPush('تعذّر التشغيل — حاول مرة أخرى.'); }); });
+    try { if (window.__rfqPaintPush) window.__rfqPaintPush(); } catch (_) {}
     $('rfqWeeklyRun').addEventListener('click', showWeeklySummary);
     $('rfqBkExport').addEventListener('click', exportEncryptedBackup);
     $('rfqBkImportBtn').addEventListener('click', function () { var f = $('rfqBkFile'); if (f) { f.value = ''; f.click(); } });
     $('rfqBkFile').addEventListener('change', function () { importEncryptedBackup(this.files && this.files[0]); });
     paintToggles();
     paintApkProgress();
-    setTimeout(function () { try { runNotificationDiagnostics(); } catch (_) {} }, 60);
+    setTimeout(function () { try { runNotificationDiagnostics(); } catch (_) {} try { if (window.__rfqPaintPush) window.__rfqPaintPush(); } catch (_) {} }, 60);
   }
 
   function hookSettings() {
