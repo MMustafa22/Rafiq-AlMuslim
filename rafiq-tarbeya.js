@@ -141,7 +141,7 @@ function renderList(){
   if(cnt){var sh=sheikh();cnt.textContent=arr.length.toLocaleString('en-US')+' حلقة معروضة من '+sh.count+' — '+DATA.total.toLocaleString('en-US')+' حلقة في المكتبة كلها'}
 }
 
-function showNow(title){var t=document.getElementById('tbNowTitle');if(t)t.textContent=title;var n=document.getElementById('tbNow');if(n)n.hidden=false}
+function showNow(title){var t=document.getElementById('tbNowTitle');if(t)t.textContent=title;var n=document.getElementById('tbNow');if(n)n.hidden=false;try{if(navigator.mediaSession&&typeof MediaMetadata==='function'){var _ep=lastEp||{};navigator.mediaSession.metadata=new MediaMetadata({title:String(title||_ep.t||'رفيق التطوير'),artist:String(_ep.series||'رفيق التطوير'),album:'رفيق التطوير'})}}catch(e){}}
 function seekToSaved(want,x){if(!want)return;var done=false;var clean=function(){try{audio.removeEventListener('loadedmetadata',go);audio.removeEventListener('canplay',go)}catch(e){}};var go=function(){if(done)return;try{if(audio.duration&&want<audio.duration-5){audio.currentTime=want;done=true;clean()}}catch(e){}};audio.addEventListener('loadedmetadata',go);audio.addEventListener('canplay',go);setTimeout(go,120);setTimeout(go,600);setTimeout(function(){clean();done=true},8000)}
 function playLocal(blob,title,x,want){currentEp=null;if(x)lastEp=x;notifyOther();var src=URL.createObjectURL(blob);if(currentUrl){try{URL.revokeObjectURL(currentUrl)}catch(e){}}currentUrl=src;audio.src=src;seekToSaved(want,x);audio.play().catch(function(){status('اضغط تشغيل من المشغّل لبدء الاستماع.')});showNow(title)}
 function playEp(x){
@@ -221,6 +221,9 @@ function ensureUI(){
   if(main&&main.parentNode)main.parentNode.insertBefore(p,main.nextSibling);else document.body.appendChild(p);
 
   audio=document.getElementById('tbAudio');
+  try{if(navigator.mediaSession){navigator.mediaSession.setActionHandler('play',function(){tbCarToggle()});navigator.mediaSession.setActionHandler('pause',function(){if(audio&&!audio.paused)audio.pause()});navigator.mediaSession.setActionHandler('previoustrack',function(){stepEp(-1)});navigator.mediaSession.setActionHandler('nexttrack',function(){stepEp(1)});navigator.mediaSession.setActionHandler('stop',function(){if(audio){try{audio.pause()}catch(e){}}})}}catch(e){}
+  audio.addEventListener('playing',function(){try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}});
+  audio.addEventListener('pause',function(){try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}});
   audio.addEventListener('timeupdate',function(){savePos(false)});
   audio.addEventListener('pause',function(){savePos(true)});
   audio.addEventListener('ended',function(){savePos(true)});

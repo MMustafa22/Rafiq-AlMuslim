@@ -40,7 +40,7 @@ async function encryptPayload(payloadStr, uaPublicB64, authB64) {
   const rs = new Uint8Array([0, 0, 16, 0]);
   const header = concat(salt, rs, new Uint8Array([65]), asPub);
   const pt = concat(enc.encode(payloadStr), new Uint8Array([2]));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: header, tagLength: 16 }, key, pt));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, tagLength: 128 }, key, pt));
   return concat(header, ct);
 }
 async function sendPush(sub, payload) {
@@ -66,10 +66,36 @@ async function handleUnsubscribe(request, env) {
   return json({ ok: true });
 }
 function json(obj, status = 200) { return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } }); }
+const AUDIO_BASE = 'https://raw.githubusercontent.com/MMustafa22/Rafiq-AlMuslim-Audio/main/audio/merged/';
+const AUDIO_FILES = { 'sabah.mp3': 1, 'masaa.mp3': 1, 'nomas.mp3': 1 };
+function audioHeaders(extra) {
+  return Object.assign({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range, Content-Length, Accept-Ranges', 'Cache-Control': 'public, max-age=86400' }, extra || {});
+}
+async function proxyAudio(request, url) {
+  const name = url.pathname.slice('/audio/merged/'.length);
+  if (!AUDIO_FILES[name]) return json({ ok: false, error: 'not-found' }, 404);
+  const range = request.headers.get('Range');
+  const upstream = AUDIO_BASE + name;
+  const headers = { 'User-Agent': 'rafiq-audio-proxy' };
+  if (range) headers.Range = range;
+  let lastErr = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(upstream, { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers, redirect: 'follow', cf: range ? undefined : { cacheTtl: 86400, cacheEverything: true } });
+      if (!res.ok && res.status !== 206 && res.status !== 416) throw new Error('upstream ' + res.status);
+      const h = audioHeaders({ 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' });
+      const cl = res.headers.get('Content-Length'); if (cl) h['Content-Length'] = cl;
+      const cr = res.headers.get('Content-Range'); if (cr) h['Content-Range'] = cr;
+      return new Response(request.method === 'HEAD' ? null : res.body, { status: res.status, headers: h });
+    } catch (e) { lastErr = String(e && e.message || e); }
+  }
+  return json({ ok: false, error: 'audio-unavailable', detail: lastErr }, 502);
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.indexOf('/audio/merged/') === 0) return proxyAudio(request, url);
     if (url.pathname === '/health') return json({ ok: true, service: 'rafiq-webpush' });
     if (url.pathname === '/config') return json({ ok: true, publicKey: VAPID_PUBLIC });
     if (url.pathname === '/subscribe' && request.method === 'POST') return handleSubscribe(request, env);
@@ -96,7 +122,7 @@ export default {
             try {
               const st = await sendPush(rec.subscription, { title: job.title, body: job.body, tag: job.tag, data: job.data || {}, icon: job.icon });
               if (st === 404 || st === 410) { await env.PUSH_KV.delete(k.name); break; }
-            } catch (e) { await env.PUSH_KV.delete(sentKey); }
+            } catch (e) { console.error('push-fail', id, job.id, String(e && e.stack || e)); await env.PUSH_KV.delete(sentKey); }
           }
         }
       } while (cursor);

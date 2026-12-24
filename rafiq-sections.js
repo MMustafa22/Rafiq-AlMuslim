@@ -73,7 +73,6 @@
   /* الرجوع للرئيسية من صفحة مفتوحة فوق التطبيق: نقفل الإطار والمصحف
      بدون إعادة تحميل، فالرئيسية موجودة تحت. */
   function goHome() {
-    try { if (typeof window.athMP_close === "function") window.athMP_close(); } catch (e) {}
     try { if (typeof window.closeQuranApp === "function") window.closeQuranApp(); } catch (e) {}
     try { if (typeof window.closeIlmApp === "function") window.closeIlmApp(); } catch (e) {}
     try { if (typeof window.shPg === "function") window.shPg("mainApp"); } catch (e) {}

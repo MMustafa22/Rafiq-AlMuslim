@@ -185,7 +185,7 @@
   var MERGED_LABELS = { "0": "أذكار الصباح", "1": "أذكار المساء", "2": "أذكار النوم" };
   function mergedList() {
     var M = window.RFQ_ADHKAR_MERGED || {}, out = [];
-    for (var k in M) if (M[k] && M[k].f) out.push({ key: k, f: M[k].f, label: MERGED_LABELS[k] || ("قسم " + k) });
+    for (var k in M) if (M[k] && M[k].f) out.push({ key: k, f: M[k].f, p: M[k].p || "", label: MERGED_LABELS[k] || ("قسم " + k) });
     out.sort(function (a, b) { return Number(a.key) - Number(b.key); });
     return out;
   }
@@ -210,10 +210,16 @@
       function next() {
         if (!mergedJob || !mergedJob.active) return Promise.resolve();
         var it = q.shift(); if (!it) return Promise.resolve();
-        return fetch(it.f, { signal: mergedJob.ctl.signal, cache: "no-store" }).then(function (r) {
-          if (!r || !r.ok) throw new Error("HTTP " + (r && r.status));
-          return r.blob();
-        }).then(function (blob) {
+        var _urls = []; if (it.p) _urls.push(it.p); if (it.f && _urls.indexOf(it.f) < 0) _urls.push(it.f);
+        var _tryFetch = function () {
+          var u = _urls.shift();
+          if (!u) return Promise.reject(new Error("تعذّر الوصول للملف"));
+          return fetch(u, { signal: mergedJob.ctl.signal, cache: "no-store" }).then(function (r) {
+            if (!r || !r.ok) throw new Error("HTTP " + (r && r.status));
+            return r.blob();
+          }).catch(function (e) { if (e && e.name === "AbortError") throw e; return _tryFetch(); });
+        };
+        return _tryFetch().then(function (blob) {
           if (!blob || blob.size < 5000) throw new Error("ملف صغير");
           return c.put(abs(it.f), new Response(blob, { headers: { "Content-Type": "audio/mpeg", "X-Rafiq-Bytes": String(blob.size) } })).then(function () {
             idx[abs(it.f)] = blob.size; mergedJob.bytes += blob.size; saveIdx();

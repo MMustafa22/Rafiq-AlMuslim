@@ -169,6 +169,13 @@
     if (audio) return audio;
     audio = new Audio();
     audio.preload = 'none';
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.setActionHandler('play', function () { if (!playing) startStation(current); });
+        navigator.mediaSession.setActionHandler('pause', function () { stop(); });
+        navigator.mediaSession.setActionHandler('stop', function () { stop(); });
+      }
+    } catch (e) {}
     audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); stallCount = 0; try { if (navigator.mediaSession) { navigator.mediaSession.metadata = new MediaMetadata({ title: (current && (current.name || current.title)) || 'إذاعة رفيق المسلم', artist: 'رفيق المسلم', album: 'إذاعات القرآن الكريم' }); navigator.mediaSession.playbackState = 'playing'; } } catch (e) {} });
     audio.addEventListener('waiting', function () { if (playing) setStatus(true, 'جارٍ التحميل…'); });
     audio.addEventListener('stalled', function () { if (playing) recoverPlayback(); });
@@ -384,7 +391,7 @@
       '</div></div>';
     document.body.appendChild(p);
 
-    el('rdBack').addEventListener('click', function () { stop(); try { shPg('mainApp'); } catch (e) {} });
+    el('rdBack').addEventListener('click', function () { try { shPg('mainApp'); } catch (e) {} });
     el('rdPlay').addEventListener('click', play);
     el('rdVol').addEventListener('input', function () { if (audio) audio.volume = Number(this.value) / 100; });
     var cbs = p.querySelectorAll('.rd-country');
@@ -412,6 +419,7 @@
   function open() {
     build();
     renderLast();
+    if (playing) setStatus(true, 'على الهواء مباشرة'); else setStatus(false, 'جاهز للتشغيل');
     try { document.querySelectorAll('.page.active').forEach(function (x) { x.classList.remove('active'); }); } catch (e) {}
     el('radioPage').classList.add('active');
     try { if (typeof rafiqHubHide === 'function') rafiqHubHide(); } catch (e) {}
