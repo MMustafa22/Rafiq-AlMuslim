@@ -168,7 +168,5 @@
     else if (a === 'after') play('iqama', getStart());
   };
 
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop();
-  });
+  /* الصوت يستمر عند الرجوع للخلفية أو قفل الشاشة؛ الإيقاف بيد المستخدم فقط. */
 })();

@@ -21,7 +21,7 @@
     { c: 'تونس', f: '🇹🇳', n: 'إذاعة القرآن الكريم من تونس', u: 'https://live.radioquran.tn/live' },
     { c: 'المغرب', f: '🇲🇦', n: 'إذاعة القرآن الكريم من المغرب', u: 'https://asmaki.ma:8000/radio.mp3' },
     { c: 'ليبيا', f: '🇱🇾', n: 'إذاعة المنير من طرابلس', u: 'https://live.munir.ly/proxy/almunirtip/stream' },
-    { c: 'اليمن', f: '🇾🇪', n: 'إذاعة القرآن الكريم من صنعاء', u: 'https://halo.streamerr.co/listen/quran_kareem/radio.mp3' },
+    { c: 'لبنان', f: '🇱🇧', n: 'إذاعة القرآن الكريم من لبنان 93.3', u: 'https://audio.osina.cloud:7987/stream' },
     { c: 'تركيا', f: '🇹🇷', n: 'إذاعة القرآن الكريم — ديانت', u: 'https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3c14192aa92.smil/playlist.m3u8', h: 1 },
     { c: 'باكستان', f: '🇵🇰', n: 'إذاعة القرآن الكريم الباكستانية', u: 'https://whmsonic.radio.gov.pk:7002/stream?type=http' },
     { c: 'جنوب أفريقيا', f: '🇿🇦', n: 'إذاعة الحسنى للقرآن الكريم', u: 'https://stream.zeno.fm/pyc8kax6f2zuv' }
@@ -30,7 +30,6 @@
 
   /* روابط بديلة لنفس الإذاعة — المشغل ينتقل إليها تلقائيًا لو الرابط الأساسي فشل */
   var ALT = {
-    'إذاعة القرآن الكريم من القاهرة': ['https://stream.radiojar.com/8s5u5tpdtwzuv'],
     'إذاعة القرآن الكريم من السعودية': ['https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'],
     'إذاعة القرآن الكريم من الكويت': ['https://kwtkrdota.cdn.mangomolo.com/qrrdo/qrrdo.stream_aac/playlist.m3u8'],
     'إذاعة القرآن الكريم من قطر': ['https://live.kwikmotion.com/qmcquranradiolive/quranradio/chunks.m3u8'],
@@ -64,9 +63,9 @@
     return out;
   }
 
-  var audio = null, hls = null, playing = false, sleepTimer = null, current = 0;
-  var tryTimer = null, watchdogTimer = null, stallCount = 0;
-  var lastProgressAt = 0, lastCurrentTime = -1;
+  var audio = null, hls = null, playing = false, connecting = false, sleepTimer = null, current = 0;
+  var tryTimer = null, watchdogTimer = null, gen = 0, fails = 0, lastFailAt = 0;
+  var lastProgressAt = 0, lastCurrentTime = -1, recovering = false;
 
   var CSS =
     '.home-tile.t-radio{--tile-c:rgba(52,211,153,.7);--tile-bg:rgba(52,211,153,.14);--tile-glow:rgba(52,211,153,.5);border-color:rgba(52,211,153,.36);background:linear-gradient(165deg,rgba(52,211,153,.13),var(--bg-glass) 62%)}' +
@@ -165,35 +164,73 @@
     for (var i = 0; i < b.length; i++) b[i].classList.remove('on');
   }
 
+  function setMeta() {
+    try {
+      if (!navigator.mediaSession || typeof MediaMetadata !== 'function') return;
+      var st = STATIONS[current] || {};
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: String(st.n || 'إذاعة رفيق المسلم'),
+        artist: String((st.c ? st.c + ' — ' : '') + 'بث مباشر'),
+        album: 'إذاعات القرآن الكريم'
+      });
+    } catch (e) {}
+  }
+
   function ensureAudio() {
     if (audio) return audio;
     audio = new Audio();
-    audio.preload = 'none';
+    audio.preload = 'auto';
     try {
       if (navigator.mediaSession) {
-        navigator.mediaSession.setActionHandler('play', function () { if (!playing) startStation(current); });
+        navigator.mediaSession.setActionHandler('play', function () { if (!playing && !connecting) startStation(current); });
         navigator.mediaSession.setActionHandler('pause', function () { stop(); });
         navigator.mediaSession.setActionHandler('stop', function () { stop(); });
       }
     } catch (e) {}
-    audio.addEventListener('playing', function () { playing = true; setStatus(true, 'على الهواء مباشرة'); stallCount = 0; try { if (navigator.mediaSession) { navigator.mediaSession.metadata = new MediaMetadata({ title: (current && (current.name || current.title)) || 'إذاعة رفيق المسلم', artist: 'رفيق المسلم', album: 'إذاعات القرآن الكريم' }); navigator.mediaSession.playbackState = 'playing'; } } catch (e) {} });
-    audio.addEventListener('waiting', function () { if (playing) setStatus(true, 'جارٍ التحميل…'); });
-    audio.addEventListener('stalled', function () { if (playing) recoverPlayback(); });
-    audio.addEventListener('suspend', function () { if (playing) recoverPlayback(); });
-    audio.addEventListener('error', function () { if (playing) recoverPlayback(); });
-    audio.addEventListener('ended', function () { if (playing) recoverPlayback(); });
-    audio.addEventListener('abort', function () { if (playing) recoverPlayback(); });
+    audio.addEventListener('playing', function () {
+      playing = true; connecting = false; recovering = false; fails = 0;
+      lastProgressAt = Date.now(); clearTry();
+      setStatus(true, 'على الهواء مباشرة');
+      setMeta();
+      try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+    });
+    audio.addEventListener('stalled', function () { if (playing) scheduleFail('stalled'); });
+    audio.addEventListener('error', function () { if (playing) scheduleFail('error'); });
+    audio.addEventListener('ended', function () { if (playing) scheduleFail('ended'); });
+    audio.addEventListener('pause', function () {
+      if (!playing && !connecting) { try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; } catch (e) {} }
+    });
     return audio;
   }
 
-  function recoverPlayback() {
-    if (!playing) return;
-    stallCount++;
-    if (stallCount > 6) { stallCount = 0; setStatus(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); stop(); return; }
-    setStatus(true, 'إعادة الاتصال…');
-    try { if (hls) { hls.startLoad(); return; } } catch (e) {}
-    // fallback: restart station
-    setTimeout(function () { if (playing) startStation(current); }, 1200);
+  function clearTry() { if (tryTimer) { clearTimeout(tryTimer); tryTimer = null; } }
+
+  function scheduleFail(reason) {
+    if (!playing && !connecting) return;
+    if (recovering) return;
+    var now = Date.now();
+    if (now - lastFailAt < 2000) return;
+    lastFailAt = now;
+    fails++;
+    if (fails > 8) { stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); return; }
+    recovering = true;
+    setStatus(playing, 'إعادة الاتصال…');
+    restartStream();
+  }
+
+  function teardownMedia() {
+    clearTry();
+    gen++;
+    if (audio) { try { audio.onerror = null; } catch (e) {} }
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    if (audio) { try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {} }
+  }
+
+  function restartStream() {
+    if (!playing && !connecting) return;
+    teardownMedia();
+    playing = false; connecting = true;
+    attemptStation(0, gen);
   }
 
   function startWatchdog() {
@@ -205,10 +242,9 @@
       var now = Date.now();
       var ct = audio.currentTime || 0;
       if (ct !== lastCurrentTime) { lastCurrentTime = ct; lastProgressAt = now; return; }
-      // no progress for 12s while playing -> recover
-      if (now - lastProgressAt > 12000) {
+      if (now - lastProgressAt > 15000) {
         lastProgressAt = now;
-        recoverPlayback();
+        scheduleFail('no-progress');
       }
     }, 4000);
   }
@@ -225,91 +261,97 @@
     });
   }
 
-  function clearTry() { if (tryTimer) { clearTimeout(tryTimer); tryTimer = null; } }
-
-  function startHls(url, onFail) {
+  function startHls(url, my, onFail) {
     var a = ensureAudio();
     clearTry();
-    tryTimer = setTimeout(function () { if (!playing) { try { hls && hls.destroy(); } catch (e) {} hls = null; onFail && onFail(); } }, 18000);
+    tryTimer = setTimeout(function () {
+      if (my === gen && !playing) {
+        try { hls && hls.destroy(); } catch (e) {}
+        hls = null; onFail && onFail();
+      }
+    }, 15000);
     loadHlsLib().then(function (H) {
-      if (!H || !H.isSupported()) { startFile(url, onFail); return; }
+      if (my !== gen) return;
+      if (!H || !H.isSupported()) { startFile(url, my, onFail); return; }
       try {
-        hls = new H({ liveDurationInfinity: true, enableWorker: true });
+        hls = new H({ liveDurationInfinity: true, enableWorker: true, backBufferLength: 30, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 25000 });
         hls.loadSource(url);
         hls.attachMedia(a);
         hls.on(H.Events.MANIFEST_PARSED, function () {
-          a.play().then(function () { playing = true; clearTry(); stallCount = 0; })
-            .catch(function () { setStatus(false, 'اضغط زر التشغيل مرة أخرى لبدء البث'); });
+          if (my !== gen) return;
+          var p = a.play();
+          if (p && p.catch) p.catch(function () {});
         });
         hls.on(H.Events.ERROR, function (ev, data) {
-          if (!data) return;
-          if (!data.fatal) {
-            // try to recover non-fatal stalls
-            try { hls.startLoad(); } catch (e) {}
-            return;
+          if (my !== gen || !data || !data.fatal) return;
+          if (data.type === H.ErrorTypes.MEDIA_ERROR && hls && !hls._rfqMediaRetry) {
+            hls._rfqMediaRetry = true;
+            try { hls.recoverMediaError(); return; } catch (e) {}
           }
           try { hls.destroy(); } catch (e) {}
           hls = null; clearTry();
-          onFail && onFail();
+          if (playing) scheduleFail('hls-fatal');
+          else if (connecting && !recovering) { recovering = true; fails++; if (fails > 8) stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); else restartStream(); }
         });
-      } catch (e) { startFile(url, onFail); }
+      } catch (e) { startFile(url, my, onFail); }
     });
   }
 
-  function startFile(url, onFail) {
+  function startFile(url, my, onFail) {
     var a = ensureAudio();
     clearTry();
-    tryTimer = setTimeout(function () { if (!playing) onFail && onFail(); }, 18000);
-    a.onerror = function () { clearTry(); onFail && onFail(); };
+    tryTimer = setTimeout(function () { if (my === gen && !playing && connecting) onFail && onFail(); }, 15000);
+    a.onerror = function () { if (my !== gen) return; clearTry(); onFail && onFail(); };
     a.src = url;
-    a.play().then(function () { playing = true; clearTry(); })
-      .catch(function () { clearTry(); onFail && onFail(); });
+    var p = a.play();
+    if (p && p.catch) p.catch(function () { if (my === gen && !playing && connecting) { clearTry(); onFail && onFail(); } });
   }
 
-  function startStation(i) {
-    current = i;
-    var st = STATIONS[i];
-    stop();
-    if (el('rdTitle')) el('rdTitle').textContent = st.n;
-    if (el('rdSub')) el('rdSub').textContent = st.c + ' — بث مباشر';
-    var list = document.querySelectorAll('.rd-station');
-    for (var k = 0; k < list.length; k++) list[k].classList.toggle('on', Number(list[k].getAttribute('data-i')) === i);
-    lsSet(LAST_KEY, JSON.stringify({ i: i, at: Date.now() }));
-    attemptStation(0);
-    window.rfqRadioCurrent = i;
-    startWatchdog();
-    return;
-  }
-
-  function attemptStation(attempt) {
+  function attemptStation(attempt, my) {
+    if (my == null) my = gen;
     var st = STATIONS[current]; if (!st) return;
+    if (my !== gen) return;
     var list = urlsOf(st);
     if (attempt >= list.length) {
-      setStatus(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
+      stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
       return;
     }
     var u = list[attempt];
     if (attempt > 0) setStatus(false, 'الرابط الأساسي لا يعمل — جرّب رابط بديل (' + (attempt + 1) + ' من ' + list.length + ')…');
     else setStatus(false, 'جارٍ الاتصال بالإذاعة…');
-    var again = function () { attemptStation(attempt + 1); };
-    if (st.h || /\.m3u8(\?|$)/i.test(u)) startHls(u, again);
-    else startFile(u, again);
+    var again = function () { if (my !== gen || (!playing && !connecting)) return; attemptStation(attempt + 1, my); };
+    if (st.h || /\.m3u8(\?|$)/i.test(u)) startHls(u, my, again);
+    else startFile(u, my, again);
   }
 
-  function stop() {
-    playing = false;
-    clearTry();
+  function startStation(i) {
+    current = i;
+    var st = STATIONS[i];
+    teardownMedia();
+    playing = false; connecting = true; recovering = false; fails = 0; lastFailAt = Date.now() - 5000;
+    if (el('rdTitle')) el('rdTitle').textContent = st.n;
+    if (el('rdSub')) el('rdSub').textContent = st.c + ' — بث مباشر';
+    var list = document.querySelectorAll('.rd-station');
+    for (var k = 0; k < list.length; k++) list[k].classList.toggle('on', Number(list[k].getAttribute('data-i')) === i);
+    lsSet(LAST_KEY, JSON.stringify({ i: i, at: Date.now() }));
+    window.rfqRadioCurrent = i;
+    setMeta();
+    attemptStation(0, gen);
+    startWatchdog();
+    return;
+  }
+
+  function stop(silent, msg) {
+    playing = false; connecting = false; recovering = false; fails = 0;
+    teardownMedia();
     stopWatchdog();
-    stallCount = 0;
-    if (audio) audio.onerror = null;
-    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-    if (audio) { try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {} }
     stopSleep();
-    setStatus(false, 'جاهز للتشغيل');
+    setStatus(false, msg || 'جاهز للتشغيل');
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
   }
 
   function play() {
-    if (playing) { stop(); return; }
+    if (playing || connecting) { stop(); return; }
     startStation(current);
   }
 
@@ -419,7 +461,7 @@
   function open() {
     build();
     renderLast();
-    if (playing) setStatus(true, 'على الهواء مباشرة'); else setStatus(false, 'جاهز للتشغيل');
+    if (playing) setStatus(true, 'على الهواء مباشرة'); else if (connecting) setStatus(false, 'جارٍ الاتصال بالإذاعة…'); else setStatus(false, 'جاهز للتشغيل');
     try { document.querySelectorAll('.page.active').forEach(function (x) { x.classList.remove('active'); }); } catch (e) {}
     el('radioPage').classList.add('active');
     try { if (typeof rafiqHubHide === 'function') rafiqHubHide(); } catch (e) {}
@@ -432,6 +474,8 @@
     e.preventDefault();
     open();
   }, false);
+
+  window.addEventListener('online', function () { if ((playing || connecting) && !recovering) { recovering = true; restartStream(); } });
 
   window.rfqQuranRadio = { open: open, stop: stop, stations: STATIONS };
 })();
