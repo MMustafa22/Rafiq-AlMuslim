@@ -65,7 +65,7 @@ html[data-rafiq-theme="light"] .qf-chip{background:rgba(255,255,255,.68);color:#
 
 #rm-prayer-overlay{direction:inherit}
 `;document.head.append(st)}
-setTimeout(injectPolishCSS,200);
+if(typeof _polishEarly!=='undefined'&&_polishEarly)injectPolishCSS();else setTimeout(injectPolishCSS,200);
 // Keep Qibla access within the prayer-times area, not on the home dashboard.
 document.getElementById('rfq-qibla-direct')?.remove();
 // Activity points remain available within the relevant activity/statistics screens.
@@ -202,5 +202,5 @@ function initQuranSurahFinder(){
 if(document.getElementById('surahList')){const runFinder=()=>initQuranSurahFinder();if('requestIdleCallback' in window)requestIdleCallback(runFinder,{timeout:1800});else setTimeout(runFinder,700)}
 
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+var _polishEarly=document.readyState==='loading'&&!!document.getElementById('mainApp')&&!document.getElementById('surahList');if(document.readyState==='loading'&&!_polishEarly)document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

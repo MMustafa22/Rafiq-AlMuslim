@@ -3,22 +3,27 @@
   "use strict";
   var PREVIEW_KEY = "rfq_ramadan_preview"; // للتجربة فقط: localStorage.rfq_ramadan_preview="1"
 
+  var _hijriFmt = null, _daysMemo = { key: "", val: -1 };
   function hijriParts(d) {
     try {
-      var f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
+      if (!_hijriFmt) _hijriFmt = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" });
       var o = {};
-      f.formatToParts(d).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
+      _hijriFmt.formatToParts(d).forEach(function (p) { o[p.type] = parseInt(p.value, 10); });
       return o;
     } catch (e) { return null; }
   }
   function isRamadan(d) { var h = hijriParts(d || new Date()); return !!h && h.month === 9; }
   function daysUntilRamadan() {
     var d = new Date(); d.setHours(12, 0, 0, 0);
+    var k = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    if (_daysMemo.key === k) return _daysMemo.val;
+    var res = -1;
     for (var i = 0; i < 400; i++) {
-      if (isRamadan(d)) return i;
+      if (isRamadan(d)) { res = i; break; }
       d.setDate(d.getDate() + 1);
     }
-    return -1;
+    _daysMemo = { key: k, val: res };
+    return res;
   }
   function unlocked() {
     try { if (localStorage.getItem(PREVIEW_KEY) === "1") return true; } catch (e) {}
