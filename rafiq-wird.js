@@ -1,12 +1,12 @@
 /* رفيق المسلم — ورد اليوم + استكمال القراءة + التقويم الهجري */
 ["click","change"].forEach(function(t){document.addEventListener(t,function(ev){var n=ev.target;while(n&&n.nodeType===1){var a=n.getAttribute&&n.getAttribute("data-hj");if(a){var H=window.rafiqHijri;try{if(a==="pick")H.pick(Number(n.getAttribute("data-hj-1")),Number(n.getAttribute("data-hj-2")),Number(n.getAttribute("data-hj-3")));else if(a==="nav")H.nav(Number(n.getAttribute("data-hj-1")));else if(a==="g2h")H.g2h(n.value);else if(typeof H[a]==="function")H[a]();}catch(e){try{console.debug("hj-action",a,e&&e.message)}catch(_e){}}return}n=n.parentNode}},true)});
 (function(){
-var HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"});
+var HF=null;function _hf(){return HF||(HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}))}
 var MN=["","محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
 var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 var WGRID=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
 function ar(n){return String(n).replace(/\d/g,function(d){return"0123456789"[d]})}
-function H(d){var o={};HF.formatToParts(d).forEach(function(x){if(x.type==="day"||x.type==="month"||x.type==="year")o[x.type]=parseInt(String(x.value).replace(/\D/g,""),10)});return{d:o.day,m:o.month,y:o.year}}
+function H(d){var o={};_hf().formatToParts(d).forEach(function(x){if(x.type==="day"||x.type==="month"||x.type==="year")o[x.type]=parseInt(String(x.value).replace(/\D/g,""),10)});return{d:o.day,m:o.month,y:o.year}}
 function D(y,m,d){return new Date(y,m,d,12)}
 function add(d,n){return D(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 function evs(h,date){var m=h.m,d=h.d,r=[];
@@ -71,5 +71,5 @@ var s=Math.floor(n.ms/1e3),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sc=s%60,
 function greet(){var u=document.getElementById("un");if(!u)return;if(u.dataset.g!=="1"&&u.textContent.trim()!=="مرحباً في رفيق المسلم")return;var h=new Date().getHours();u.textContent=h<5?"طاب ليلك 🌙":h<12?"صباح النور ☀️":h<17?"طاب يومك 🌤️":h<20?"مساء النور 🌇":"مساء الخير 🌙";u.dataset.g="1"}
 function stick(){var w=document.getElementById("rfqSticky"),hdr=document.querySelector("#mainApp > .hdr"),rf=document.getElementById("rfqHome");if(!rf)return;if(!w){if(!hdr)return;w=document.createElement("div");w.id="rfqSticky";hdr.parentNode.insertBefore(w,hdr)}if(hdr&&hdr.parentNode!==w)w.appendChild(hdr);if(rf.parentNode!==w)w.appendChild(rf)}
 function init(){var s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,420)});else setTimeout(init,420);
 })();

@@ -507,5 +507,5 @@
     window.addEventListener("online", function () { updateChips(); render(); });
     window.addEventListener("offline", function () { updateChips(); render(); });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 460); }); else setTimeout(boot, 460);
 })();

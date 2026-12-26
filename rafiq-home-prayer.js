@@ -29,6 +29,7 @@
     "html[data-rafiq-theme=\"light\"] #rfqHomePray .hp-c.nx b{color:#3b2a0a}" +
     "html[data-rafiq-theme=\"light\"] #rfqHomePray .hp-loc{color:#5a4a2e;opacity:1}";
   var box = null, timer = null, lastKey = "", tries = 0;
+  var elN = null, elT = null, elCd = null, elRow = null, elLoc = null, lastCd = "";
 
   function ar(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }); } /* أرقام إنجليزية */
   function fmt(ms) {
@@ -48,6 +49,8 @@
     if (grid && grid.parentNode) grid.parentNode.insertBefore(box, grid);
     else { var hdr = host.querySelector(".hdr"); host.insertBefore(box, hdr ? hdr.nextSibling : host.firstChild); }
     box.addEventListener("click", function () { if (typeof window.openPrayerTimes === "function") window.openPrayerTimes(); });
+    elN = document.getElementById("hpN"); elT = document.getElementById("hpT"); elCd = document.getElementById("hpCd");
+    elRow = document.getElementById("hpRow"); elLoc = document.getElementById("hpLoc");
     return true;
   }
   function tick() {
@@ -59,23 +62,25 @@
     }
     var n = d.next, ms = n.at - Date.now();
     if (ms <= 0) return;
-    document.getElementById("hpN").textContent = n.name;
-    document.getElementById("hpT").textContent = "الساعة " + ar(n.time);
-    document.getElementById("hpCd").textContent = fmt(ms);
-    try { /* نحفظ المواقيت للويدجت دائمًا (حتى لو إشعارات التطبيق مقفولة) */
-      var rawJson = JSON.stringify(d.raw || {});
-      if (rawJson !== window.__rfqRawSent && window.RafiqNative && window.RafiqNative.savePrayerTimes) {
-        window.__rfqRawSent = rawJson; window.RafiqNative.savePrayerTimes(rawJson);
-      }
-    } catch (e) {}
+    if (!elN) { elN = document.getElementById("hpN"); elT = document.getElementById("hpT"); elCd = document.getElementById("hpCd"); elRow = document.getElementById("hpRow"); elLoc = document.getElementById("hpLoc"); }
+    var cd = fmt(ms);
+    if (elCd && cd !== lastCd) { lastCd = cd; elCd.textContent = cd; }
     var key = n.key + ":" + n.time;
     if (key !== lastKey) {
       lastKey = key;
-      document.getElementById("hpRow").innerHTML = d.all.map(function (p) {
+      if (elN) elN.textContent = n.name;
+      if (elT) elT.textContent = "الساعة " + ar(n.time);
+      try { /* نحفظ المواقيت للويدجت مرة واحدة عند تغيّر الصلاة */
+        var rawJson = JSON.stringify(d.raw || {});
+        if (rawJson !== window.__rfqRawSent && window.RafiqNative && window.RafiqNative.savePrayerTimes) {
+          window.__rfqRawSent = rawJson; window.RafiqNative.savePrayerTimes(rawJson);
+        }
+      } catch (e) {}
+      if (elRow) elRow.innerHTML = d.all.map(function (p) {
         return '<div class="hp-c' + (p.key === n.key ? " nx" : "") + '">' + p.name + "<b>" + ar(p.time) + "</b></div>";
       }).join("");
       var loc = [d.city, d.country].filter(Boolean).join("، ");
-      document.getElementById("hpLoc").textContent = loc ? "📍 " + loc : "";
+      if (elLoc) elLoc.textContent = loc ? "📍 " + loc : "";
       try { if (loc && window.RafiqNative && window.RafiqNative.saveWidgetLocation) window.RafiqNative.saveWidgetLocation(loc); } catch (e) {}
     }
   }
@@ -84,5 +89,5 @@
     tick(); clearInterval(timer); timer = setInterval(tick, 1000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 200); }); else start();
 })();

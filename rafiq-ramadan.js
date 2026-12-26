@@ -109,5 +109,6 @@
     return true;
   }
   function start() { if (!build()) setTimeout(start, 400); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  function scheduleStart(){setTimeout(function(){if("requestIdleCallback"in window)requestIdleCallback(start,{timeout:1000});else start()},220)}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleStart); else scheduleStart();
 })();

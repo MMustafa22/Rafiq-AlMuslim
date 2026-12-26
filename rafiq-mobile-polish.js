@@ -111,10 +111,11 @@
   function releaseScrollLock(){
     try{
       /* لا تفك قفل التمرير وشاشة القرآن أو أي نافذة مفتوحة فوق الصفحة الرئيسية */
+      var de=document.documentElement,bd=document.body;
+      if(de.style.overflow!=='hidden'&&bd.style.overflow!=='hidden')return;
       if(anyOverlayOpen())return;
-      if(document.documentElement.style.overflow==='hidden')document.documentElement.style.overflow='';
-      if(document.body.style.overflow!=='hidden')return;
-      document.body.style.overflow='';
+      if(de.style.overflow==='hidden')de.style.overflow='';
+      if(bd.style.overflow==='hidden')bd.style.overflow='';
     }catch(e){}
   }
   releaseScrollLock();

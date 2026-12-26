@@ -1,7 +1,7 @@
 /* Rafiq v35: clarity, accessibility, locale and prayer transparency */
 (()=>{'use strict';
 function applyLang(){document.documentElement.lang='ar';document.documentElement.dir='rtl';document.body?.classList.remove('rfq-ltr')}
-function init(){applyLang();if(!document.getElementById('rfq-polish-style')){let st=document.createElement('style');st.id='rfq-polish-style';st.textContent=`
+function init(){applyLang();function injectPolishCSS(){if(document.getElementById('rfq-polish-style'))return;let st=document.createElement('style');st.id='rfq-polish-style';st.textContent=`
 /* Calm, readable desktop-first surfaces */
 .container:not(#mainApp){max-width:1180px;padding:clamp(18px,3vw,38px);padding-bottom:100px}
 .btn-nav,.btn,.btn-icon,.tab-btn{box-shadow:none!important;animation:none!important}
@@ -65,6 +65,7 @@ html[data-rafiq-theme="light"] .qf-chip{background:rgba(255,255,255,.68);color:#
 
 #rm-prayer-overlay{direction:inherit}
 `;document.head.append(st)}
+setTimeout(injectPolishCSS,200);
 // Keep Qibla access within the prayer-times area, not on the home dashboard.
 document.getElementById('rfq-qibla-direct')?.remove();
 // Activity points remain available within the relevant activity/statistics screens.
@@ -140,9 +141,10 @@ if(mainApp&&!document.getElementById('dailyApp')){
       bar.querySelector('#rDay2').textContent=dockDate.querySelector('#rDay')?.textContent||'';
     }
     // ارتفاع الـ dock يتحول لمتغير CSS ليبقى آخر صف أزرار ظاهر فوقه ولا يتغطى.
-    const syncDock=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>0)document.documentElement.style.setProperty('--rfq-dock-h',h+'px')};
+    let dockH=parseFloat(document.documentElement.style.getPropertyValue('--rfq-dock-h'))||150;
+    const syncDock=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>dockH){dockH=h;document.documentElement.style.setProperty('--rfq-dock-h',h+'px')}};
     if('ResizeObserver' in window)new ResizeObserver(syncDock).observe(dock);
-    syncDock();window.addEventListener('load',syncDock,{once:true});
+    else window.addEventListener('load',syncDock,{once:true});
   }
 }
 // Keep the computer dashboard still; restore normal scrolling on every other route.
@@ -197,7 +199,7 @@ function initQuranSurahFinder(){
   function syncTab(){const surahsVisible=document.getElementById('surahList').style.display!=='none';wrap.style.display=surahsVisible?'flex':'none';tools.style.display=surahsVisible?'block':'none';noResults.style.display=surahsVisible&&!noResults.hidden?'block':'none';if(surahsVisible)applyFilters()}
   const tabObserver=new MutationObserver(syncTab);tabObserver.observe(list,{attributes:true,attributeFilter:['style']});const juz=document.getElementById('juzList');if(juz)tabObserver.observe(juz,{attributes:true,attributeFilter:['style']});syncTab();
 }
-if(document.getElementById('surahList'))initQuranSurahFinder();
+if(document.getElementById('surahList')){const runFinder=()=>initQuranSurahFinder();if('requestIdleCallback' in window)requestIdleCallback(runFinder,{timeout:1800});else setTimeout(runFinder,700)}
 
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
