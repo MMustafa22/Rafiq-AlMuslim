@@ -499,7 +499,11 @@
     var old = document.getElementById("rfqResumeChip");
     if (old) old.remove();
     var row = document.querySelector("#quranFinderTools .qf-filter-row");
-    if (!row) return;
+    if (!row) {
+      if (!showChip._tries || showChip._tries < 25) { showChip._tries = (showChip._tries || 0) + 1; setTimeout(function () { showChip(st); }, 200); }
+      return;
+    }
+    showChip._tries = 0;
     var btn = document.getElementById("rfqResumeInline");
     if (!btn) {
       btn = document.createElement("button");

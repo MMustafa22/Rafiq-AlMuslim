@@ -255,7 +255,7 @@ try {
   // 8) ملف مدته المعلنة أطول من الفعلية: سورة الفاتحة (001.mp3) بياناتها الفعلية 3 ثواني ونعلن مدتها 300 ثانية
   //    المفروض بعد محاولتين failover على نفس الموضع ما يفضلش يعيد للأبد، وينتقل للسورة التالية (البقرة 002)
   const truncBefore = out.truncRequests.length;
-  await page.evaluate(() => { window.backToIndex(); });
+  await page.reload({ waitUntil: 'load' });
   await sleep(400);
   await page.click('#surah-card-1');
   await page.waitForFunction(() => {

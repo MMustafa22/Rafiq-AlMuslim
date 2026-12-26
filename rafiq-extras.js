@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.23';
-  var APP_VERSION_CODE = 1623;
+  var APP_VERSION = '16.24';
+  var APP_VERSION_CODE = 1624;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 

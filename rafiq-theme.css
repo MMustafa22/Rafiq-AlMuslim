@@ -1352,3 +1352,7 @@ html[data-rafiq-theme="light"] .rs-row,
 html[data-rafiq-theme="light"] .rfq-sp-card>p,
 html[data-rafiq-theme="light"] .rfq-sp-lead{color:#5d4c33!important}
 html[data-rafiq-theme="light"] .home-tile .ht-label{text-shadow:none}
+
+@media (orientation:landscape) and (max-height:500px){
+  #rfqHomeDock > :last-child { display:none !important; }
+}

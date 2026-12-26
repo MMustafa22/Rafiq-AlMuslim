@@ -249,8 +249,12 @@
   /* ---------- التسجيلات المحلية (الأدعية والسبحة) ---------- */
   function localFiles() {
     var set = {}, dir = "audio/adhkar-sabah/";
-    /* المتبقي داخل الحزمة: مقاطع آيات إدريس أبكر (ayat-*.mp3) + التسبيح.
-       أما ملفات الأذكار القديمة وصوت الأذكار الموحّد (merged) فأصبحت بعيدة عن الحزمة. */
+    /* التسجيلات المحلية: الأذكار الفردية (dhikr-*.mp3 و masaa-*.mp3) + آيات إدريس أبكر (ayat-*.mp3) + التسبيح.
+       ملفات الصوت الموحّد (merged) تبقى بعيدة عن الحزمة وتُحمَّل عند الطلب. */
+    function add(f) { set[f.indexOf("/") > -1 ? f : dir + f] = 1; }
+    var F = window.LOCAL_DHIKR_FULL || {}, P = window.LOCAL_DHIKR_PARTS || {};
+    for (var k in F) add(F[k]);
+    for (var k2 in P) for (var m in P[k2]) add(P[k2][m]);
     var AYAT = ["002255", "009051", "010107", "011006", "011056", "029060", "035002", "039038"];
     AYAT.forEach(function (a) { set[dir + "ayat-" + a + ".mp3"] = 1; });
     TASBIH.forEach(function (n) { set["audio/tasbih/" + n + ".mp3"] = 1; });
