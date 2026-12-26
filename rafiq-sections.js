@@ -109,5 +109,35 @@
     if (ov && ov.classList.contains("open")) { pushed = false; close(true); }
   });
 
+  /* الضغط على إشعار رياض الصالحين والتطبيق مفتوح: نفتح الحديث فوق التطبيق
+     بدل إعادة تحميل الصفحة، فيستمر أي صوت شغّال في الخلفية. */
+  function openNotificationHadith(m) {
+    var u = m && m.url ? String(m.url) : "";
+    var d = (m && m.data) || {};
+    if (!u && d.rmEvent === "riyad" && (d.hadithIdx != null || d.riyadIdx != null)) {
+      u = "./hadith.html?i=" + encodeURIComponent(String(d.hadithIdx != null ? d.hadithIdx : d.riyadIdx));
+    }
+    if (!u || !/hadith\.html/i.test(u)) return false;
+    try {
+      var check = new URL(u, location.href);
+      if (check.origin !== location.origin) return false;
+    } catch (e) { return false; }
+    open(u);
+    return true;
+  }
+  try {
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener("message", function (ev) {
+        var m = ev.data;
+        if (!m || m.type !== "notification_click") return;
+        var d = m.data || {};
+        if (!(d.rmEvent === "riyad" || (m.url && /hadith\.html/i.test(String(m.url))))) return;
+        var ok = false;
+        try { ok = openNotificationHadith(m); } catch (e) {}
+        try { if (ev.ports && ev.ports[0]) ev.ports[0].postMessage({ ok: !!ok }); } catch (e) {}
+      });
+    }
+  } catch (e) {}
+
   window.rfqSections = { open: open, close: close };
 })();
