@@ -1358,3 +1358,9 @@ html[data-rafiq-theme="light"] .home-tile .ht-label{text-shadow:none}
 }
 
 /* شريط التاريخ والدرجة بكامل العرض؛ الزر العائم يجلس فوق الـ dock */
+
+/* 16.31: أخف على الريلر — الصفحات المخفية والصفوف تحت الشاشة مش بتتحسب غير عند ظهورها */
+html body #mainApp .home-grid,html body #dailyApp .daily-steps,html body #rfqHomeDock{contain:layout paint}
+html body #mainApp .home-tile{contain:layout paint style}
+body:not(.intro-done) #mainApp{pointer-events:none}
+@media (prefers-reduced-motion:reduce){#introScreen *{animation:none!important}}
