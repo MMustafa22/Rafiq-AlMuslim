@@ -61,8 +61,8 @@ out.layout = await page.evaluate(() => {
 });
 const L = out.layout;
 out.layoutOk = !L.missing && L.dockPadLeft === '0px' && Math.abs(L.dateLeft - L.dockLeft) <= 1 && Math.abs(L.dateRight - L.dockRight) <= 1
-  && Math.abs(L.scoreLeft - L.dockLeft) <= 1 && Math.abs(L.scoreRight - L.dockRight) <= 1 && L.datePadL === L.datePadR && L.scorePadL === L.scorePadR
-  && L.hubVisible && L.hubBottom <= L.dockTop + 1;
+  && Math.abs(L.scoreLeft - L.dockLeft) <= 1 && Math.abs(L.scoreRight - L.dockRight) <= 1 && L.datePadL === L.datePadR && L.scorePadL === '76px' && L.scorePadR === '14px'
+  && L.hubVisible && L.hubBottom > L.dockTop;
 
 // Widget pin button appears immediately after off -> on, stays until added, and triggers native pin.
 out.widget = await page.evaluate(async () => {

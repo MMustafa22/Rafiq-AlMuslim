@@ -1360,7 +1360,12 @@ html[data-rafiq-theme="light"] .home-tile .ht-label{text-shadow:none}
 /* شريط التاريخ والدرجة بكامل العرض؛ الزر العائم يجلس فوق الـ dock */
 
 /* 16.31: أخف على الريلر — الصفحات المخفية والصفوف تحت الشاشة مش بتتحسب غير عند ظهورها */
-html body #mainApp .home-grid,html body #dailyApp .daily-steps,html body #rfqHomeDock{contain:layout paint}
+html body #mainApp .home-grid,html body #dailyApp .daily-steps{contain:layout paint}
 html body #mainApp .home-tile{contain:layout paint style}
 body:not(.intro-done) #mainApp{pointer-events:none}
 @media (prefers-reduced-motion:reduce){#introScreen *{animation:none!important}}
+
+/* 16.32: الزر العائم رجع لمكانه القديم فوق شريط الدرجة، والقائمة بتفتح كاملة.
+   شريط التثبيت/التحديث يفتح فوق الـ dock بدل ما يغطي زر «مبتدئ» والأزرار. */
+body.hub-home-active #pwa-install-banner > div{bottom:calc(var(--rfq-dock-h,128px) + 8px + env(safe-area-inset-bottom,0px))!important;z-index:55!important}
+body.hub-home-active .rm-update-banner{bottom:calc(var(--rfq-dock-h,128px) + 8px + env(safe-area-inset-bottom,0px))!important;z-index:55!important}
