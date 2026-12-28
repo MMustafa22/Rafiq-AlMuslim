@@ -3,7 +3,7 @@
    أدوات الواجهة في index-part-08.js، والمنطق هنا. */
 (function () {
   'use strict';
-  var KEY = 'rfq_widget_on', pending = null, pendingUntil = 0, token = 0, timers = [];
+  var KEY = 'rfq_widget_on', pending = null, pendingUntil = 0, token = 0, timers = [], forcePin = false;
 
   function nb() {
     try {
@@ -34,6 +34,7 @@
     }
     if (!st.enabled) return 'متوقف — الويدجت مش ظاهر على الشاشة الرئيسية للموبايل.';
     if (st.added) return 'مفعّل ✓ وظاهر على الشاشة الرئيسية للموبايل.';
+    if (forcePin) return 'مفعّل — اضغط «أضفها للشاشة الرئيسية دلوقتي» لإضافة الويدجت على الهوم.';
     if (st.pin === 'fail' || st.canPin === false) {
       return 'مفعّل — ضيفه يدويًا: اضغط مطولًا على الشاشة الرئيسية ← الأدوات (Widgets) ← رفيق المسلم.';
     }
@@ -45,11 +46,13 @@
     var pin = document.getElementById('rfqWgPin');
     if (!cb && !hint && !pin) return;
     var st = status();
+    if (st.added) forcePin = false;
     /* أثناء انتظار تنفيذ الطلب في الأندرويد نعرض الحالة المطلوبة بدل ما الزرار يرجع لوحده */
     var shown = pending !== null ? pending : !!st.enabled;
     if (cb) cb.checked = shown;
     if (hint) hint.textContent = label({ web: st.web, enabled: shown, added: st.added, canPin: st.canPin, pin: st.pin });
     if (pin) pin.hidden = !(shown && !st.added && !st.web);
+    if (pin && forcePin && shown && !st.added && !st.web) pin.hidden = false;
   }
   function clearTimers() {
     while (timers.length) clearTimeout(timers.pop());
@@ -60,6 +63,7 @@
       timers.push(setTimeout(function () {
         if (myToken !== token) return;
         var st = status();
+        if (st.added) forcePin = false;
         if (st.okNative && !!st.enabled === pending) pending = null;
         if (Date.now() >= pendingUntil) pending = null;
         paint();
@@ -71,8 +75,12 @@
 
   window.rfqWidgetSet = function (on) {
     on = !!on;
+    var was = localOn();
     token++;
     var n = nb();
+    /* إيقاف ثم تشغيل: أظهر زر «أضفها للشاشة الرئيسية» فورًا */
+    if (!on) forcePin = false;
+    else if (!was) forcePin = true;
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
     if (!n) { pending = null; paint(); return; }
     pending = on;

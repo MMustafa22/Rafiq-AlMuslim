@@ -142,9 +142,9 @@ if(mainApp&&!document.getElementById('dailyApp')){
     }
     // ارتفاع الـ dock يتحول لمتغير CSS ليبقى آخر صف أزرار ظاهر فوقه ولا يتغطى.
     let dockH=parseFloat(document.documentElement.style.getPropertyValue('--rfq-dock-h'))||150;
-    const syncDock=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>dockH){dockH=h;document.documentElement.style.setProperty('--rfq-dock-h',h+'px')}};
+    const syncDock=()=>{const h=Math.ceil(dock.getBoundingClientRect().height);if(h>dockH){dockH=h;document.documentElement.style.setProperty('--rfq-dock-h',h+'px')}try{if(typeof window._forceBubbleLeft==='function')window._forceBubbleLeft()}catch(e){}};
     if('ResizeObserver' in window)new ResizeObserver(syncDock).observe(dock);
-    else window.addEventListener('load',syncDock,{once:true});
+    else window.addEventListener('load',syncDock,{once:true});setTimeout(()=>{try{if(typeof window._forceBubbleLeft==='function')window._forceBubbleLeft()}catch(e){}},200);
   }
 }
 // Keep the computer dashboard still; restore normal scrolling on every other route.
