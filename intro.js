@@ -4,6 +4,7 @@ var style=document.createElement("style");
 style.textContent=`
 #introScreen{position:fixed!important;top:0!important;left:0!important;z-index:99999!important;width:100vw;height:100vh;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#0d1f3c 0%,#050b14 60%,#000 100%);display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .4s ease;backface-visibility:hidden}
 #introScreen.fade-out{opacity:0;pointer-events:none}
+body:not(.intro-done) #rafiqHub,body:not(.intro-done) .rfq-daily-toast{visibility:hidden!important}
 .intro-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .intro-star{position:absolute;border-radius:50%;background:#fff;pointer-events:none;opacity:0}
 #introScreen.intro-go .intro-star{animation:introTwinkle linear infinite}

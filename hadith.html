@@ -23,6 +23,7 @@
 <script>
 (function(){
   function $(id){return document.getElementById(id)}
+  try{if(window.parent===window&&window.caches)caches.delete("rfq-pending-click").catch(function(){})}catch(e){}
   try{
     var q=new URLSearchParams(location.search), idx=parseInt(q.get("i")||"-1",10);
     var list=(window.RIYAD_MIX&&window.RIYAD_MIX.length)?window.RIYAD_MIX:(window.RIYAD_HOURLY||[]);

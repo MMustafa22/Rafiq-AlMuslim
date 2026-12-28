@@ -63,6 +63,7 @@
 
   var audio = null, hls = null, playing = false, connecting = false, sleepTimer = null, current = 0;
   var tryTimer = null, watchdogTimer = null, connectTimer = null, gen = 0, fails = 0, lastFailAt = 0;
+  var wanted = false, everOk = false, retryN = 0, retryTimer = null;
   var lastProgressAt = 0, lastCurrentTime = -1, recovering = false, tearingDown = false, ignorePauseUntil = 0;
   var CONNECT_MS = 11000, HARD_CONNECT_MS = 36000, MAX_FAILS = 10;
 
@@ -191,7 +192,7 @@
   /* التخلص من عنصر صوت قديم تماماً حتى لا تؤثر أحداثه المتأخرة (خاصة بعد فشل HLS) في المحاولة الجديدة */
   function abandonAudio(a) {
     if (!a) return;
-    if (audio === a) audio = null;
+    /* نفس عنصر الصوت يعاد استخدامه: العنصر الجديد يُرفض تشغيله والشاشة مقفولة */
     try { a.onerror = null; } catch (e) {}
     try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {}
   }
@@ -205,13 +206,12 @@
     if (vol) { try { a.volume = Number(vol.value) / 100; } catch (e) {} }
     a.addEventListener('playing', function () {
       if (audio !== a) return;
-      playing = true; connecting = false; recovering = false; fails = 0;
+      playing = true; connecting = false; recovering = false; fails = 0; everOk = true; retryN = 0;
       lastProgressAt = Date.now(); clearTry(); clearConnect();
       setStatus(true, 'على الهواء مباشرة');
       setMeta();
       try { if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
     });
-    a.addEventListener('stalled', function () { if (audio === a && playing && !tearingDown) scheduleFail('stalled'); });
     a.addEventListener('error', function () { if (audio === a && playing && !tearingDown) scheduleFail('error'); });
     a.addEventListener('ended', function () { if (audio === a && playing && !tearingDown) scheduleFail('ended'); });
     a.addEventListener('pause', function () {
@@ -236,8 +236,24 @@
     clearConnect();
     var my = gen;
     connectTimer = setTimeout(function () {
-      if (my === gen && connecting && !playing) stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
+      if (my === gen && connecting && !playing) giveUp('تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
     }, HARD_CONNECT_MS);
+  }
+
+  /* بث كان شغالاً وانقطع: نعيد المحاولة بدل الإيقاف */
+  function giveUp(msg) {
+    if (!wanted || !everOk || retryN >= 20) { stop(false, msg); return; }
+    retryN++;
+    teardownMedia();
+    playing = false; connecting = true; recovering = false; fails = 0;
+    setStatus(false, 'انقطع البث — إعادة المحاولة…');
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (!wanted) return;
+      armConnectGuard();
+      attemptStation(0, gen);
+      startWatchdog();
+    }, Math.min(30000, 3000 * retryN));
   }
 
   function scheduleFail(reason) {
@@ -247,7 +263,7 @@
     if (now - lastFailAt < 2000) return;
     lastFailAt = now;
     fails++;
-    if (fails > MAX_FAILS) { stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); return; }
+    if (fails > MAX_FAILS) { giveUp('تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى'); return; }
     recovering = true;
     setStatus(playing, 'إعادة الاتصال…');
     restartStream();
@@ -255,6 +271,7 @@
 
   function teardownMedia() {
     clearTry(); clearConnect();
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
     gen++;
     tearingDown = true;
     ignorePauseUntil = Date.now() + 800;
@@ -304,9 +321,9 @@
     clearTry();
     var done = false;
     function failConnect() {
-      if (done) return;
+      if (done || my !== gen) return;
       done = true; clearTry();
-      if (my !== gen || !connecting || playing) return;
+      if (!connecting || playing) return;
       try { if (hls) hls.destroy(); } catch (e) {}
       hls = null;
       abandonAudio(a);
@@ -354,9 +371,9 @@
     clearTry();
     var done = false;
     function failConnect() {
-      if (done) return;
+      if (done || my !== gen) return;
       done = true; clearTry();
-      if (my !== gen || !connecting || playing) return;
+      if (!connecting || playing) return;
       abandonAudio(a);
       setTimeout(function () { if (my === gen && connecting && !playing) onFail && onFail(); }, 40);
     }
@@ -373,7 +390,7 @@
     if (my !== gen) return;
     var list = urlsOf(st);
     if (attempt >= list.length) {
-      stop(false, 'تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
+      giveUp('تعذّر تشغيل هذه الإذاعة — جرّب إذاعة أخرى');
       return;
     }
     var u = list[attempt];
@@ -381,7 +398,9 @@
     else setStatus(false, 'جارٍ الاتصال بالإذاعة…');
     var again = function () { if (my !== gen || (!playing && !connecting)) return; attemptStation(attempt + 1, my); };
     /* نوع المشغل حسب الرابط نفسه: بعض المحطات HLS ورابطها البديل MP3 والعكس */
-    if (/\.m3u8(\?|$)/i.test(u)) startHls(u, my, again);
+    /* آيفون/آيباد: مشغل HLS الأصلي يستمر والشاشة مقفولة، بعكس hls.js */
+    var apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (/\.m3u8(\?|$)/i.test(u) && !apple) startHls(u, my, again);
     else startFile(u, my, again);
   }
 
@@ -389,6 +408,7 @@
     current = i;
     var st = STATIONS[i];
     teardownMedia();
+    wanted = true; everOk = false; retryN = 0;
     playing = false; connecting = true; recovering = false; fails = 0; lastFailAt = Date.now() - 5000;
     if (el('rdTitle')) el('rdTitle').textContent = st.n;
     if (el('rdSub')) el('rdSub').textContent = st.c + ' — بث مباشر';
@@ -404,6 +424,7 @@
   }
 
   function stop(silent, msg) {
+    wanted = false;
     playing = false; connecting = false; recovering = false; fails = 0;
     teardownMedia();
     stopWatchdog();

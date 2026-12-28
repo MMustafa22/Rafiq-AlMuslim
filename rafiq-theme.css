@@ -1356,3 +1356,6 @@ html[data-rafiq-theme="light"] .home-tile .ht-label{text-shadow:none}
 @media (orientation:landscape) and (max-height:500px){
   #rfqHomeDock > :last-child { display:none !important; }
 }
+
+/* مساحة لزر الرسائل العائم حتى لا يغطي التاريخ والدرجة */
+html body #rfqHomeDock#rfqHomeDock{padding-left:60px!important}

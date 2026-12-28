@@ -134,10 +134,33 @@
         if (!(d.rmEvent === "riyad" || (m.url && /hadith\.html/i.test(String(m.url))))) return;
         var ok = false;
         try { ok = openNotificationHadith(m); } catch (e) {}
+        if (ok) clearPending();
         try { if (ev.ports && ev.ports[0]) ev.ports[0].postMessage({ ok: !!ok }); } catch (e) {}
       });
     }
   } catch (e) {}
 
   window.rfqSections = { open: open, close: close };
+
+  /* آيفون قد يفتح التطبيق على الرئيسية ويتجاهل رابط الإشعار: نقرأ الحديث المعلّق */
+  var PEND = './__rfq_pending_hadith';
+  function clearPending() {
+    try { caches.open('rfq-pending-click').then(function (c) { return c.delete(PEND); }).catch(function () {}); } catch (e) {}
+  }
+  function checkPending() {
+    if (!window.caches || document.hidden) return;
+    caches.open('rfq-pending-click').then(function (c) {
+      return c.match(PEND).then(function (r) {
+        if (!r) return;
+        return r.json().then(function (o) {
+          return c.delete(PEND).then(function (mine) {
+            if (mine && o && Date.now() - o.t < 60000) openNotificationHadith({ url: o.u });
+          });
+        });
+      });
+    }).catch(function () {});
+  }
+  setTimeout(checkPending, 800);
+  window.addEventListener('focus', function () { setTimeout(checkPending, 300); });
+  document.addEventListener('visibilitychange', function () { setTimeout(checkPending, 300); });
 })();
