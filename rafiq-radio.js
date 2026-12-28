@@ -53,32 +53,50 @@
     if (bad && i < 0) h.bad.push(name); else if (!bad && i > -1) h.bad.splice(i, 1);
     saveHealth(h);
   }
+  function abortHealthProbes() {
+    probeGen++;
+    healthChecking = false;
+    if (healthTimer) { clearTimeout(healthTimer); healthTimer = 0; }
+    var list = probeCtl.slice(); probeCtl = [];
+    list.forEach(function (c) { try { c.abort(); } catch (e) {} });
+  }
   function probeUrl(u) {
     return new Promise(function (resolve) {
       var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      if (ctl) probeCtl.push(ctl);
       var done = false;
       var timer = setTimeout(function () { finish(false); }, 6000);
-      function finish(v) { if (done) return; done = true; clearTimeout(timer); try { if (ctl) ctl.abort(); } catch (e) {} resolve(v); }
+      function finish(v) {
+        if (done) return; done = true; clearTimeout(timer);
+        if (ctl) { var i = probeCtl.indexOf(ctl); if (i > -1) probeCtl.splice(i, 1); try { ctl.abort(); } catch (e) {} }
+        resolve(v);
+      }
       try {
         fetch(u, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function () { finish(true); }, function () { finish(false); });
       } catch (e) { finish(false); }
     });
   }
   function checkSources(manual) {
+    if (healthChecking) return Promise.resolve();
     if (navigator.onLine === false) { if (manual) { try { alert('مفيش اتصال بالإنترنت حاليًا.'); } catch (e) {} } return Promise.resolve(); }
+    if (!manual && document.hidden) return Promise.resolve();
+    healthChecking = true;
+    var my = ++probeGen;
     var stEl = document.getElementById('rdHealth');
     if (stEl) stEl.textContent = '⏳ جارٍ فحص روابط الإذاعات…';
     return Promise.all(STATIONS.map(function (st) {
       var us = urlsOf(st);
       return Promise.all(us.map(function (u) { return probeUrl(u); })).then(function (rs) { return { name: st.n, ok: rs.some(Boolean) }; });
     })).then(function (list) {
+      if (my !== probeGen) return;
+      healthChecking = false;
       var bad = list.filter(function (x) { return !x.ok; }).map(function (x) { return x.name; });
       saveHealth({ t: Date.now(), bad: bad });
       renderHealth();
       var onC = document.querySelector('.rd-country.on');
       renderStations(onC ? onC.getAttribute('data-c') : (STATIONS[0] ? STATIONS[0].c : ''));
       if (manual) { try { alert(bad.length ? ('تعذّر الوصول لـ ' + bad.length + ' إذاعة من ' + list.length + '. عليها علامة ⚠ في القائمة، وجرّب إذاعة تانية.').replace('⚠', '!') : ('كل روابط الإذاعات (' + list.length + ') تم الوصول لها بنجاح.')); } catch (e) {} }
-    }).catch(function () {});
+    }).catch(function () { if (my === probeGen) healthChecking = false; });
   }
   function renderHealth() {
     var box = document.getElementById('rdHealth'); if (!box) return;
@@ -115,6 +133,7 @@
   var audio = null, hls = null, playing = false, connecting = false, sleepTimer = null, current = 0;
   var tryTimer = null, watchdogTimer = null, connectTimer = null, gen = 0, fails = 0, lastFailAt = 0;
   var wanted = false, everOk = false, retryN = 0, retryTimer = null;
+  var probeCtl = [], probeGen = 0, healthTimer = 0, healthChecking = false;
   var lastProgressAt = 0, lastCurrentTime = -1, recovering = false, tearingDown = false, ignorePauseUntil = 0;
   var CONNECT_MS = 11000, HARD_CONNECT_MS = 36000, MAX_FAILS = 10;
 
@@ -476,6 +495,8 @@
 
   function stop(silent, msg) {
     wanted = false;
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    abortHealthProbes();
     playing = false; connecting = false; recovering = false; fails = 0;
     teardownMedia();
     stopWatchdog();
@@ -567,7 +588,7 @@
       '</div></div>';
     document.body.appendChild(p);
 
-    el('rdBack').addEventListener('click', function () { try { shPg('mainApp'); } catch (e) {} });
+    el('rdBack').addEventListener('click', function () { abortHealthProbes(); try { shPg('mainApp'); } catch (e) {} });
     el('rdPlay').addEventListener('click', play);
     var healthBox = el('rdHealth');
     if (healthBox) healthBox.addEventListener('click', function (e) { if (e.target && e.target.id === 'rdHealthCheck') { e.preventDefault(); checkSources(true); } });
@@ -600,7 +621,8 @@
     renderLast();
     renderHealth();
     var hh = loadHealth();
-    if (navigator.onLine !== false && (!hh.t || Date.now() - hh.t > 12 * 3600 * 1000)) setTimeout(function () { checkSources(false); }, 1500);
+    if (healthTimer) { clearTimeout(healthTimer); healthTimer = 0; }
+    if (navigator.onLine !== false && (!hh.t || Date.now() - hh.t > 12 * 3600 * 1000)) healthTimer = setTimeout(function () { healthTimer = 0; checkSources(false); }, 1500);
     if (playing) setStatus(true, 'على الهواء مباشرة'); else if (connecting) setStatus(false, 'جارٍ الاتصال بالإذاعة…'); else setStatus(false, 'جاهز للتشغيل');
     try { document.querySelectorAll('.page.active').forEach(function (x) { x.classList.remove('active'); }); } catch (e) {}
     el('radioPage').classList.add('active');
@@ -621,5 +643,8 @@
     }
   });
 
-  window.rfqQuranRadio = { open: open, stop: stop, stations: STATIONS, checkSources: checkSources };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) abortHealthProbes(); });
+  window.addEventListener('pagehide', abortHealthProbes);
+
+  window.rfqQuranRadio = { open: open, stop: stop, stations: STATIONS, checkSources: checkSources, _health: { activeProbes: function () { return probeCtl.length; }, hasTimer: function () { return !!healthTimer; }, isChecking: function () { return healthChecking; } } };
 })();

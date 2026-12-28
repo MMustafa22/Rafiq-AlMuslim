@@ -160,7 +160,17 @@
       });
     }).catch(function () {});
   }
-  setTimeout(checkPending, 800);
-  window.addEventListener('focus', function () { setTimeout(checkPending, 300); });
-  document.addEventListener('visibilitychange', function () { setTimeout(checkPending, 300); });
+  var pendTimer = 0;
+  function clearPendingTimer() { if (pendTimer) { clearTimeout(pendTimer); pendTimer = 0; } }
+  function schedulePending(ms) {
+    clearPendingTimer();
+    pendTimer = setTimeout(function () { pendTimer = 0; checkPending(); }, ms);
+  }
+  schedulePending(800);
+  window.addEventListener('focus', function () { schedulePending(300); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { clearPendingTimer(); return; }
+    schedulePending(300);
+  });
+  window.addEventListener('pagehide', clearPendingTimer);
 })();
