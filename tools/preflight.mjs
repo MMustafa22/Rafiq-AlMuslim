@@ -30,6 +30,8 @@ function findRoot(start) {
 }
 const ROOT = findRoot(APP);
 const FILES = path.join(ROOT, 'files');
+// --ci: source-only checks for GitHub Actions (no files/, no .work/_stage, no APK, no RELEASE.json in the repo).
+const CI = process.argv.includes('--ci');
 const results = [];
 function check(name, ok, detail = '') {
   results.push({ name, ok: !!ok, detail });
@@ -70,11 +72,14 @@ catch (e) { check('version.json JSON صالح', false, e.message); }
 const code = Number(ver?.versionCode || 0), name = String(ver?.versionName || '');
 check('versionCode و versionName موجودان', code > 0 && !!name, `${code}/${name}`);
 
+if (CI) console.log('ℹ️ وضع --ci: فحوص المصدر فقط (بدون files/ وAPK وRELEASE.json)');
+else {
 const filesVersion = fs.existsSync(path.join(FILES, 'VERSION')) ? read(path.join(FILES, 'VERSION')).trim() : '';
 check('files/VERSION يطابق version.json', filesVersion === name, `files=${filesVersion} vs ${name}`);
+}
 
-const stage = latestStage();
-check('يوجد مجلد _stage في .work', !!stage, stage || 'none');
+const stage = CI ? null : latestStage();
+if (!CI) check('يوجد مجلد _stage في .work', !!stage, stage || 'none');
 if (stage) {
   const manifest = path.join(stage, 'android-source', 'AndroidManifest.xml');
   if (fs.existsSync(manifest)) {
@@ -162,9 +167,10 @@ for (const f of vRefFiles.filter(x => x.endsWith('.html'))) {
 check('لا روابط HTML بدون ?v= لملفات الـ SW تستخدم ?v=', plainHtmlRefs.length === 0, plainHtmlRefs.slice(0, 5).join(', '));
 
 /* 4) فحوص APK */
-const argApk = process.argv[2] ? path.resolve(process.argv[2]) : '';
+const argApk = !CI && process.argv[2] && !process.argv[2].startsWith('--') ? path.resolve(process.argv[2]) : '';
 const apkPath = argApk || path.join(FILES, `Rafiq-AlMuslim-${name}.apk`);
-if (!fs.existsSync(apkPath)) {
+if (CI) { /* APK checks are skipped in CI (the APK is a release artifact, not in the repo) */ }
+else if (!fs.existsSync(apkPath)) {
   check('ملف APK موجود', false, apkPath);
 } else {
   console.log('\n--- فحص APK: ' + path.basename(apkPath));
@@ -179,7 +185,8 @@ if (!fs.existsSync(apkPath)) {
     const pkg = /package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'/.exec(badging.out);
     check('APK: package/version', !!pkg && pkg[1] === 'com.rafiq.almuslim' && pkg[2] === String(code) && pkg[3] === name, pkg ? `${pkg[1]} ${pkg[2]}/${pkg[3]}` : 'aapt failed');
 
-    const kb = fs.existsSync(path.join(FILES, 'KEY-BACKUP.txt')) ? read(path.join(FILES, 'KEY-BACKUP.txt')) : '';
+    const kbPath = [path.join(ROOT, '.secrets', 'KEY-BACKUP.txt'), path.join(FILES, 'KEY-BACKUP.txt')].find(p => fs.existsSync(p)) || '';
+    const kb = kbPath ? read(kbPath) : '';
     const expected = (/SHA-256\s*:\s*([0-9A-Fa-f:]{95})/.exec(kb)?.[1] || '').replace(/:/g, '').toLowerCase();
     const certs = run(apksigner, ['verify', '--print-certs', apkPath]);
     const cert = (/Signer #1 certificate SHA-256 digest:\s*([0-9a-f]+)/i.exec(certs.out)?.[1] || '').toLowerCase();
@@ -210,12 +217,17 @@ const bigFiles = [];
   }
 })(APP);
 check('لا ملفات تتجاوز 25MiB في app/ (حد Cloudflare Pages للملف)', bigFiles.length === 0, bigFiles.join(', '));
-const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json', 'RELEASE-NOTES-KHAWATIR.txt'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
-check('لا ملفات داخلية في حزمة Cloudflare', cfDocs.length === 0, cfDocs.join(', '));
+if (!CI) {
+  const cfDocs = ['README.md', 'CHANGES-v15.md', 'CAPACITOR-IOS.md', 'RELEASE.json', 'RELEASE-NOTES-KHAWATIR.txt', '.adhan-url.txt'].filter(f => fs.existsSync(path.join(ROOT, '.work', '_pack', 'cloudflare', f)));
+  check('لا ملفات داخلية في حزمة Cloudflare', cfDocs.length === 0, cfDocs.join(', '));
+}
+const secretFiles = ['key.txt', 'KEY-BACKUP.txt', 'credentials.txt'].filter(f => fs.existsSync(path.join(FILES, f)));
+check('ملفات أسرار التوقيع خارج files/ (في .secrets/)', secretFiles.length === 0, secretFiles.join(', '));
 
 /* 5) RELEASE.json */
 const relPath = path.join(FILES, 'RELEASE.json');
-if (fs.existsSync(relPath)) {
+if (CI) { /* RELEASE.json is written at release time, not in the repo */ }
+else if (fs.existsSync(relPath)) {
   try {
     const rel = JSON.parse(read(relPath));
     check('RELEASE.json الإصدار', rel.versionCode === code && rel.versionName === name, `${rel.versionCode}/${rel.versionName}`);
@@ -228,11 +240,13 @@ if (fs.existsSync(relPath)) {
       if (!fs.existsSync(p)) { check('RELEASE.json أرشيف: ' + a.file, false, 'مفقود'); continue; }
       check('RELEASE.json أرشيف: ' + a.file, sha256(p) === a.sha256 && fs.statSync(p).size === Number(a.bytes));
     }
+    const secretEntries = (rel.files || []).filter(x => /key\.txt|KEY-BACKUP|credentials/i.test(x.file || ''));
+    check('RELEASE.json لا يسجل أسماء/بصمات ملفات الأسرار', secretEntries.length === 0, secretEntries.map(x => x.file).join(', '));
     if (rel.sw) check('RELEASE.json SW_VERSION/VERSION_HASH', rel.sw.version === swVer && rel.sw.hash === hash);
     if (rel.certificateSha256) check('RELEASE.json بصمة الشهادة', true, rel.certificateSha256.slice(0, 12) + '…');
     check('RELEASE.json الإصدار الحالي (ليس قديماً)', rel.versionCode === code, String(rel.versionCode));
   } catch (e) { check('RELEASE.json صالح', false, e.message); }
-} else console.log('ℹ️ RELEASE.json غير موجود بعد (يُنشأ عند الإصدار).');
+} else if (!CI) console.log('ℹ️ RELEASE.json غير موجود بعد (يُنشأ عند الإصدار).');
 
 const failed = results.filter(r => !r.ok);
 console.log('\n=== النتيجة: ' + (results.length - failed.length) + '/' + results.length + ' ناجح' + (failed.length ? ' — يوجد ' + failed.length + ' فشل' : ' — كل الفحوص ناجحة ✅') + ' ===');

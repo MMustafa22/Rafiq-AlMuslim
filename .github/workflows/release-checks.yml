@@ -1,20 +1,31 @@
 name: Release checks
+# المستودع هو محتوى مجلد app/ في جذر المشروع، لذلك كل الأوامر تعمل من جذر المستودع.
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
 jobs:
-  preflight:
-    runs-on: windows-latest
+  checks:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Preflight
-        run: node tools/preflight.mjs
-        working-directory: app
-      - name: Verify bundles
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/verify-bundles.ps1 -Root ..
-        working-directory: app
+      - name: Syntax check every JavaScript file (node --check)
+        run: |
+          fail=0
+          while IFS= read -r -d '' f; do
+            node --check "$f" || { echo "syntax error: $f"; fail=1; }
+          done < <(find . -name '*.js' -not -path './node_modules/*' -not -path './tests/node_modules/*' -not -path './.git/*' -print0)
+          exit $fail
+      - name: Preflight (source checks only)
+        run: node tools/preflight.mjs --ci
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: tests
+      - name: Notification tests (no browser needed)
+        run: node test-notifications-fake-clock.mjs
+        working-directory: tests

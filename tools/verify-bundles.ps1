@@ -80,8 +80,23 @@ $apk = Get-ZipHashes $apkFile '^assets/www/' 'assets/www/'
 
 # Dev/doc files that build.sh removes from the APK on purpose
 $devExclude = '^(tests/|tools/|\.github/|\.wrangler/)|\.md$|^RELEASE-NOTES-KHAWATIR\.txt$|^RELEASE\.json$|^_headers$|^_redirects$|^\.nojekyll$|^\.gitignore$|^package(-lock)?\.json$|\.apk$|(^|/)\.'
+# apk-info.json is never embedded in the APK: it carries the APK's own SHA-256, so an embedded copy is always stale
+# (a file cannot contain its own final hash). The app reads apk-info.json from the server only (remoteJson in rafiq-extras.js),
+# so it is excluded from the APK comparison. The APK is checked separately to be sure the file is really absent.
 $apkExpected = @{}
-foreach ($k in $cf.Keys) { if ($k -notmatch $devExclude) { $apkExpected[$k] = $cf[$k] } }
+foreach ($k in $cf.Keys) { if ($k -notmatch $devExclude -and $k -ne 'apk-info.json') { $apkExpected[$k] = $cf[$k] } }
+if ($apk.ContainsKey('apk-info.json')) { Write-Host "FAIL - APK must not embed apk-info.json (stale self-hash)" -ForegroundColor Red; $ok = $false }
+else { Write-Host "PASS - APK does not embed apk-info.json" -ForegroundColor Green }
+$noAdhan = @()
+foreach ($pair in @(@('cloudflare', $cf), @('full-source', $full), @('github', $ghEntries))) {
+  foreach ($k in $pair[1].Keys) { if ($k -match '(^|/)\.adhan-url\.txt$') { $noAdhan += "$($pair[0]): $k" } }
+}
+if ($noAdhan.Count -eq 0) { Write-Host "PASS - no .adhan-url.txt in any archive" -ForegroundColor Green }
+else { Write-Host "FAIL - .adhan-url.txt found: $($noAdhan -join ', ')" -ForegroundColor Red; $ok = $false }
+$fullTests = @($full.Keys | Where-Object { $_ -like 'tests/*' }).Count
+$fullTools = @($full.Keys | Where-Object { $_ -like 'tools/*' }).Count
+if ($fullTests -gt 0 -and $fullTools -gt 0) { Write-Host "PASS - full-source archive includes tests/ ($fullTests) and tools/ ($fullTools)" -ForegroundColor Green }
+else { Write-Host "FAIL - full-source archive is missing tests/ or tools/ (tests=$fullTests tools=$fullTools)" -ForegroundColor Red; $ok = $false }
 
 $fullFiltered = @{}
 foreach ($k in $full.Keys) { if ($k -notmatch '^(tests/|tools/)|\.md$|^RELEASE\.json$|^RELEASE-NOTES-KHAWATIR\.txt$') { $fullFiltered[$k] = $full[$k] } }
