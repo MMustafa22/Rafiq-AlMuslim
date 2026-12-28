@@ -13,6 +13,45 @@
   var TASBIH = ["subhanallah", "alhamdulillah", "allahu_akbar", "astaghfirullah", "la_hawla", "la_ilaha_illallah", "la_ilaha_illallah_wahdahu", "salah_annabi"];
   var hasCaches = typeof caches !== "undefined";
 
+  var STORE_GROUPS = [
+    { id: "quran-data-v1", n: "بيانات القرآن والترجمات" },
+    { id: "quran-mushaf-v1", n: "صور صفحات المصحف" },
+    { id: "rafiq-adhkar-quran-v1", n: "آيات وأذكار بدون إنترنت" },
+    { id: "rafiq-media-lazy-v1", n: "صوتيات محفوظة (أذكار/قرآن)" },
+    { id: "rafiq-adhkar-quran-voice-v1", n: "أصوات إضافية" },
+    { id: "rfq-translations-v1", n: "ملفات الترجمة" }
+  ];
+  function cacheInfo(id) {
+    if (!hasCaches) return Promise.resolve({ count: 0, bytes: 0 });
+    return caches.open(id).then(function (c) {
+      return c.keys().then(function (ks) {
+        return Promise.all(ks.map(function (req) {
+          return c.match(req).then(function (r) {
+            if (!r) return 0;
+            var cl = Number(r.headers && r.headers.get && r.headers.get("content-length")) || 0;
+            if (cl > 0) return cl;
+            return r.clone().arrayBuffer().then(function (b) { return b.byteLength; }, function () { return 0; });
+          });
+        })).then(function (arr) { var t = 0; arr.forEach(function (x) { t += x || 0; }); return { count: ks.length, bytes: t }; });
+      });
+    }).catch(function () { return { count: 0, bytes: 0 }; });
+  }
+  function fillGroups() {
+    var el = panel && panel.querySelector("#rfoGroups"); if (!el) return;
+    if (!hasCaches) { el.innerHTML = '<div class="rfo-sub">التخزين غير متاح في هذا المتصفح.</div>'; return; }
+    Promise.all(STORE_GROUPS.map(function (g) { return cacheInfo(g.id); })).then(function (infos) {
+      if (!el.isConnected) return;
+      var h = "";
+      STORE_GROUPS.forEach(function (g, i) {
+        var inf = infos[i];
+        h += '<div class="rfo-row"><span style="flex:1;text-align:right">' + g.n + '<br><small style="opacity:.75">' + inf.count + ' ملف • ' + mb(inf.bytes) + '</small></span>' +
+          (inf.count ? '<button class="rfo-btn d" data-a="gclear" data-g="' + g.id + '">مسح</button>' : '<span class="rfo-tag n">فاضي</span>') + '</div>';
+      });
+      el.innerHTML = h;
+    }).catch(function () {});
+  }
+
+
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function p3(n) { return String(n).padStart(3, "0"); }
   function mb(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " م.ب" : Math.max(1, Math.round(b / 1024)) + " ك.ب"; }
@@ -345,7 +384,7 @@
     var top = sheet.scrollTop;
     body.innerHTML = view === "pick" ? pickHtml() : mainHtml();
     panel.querySelector("#rfoTitle").textContent = view === "pick" ? "ما الذي سيتم تحميله؟" : "📥 الأذكار بدون إنترنت";
-    sheet.scrollTop = top; if (view === "main") storeInfo();
+    sheet.scrollTop = top; if (view === "main") { storeInfo(); fillGroups(); }
   }
 
   function mainHtml() {
@@ -365,6 +404,7 @@
     var mgMeter = mgBusy && mergedJob.total ? mergedJob.done / mergedJob.total : (mg.total ? mg.have / mg.total : 0);
     h += '<div class="rfo-card' + (mg.done ? " cur" : "") + '"><div class="rfo-row"><b>🎧 صوت الأذكار الموحّد (صباح/مساء/نوم)</b>' + (mg.done ? '<span class="rfo-tag">✓ محمّل</span>' : '<span class="rfo-tag w">' + mg.have + "/" + mg.total + '</span>') + '</div><div class="rfo-bar' + (mgBusy ? " live" : "") + '"><i style="--p:' + mgMeter.toFixed(3) + '"></i></div><div class="rfo-sub"><span>' + (mg.done ? "يعمل بدون إنترنت • " + mb(mg.bytes) : "ثلاثة ملفات صوتية واحدة لكل ورد (~47 م.ب). التشغيل المباشر يحتاج إنترنت؛ حمّلها مرة واحدة لتعمل بدون إنترنت.") + '</span><span class="rfo-sp"></span>' + (mgBusy ? '<button class="rfo-btn d" data-a="mstop">إيقاف</button>' : (mg.done ? '<button class="rfo-btn d" data-a="mdel">حذف</button>' : '<button class="rfo-btn" data-a="mdown"' + (online ? "" : " disabled") + '>' + (mg.have ? "إكمال التحميل" : "تحميل") + '…</button>')) + '</div>' + (mgBusy ? '<div class="rfo-now">⬇ جارٍ تحميل صوت الأذكار… ' + mergedJob.done + "/" + mergedJob.total + '</div>' : "") + '</div>';
     h += '<div class="rfo-card"><div class="rfo-row"><b>🩺 فحص الجاهزية</b><button class="rfo-btn g" data-a="check">فحص وإصلاح</button></div><ul class="rfo-chk">' + (_readyCache ? chkHtml(_readyCache) : "<li>اضغط «فحص وإصلاح» للتأكد أن كل شيء يعمل بدون إنترنت. (الإصلاح يحمّل فقط تسجيلات الأدعية الناقصة من التطبيق نفسه.)</li>") + '</ul><div class="rfo-sub" id="rfoStore" style="margin-top:8px"></div></div>';
+    h += '<div class="rfo-card"><div class="rfo-row"><b>💾 مساحة التخزين حسب المجموعة</b></div><div id="rfoGroups"><div class="rfo-sub">جارٍ حساب المساحة…</div></div><div class="rfo-sub" style="margin-top:6px">المساحة دي محفوظة على جهازك وتعمل بدون إنترنت.</div></div>';
     h += '<div class="rfo-card rfo-safe"><div class="rfo-row"><b>🛡 تحميلاتك محفوظة مع كل تحديث</b></div><p class="rfo-sub" style="margin:6px 0;line-height:1.8">عند صدور نسخة جديدة من التطبيق تبقى المقاطع المحمَّلة على جهازك ولا تحتاج لتحميلها مرة أخرى؛ لو أُضيف مقطع جديد يُعرض لك اختياريًا فقط. تُحذف فقط إذا ضغطت «حذف» أو مسحت بيانات الموقع من المتصفح.' + (API.appVersion() ? "<br>نسخة التطبيق الحالية: <b>" + esc(API.appVersion()) + "</b>" : "") + '</p><div class="rfo-sub" id="rfoPersist"></div></div>';
     return h;
   }
@@ -413,7 +453,7 @@
   });
   document.addEventListener("click", function (e) {
     var t = e.target; if (!panel || !panel.contains(t)) return;
-    var a = t.getAttribute && t.getAttribute("data-a"), r = t.getAttribute && t.getAttribute("data-r");
+    var a = t.getAttribute && t.getAttribute("data-a"), r = t.getAttribute && t.getAttribute("data-r"), gid = t.getAttribute && t.getAttribute("data-g");
     if (!a) return;
     if (a === "pick" || a === "pickall") { pick = { rids: a === "pick" ? [r] : allIds(), off: {}, started: false }; view = "pick"; render(); }
     else if (a === "back") { view = "main"; pick = null; render(); }
@@ -421,6 +461,19 @@
     else if (a === "start") { pick.started = true; API.download(pick.rids, { only: selectedUnits() }); render(); }
     else if (a === "stop") API.stop();
     else if (a === "persist") { try { (window.__rfqPersist?window.__rfqPersist():Promise.resolve(false)).then(function (ok) { toast(ok ? "🔒 تم تثبيت الحماية" : "المتصفح لم يمنح الحماية الآن (يمنحها غالبًا بعد تكرار الاستخدام أو التثبيت كتطبيق)", !ok); storeInfo(); }); } catch (e) {} }
+    else if (a === "gclear") {
+      var grp = null; for (var gi = 0; gi < STORE_GROUPS.length; gi++) if (STORE_GROUPS[gi].id === gid) grp = STORE_GROUPS[gi];
+      if (!grp || !hasCaches) return;
+      if (!confirm("مسح بيانات «" + grp.n + "» من الجهاز؟ هتحتاج تحمّلها تاني وقت الحاجة.")) return;
+      caches.delete(gid).then(function () {
+        try {
+          if (gid === "rafiq-adhkar-quran-v1") { localStorage.removeItem(IDX_KEY); localStorage.removeItem(DONE_KEY); idx = {}; doneFlags = {}; }
+          if (gid === "rafiq-media-lazy-v1") { localStorage.removeItem("rfq_polish_done_v1"); }
+        } catch (e) {}
+        toast("تم مسح البيانات", "هيتم تحميلها تاني عند الحاجة.");
+        render();
+      }).catch(function () { toast("تعذّر المسح", "حاول مرة أخرى."); });
+    }
     else if (a === "del") { if (confirm("حذف تحميلات هذا القارئ من الجهاز؟")) API.remove(r); }
     else if (a === "mdown") API.downloadMerged();
     else if (a === "mstop") API.stopMerged();

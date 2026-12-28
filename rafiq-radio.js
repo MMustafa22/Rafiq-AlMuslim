@@ -42,6 +42,57 @@
     'إذاعة القرآن الكريم الباكستانية': ['https://whmsonic.radio.gov.pk:7002/;']
   };
   var FAV_KEY = 'rfq_radio_fav_v1', LAST_KEY = 'rfq_radio_last_v1';
+
+  var HEALTH_KEY = 'rfq_radio_health_v1';
+  function loadHealth() { try { var o = JSON.parse(lsGet(HEALTH_KEY) || 'null'); return o && typeof o === 'object' && Array.isArray(o.bad) ? o : { t: 0, bad: [] }; } catch (e) { return { t: 0, bad: [] }; } }
+  function saveHealth(o) { try { lsSet(HEALTH_KEY, JSON.stringify(o)); } catch (e) {} }
+  function isBad(name) { return loadHealth().bad.indexOf(name) > -1; }
+  function setBad(name, bad) {
+    if (!name) return;
+    var h = loadHealth(), i = h.bad.indexOf(name);
+    if (bad && i < 0) h.bad.push(name); else if (!bad && i > -1) h.bad.splice(i, 1);
+    saveHealth(h);
+  }
+  function probeUrl(u) {
+    return new Promise(function (resolve) {
+      var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function () { finish(false); }, 6000);
+      function finish(v) { if (done) return; done = true; clearTimeout(timer); try { if (ctl) ctl.abort(); } catch (e) {} resolve(v); }
+      try {
+        fetch(u, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function () { finish(true); }, function () { finish(false); });
+      } catch (e) { finish(false); }
+    });
+  }
+  function checkSources(manual) {
+    if (navigator.onLine === false) { if (manual) { try { alert('مفيش اتصال بالإنترنت حاليًا.'); } catch (e) {} } return Promise.resolve(); }
+    var stEl = document.getElementById('rdHealth');
+    if (stEl) stEl.textContent = '⏳ جارٍ فحص روابط الإذاعات…';
+    return Promise.all(STATIONS.map(function (st) {
+      var us = urlsOf(st);
+      return Promise.all(us.map(function (u) { return probeUrl(u); })).then(function (rs) { return { name: st.n, ok: rs.some(Boolean) }; });
+    })).then(function (list) {
+      var bad = list.filter(function (x) { return !x.ok; }).map(function (x) { return x.name; });
+      saveHealth({ t: Date.now(), bad: bad });
+      renderHealth();
+      var onC = document.querySelector('.rd-country.on');
+      renderStations(onC ? onC.getAttribute('data-c') : (STATIONS[0] ? STATIONS[0].c : ''));
+      if (manual) { try { alert(bad.length ? ('تعذّر الوصول لـ ' + bad.length + ' إذاعة من ' + list.length + '. عليها علامة ⚠ في القائمة، وجرّب إذاعة تانية.').replace('⚠', '!') : ('كل روابط الإذاعات (' + list.length + ') تم الوصول لها بنجاح.')); } catch (e) {} }
+    }).catch(function () {});
+  }
+  function renderHealth() {
+    var box = document.getElementById('rdHealth'); if (!box) return;
+    var h = loadHealth();
+    var btnStyle = 'border-radius:999px;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.16);color:#b8f5dc;font:800 .74rem Tajawal,sans-serif;padding:6px 11px;cursor:pointer';
+    if (!h.t) {
+      box.innerHTML = '<span>لسه ما اتعملش فحص لروابط الإذاعات.</span><button type="button" class="rd-hbtn" id="rdHealthCheck" style="' + btnStyle + '">🔄 افحص الروابط</button>';
+    } else {
+      var when = new Date(h.t);
+      var tm = ('0' + when.getHours()).slice(-2) + ':' + ('0' + when.getMinutes()).slice(-2);
+      box.innerHTML = '<span>' + (h.bad.length ? ('⚠ ' + h.bad.length + ' إذاعة تعذّر الوصول لها حسب آخر فحص (' + tm + ').') : ('✓ كل الروابط شغالة حسب آخر فحص (' + tm + ').')) + '</span><button type="button" class="rd-hbtn" id="rdHealthCheck" style="' + btnStyle + '">🔄 افحص تاني</button>';
+    }
+  }
+
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function favs() { try { var a = JSON.parse(lsGet(FAV_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -206,7 +257,7 @@
     if (vol) { try { a.volume = Number(vol.value) / 100; } catch (e) {} }
     a.addEventListener('playing', function () {
       if (audio !== a) return;
-      playing = true; connecting = false; recovering = false; fails = 0; everOk = true; retryN = 0;
+      playing = true; connecting = false; recovering = false; fails = 0; everOk = true; retryN = 0; try { setBad(STATIONS[current] && STATIONS[current].n, false); } catch (e) {}
       lastProgressAt = Date.now(); clearTry(); clearConnect();
       setStatus(true, 'على الهواء مباشرة');
       setMeta();
@@ -242,7 +293,7 @@
 
   /* بث كان شغالاً وانقطع: نعيد المحاولة بدل الإيقاف */
   function giveUp(msg) {
-    if (!wanted || !everOk || retryN >= 20) { stop(false, msg); return; }
+    if (!wanted || !everOk || retryN >= 20) { try { setBad(STATIONS[current] && STATIONS[current].n, true); } catch (e) {} stop(false, msg); return; }
     retryN++;
     teardownMedia();
     playing = false; connecting = true; recovering = false; fails = 0;
@@ -444,8 +495,8 @@
     var html = '';
     STATIONS.forEach(function (s, i) {
       if (country === '__fav' ? !isFav(s.n) : s.c !== country) return;
-      var f = isFav(s.n);
-      html += '<button type="button" class="rd-station" data-i="' + i + '"><i>📻</i><span>' + s.n + '<br><small>' + s.c + ' — بث مباشر</small></span>' +
+      var f = isFav(s.n), bad = isBad(s.n);
+      html += '<button type="button" class="rd-station' + (bad ? ' rd-bad' : '') + '" data-i="' + i + '"><i>' + (bad ? '⚠' : '📻') + '</i><span>' + s.n + '<br><small>' + s.c + (bad ? ' — تعذّر الوصول حسب آخر فحص' : ' — بث مباشر') + '</small></span>' +
         '<em class="rd-fav' + (f ? ' on' : '') + '" data-fav="' + i + '" role="button" aria-label="إضافة للمفضلة" title="المفضلة">' + (f ? '★' : '☆') + '</em></button>';
     });
     if (!html) html = '<div class="rd-empty">لا توجد إذاعات هنا بعد. اضغط ☆ بجانب أي إذاعة لتضيفها إلى المفضلة.</div>';
@@ -503,7 +554,7 @@
       '<header class="rd-page-head"><div class="rph-em">📻</div><h1>إذاعة القرآن الكريم</h1>' +
       '<p>بث مباشر لإذاعات القرآن الكريم في كل الدول.</p></header>' +
       '<div class="rd-pick"><h3>🌍 اختر الدولة</h3><div class="rd-countries" id="rdCountries">' + chips + '</div>' +
-      '<h3>📻 الإذاعات المتاحة</h3><div class="rd-stations" id="rdStations"></div></div>' +
+      '<h3>📻 الإذاعات المتاحة</h3><div id="rdHealth" style="margin:8px 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:700 .78rem Tajawal,sans-serif;color:#b8f5dc"></div><div class="rd-stations" id="rdStations"></div></div>' +
       '<div class="rd-live" id="rdLive">' +
       '<div class="rd-last" id="rdLast" style="display:none"></div>' +
       '<span class="rd-status"><b></b><span id="rdStatusText">جاهز للتشغيل</span></span>' +
@@ -518,6 +569,8 @@
 
     el('rdBack').addEventListener('click', function () { try { shPg('mainApp'); } catch (e) {} });
     el('rdPlay').addEventListener('click', play);
+    var healthBox = el('rdHealth');
+    if (healthBox) healthBox.addEventListener('click', function (e) { if (e.target && e.target.id === 'rdHealthCheck') { e.preventDefault(); checkSources(true); } });
     el('rdVol').addEventListener('input', function () { if (audio) audio.volume = Number(this.value) / 100; });
     var cbs = p.querySelectorAll('.rd-country');
     for (var i = 0; i < cbs.length; i++) {
@@ -539,11 +592,15 @@
     }
     renderStations(countries[0]);
     renderLast();
+    renderHealth();
   }
 
   function open() {
     build();
     renderLast();
+    renderHealth();
+    var hh = loadHealth();
+    if (navigator.onLine !== false && (!hh.t || Date.now() - hh.t > 12 * 3600 * 1000)) setTimeout(function () { checkSources(false); }, 1500);
     if (playing) setStatus(true, 'على الهواء مباشرة'); else if (connecting) setStatus(false, 'جارٍ الاتصال بالإذاعة…'); else setStatus(false, 'جاهز للتشغيل');
     try { document.querySelectorAll('.page.active').forEach(function (x) { x.classList.remove('active'); }); } catch (e) {}
     el('radioPage').classList.add('active');
@@ -564,5 +621,5 @@
     }
   });
 
-  window.rfqQuranRadio = { open: open, stop: stop, stations: STATIONS };
+  window.rfqQuranRadio = { open: open, stop: stop, stations: STATIONS, checkSources: checkSources };
 })();

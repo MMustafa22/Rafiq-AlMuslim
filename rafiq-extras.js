@@ -7,8 +7,8 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '16.27';
-  var APP_VERSION_CODE = 1627;
+  var APP_VERSION = '16.28';
+  var APP_VERSION_CODE = 1628;
   var LS_DISMISS = 'rfq_update_dismiss_v1';
   var LS_LAST = 'rfq_last_update_check';
 
@@ -192,6 +192,49 @@
     });
   }
 
+
+  function latestNotes(text, name) {
+    text = String(text || '');
+    if (!text) return '';
+    var key = 'تحديث ' + String(name || '') + ':';
+    var i = name ? text.lastIndexOf(key) : -1;
+    if (i < 0) return '';
+    var rest = text.slice(i + key.length);
+    var j = rest.indexOf(' تحديث ');
+    return (j >= 0 ? rest.slice(0, j) : rest).trim();
+  }
+  function showWhatsNew(notes, name) {
+    var old = $('rfqWhatsNew'); if (old) old.remove();
+    var txt = String(notes || '').trim() || 'مفيش تفاصيل إضافية عن التحديث.';
+    var ov = document.createElement('div');
+    ov.id = 'rfqWhatsNew';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.style.cssText = 'position:fixed;z-index:14000;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    var box = document.createElement('div');
+    box.style.cssText = 'max-width:520px;width:100%;max-height:80vh;overflow:auto;border-radius:18px;padding:18px;background:#10202f;color:#f3ead2;border:1px solid rgba(212,175,55,.5);box-shadow:0 16px 40px rgba(0,0,0,.5);font:600 .9rem/1.8 Tajawal,Arial,sans-serif';
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px';
+    var title = document.createElement('b');
+    title.style.cssText = 'flex:1;font-size:1rem;color:#f4d58d';
+    title.textContent = '📝 الجديد في الإصدار ' + (name || '');
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'إغلاق');
+    x.textContent = '×';
+    x.style.cssText = 'border:0;border-radius:50%;width:30px;height:30px;background:rgba(255,255,255,.12);color:#fff;font-size:1rem;cursor:pointer';
+    x.onclick = function () { ov.remove(); };
+    head.appendChild(title); head.appendChild(x);
+    var body = document.createElement('div');
+    body.style.cssText = 'white-space:pre-wrap';
+    body.textContent = txt;
+    box.appendChild(head); box.appendChild(body);
+    ov.appendChild(box);
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  window.rfqShowWhatsNew = showWhatsNew;
+
   function bindBanner(b) {
     var x = b.querySelector('.rfq-upd-x');
     if (x) x.onclick = function () {
@@ -200,6 +243,11 @@
     };
     var g = b.querySelector('button.rfq-upd-go');
     if (g) g.onclick = function () { startUpdateFlow(); };
+    var w = b.querySelector('.rfq-upd-whats');
+    if (w) w.onclick = function () {
+      var last = loadLastCheck();
+      showWhatsNew((updateState && updateState.notes) || (last && last.notes) || '', (updateState && updateState.remoteName) || (last && last.name) || '');
+    };
   }
 
   function showBanner(name) {
@@ -209,9 +257,10 @@
       ? '<button type="button" class="rfq-upd-go" style="flex:none;border:0;cursor:pointer;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem;font-family:inherit">⬇️ تحديث الآن</button>'
       : '<a class="rfq-upd-go" href="' + esc(downloadUrl()) + '" target="_blank" rel="noopener" style="flex:none;text-decoration:none;background:#f4d58d;color:#111;border-radius:11px;padding:8px 13px;font-weight:900;font-size:.84rem">⬇️ تحميل الآن</a>';
     var prog = '<div class="rfq-upd-prog" hidden style="margin-top:6px;font-weight:400;font-size:.74rem;line-height:1.5"><div class="rfq-upd-bar" style="height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:4px"><i style="display:block;height:100%;width:0;background:#f4d58d;transition:width .25s"></i></div><span class="rfq-upd-ptxt"></span></div>';
+    var whats = '<button type="button" class="rfq-upd-whats" style="display:block;margin-top:6px;border:0;background:none;padding:0;color:#f4d58d;text-decoration:underline;font:700 .76rem Tajawal,Arial,sans-serif;cursor:pointer;text-align:right">📝 إيه الجديد في التحديث؟</button>';
     if (b) {
       var t = b.querySelector('.rfq-upd-t');
-      if (t) t.innerHTML = '<div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + prog;
+      if (t) t.innerHTML = '<div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + whats + prog;
       bindBanner(b);
       paintApkProgress();
       return;
@@ -220,7 +269,7 @@
     b.id = 'rfqUpdBanner';
     b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;z-index:13000;top:calc(8px + env(safe-area-inset-top,0px));inset-inline:10px;margin:auto;max-width:560px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:15px;border:1px solid rgba(212,175,55,.6);background:linear-gradient(135deg,rgba(20,42,48,.98),rgba(15,23,42,.98));color:#fff8df;font:700 .86rem/1.5 Tajawal,Arial,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45)';
-    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0"><div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + prog + '</span>' +
+    b.innerHTML = '<span style="font-size:1.2rem">🚀</span><span class="rfq-upd-t" style="flex:1;min-width:0"><div>يتوفر إصدار جديد ' + esc(name) + '</div>' + updateHint() + whats + prog + '</span>' +
       btn +
       '<button type="button" class="rfq-upd-x" aria-label="إغلاق" style="flex:none;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:30px;height:30px;font-size:1rem;cursor:pointer">×</button>';
     document.body.appendChild(b);
@@ -244,8 +293,8 @@
         var code = Number(v && v.versionCode) || 0;
         var name = String((v && v.versionName) || '');
         var has = code > APP_VERSION_CODE;
-        updateState = { checking: false, ok: true, hasUpdate: has, remoteName: name, remoteCode: code, error: '', at: Date.now() };
-        setLastCheck({ at: updateState.at, code: code, name: name, has: has });
+        updateState = { checking: false, ok: true, hasUpdate: has, remoteName: name, remoteCode: code, error: '', at: Date.now(), notes: latestNotes(String((v && v.notes) || ''), name) };
+        setLastCheck({ at: updateState.at, code: code, name: name, has: has, notes: updateState.notes });
         if (has && manual !== false) {
           if (manual || !dismissedToday(name)) {
             if (manual) { try { localStorage.removeItem(LS_DISMISS); } catch (_) {} }
@@ -738,6 +787,7 @@
     return '<details class="rs-sec" id="rfqExtrasSec"><summary>➕ التحديث والإشعارات والتقويم</summary><div class="rs-in">' +
       '<div class="rs-sub" style="margin-top:6px"><b>🔄 تحديث التطبيق</b><br><span id="rfqUpdStatus">الإصدار الحالي: ' + APP_VERSION + '</span></div>' +
       '<div class="rs-grid" style="margin-bottom:6px"><button type="button" class="rs-btn" id="rfqUpdCheck">🔍 تحقق من وجود تحديث</button>' + updBtn + '</div>' +
+      '<div class="rs-grid" style="margin-bottom:10px"><button type="button" class="rs-btn full" id="rfqUpdWhats">📝 إيه الجديد في آخر إصدار؟</button></div>' +
       '<div class="rfq-upd-prog" hidden style="margin:4px 0 10px;font-size:.78rem;line-height:1.6"><div class="rfq-upd-bar" style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:4px"><i style="display:block;height:100%;width:0;background:#f4d58d;transition:width .25s"></i></div><span class="rfq-upd-ptxt"></span></div>' +
       '<div class="rs-sub"><b>⏰ التنبيه قبل الأذان</b><br>اختار المدة اللي تحب يصلك فيها تذكير قبل الأذان.</div>' +
       '<div class="rs-grid" id="rfqPreAzanBtns" style="margin-bottom:12px">' +
@@ -788,6 +838,14 @@
     var verEl = box.querySelector("#rsVer");
     if (verEl) box.insertBefore(sec, verEl); else box.appendChild(sec);
     $('rfqUpdCheck').addEventListener('click', function () { checkForUpdate(true); });
+    var whatsBtn = $('rfqUpdWhats');
+    if (whatsBtn) whatsBtn.addEventListener('click', function () {
+      var last = loadLastCheck();
+      var nm = (updateState && updateState.remoteName) || (last && last.name) || '';
+      var nt = (updateState && updateState.notes) || (last && last.notes) || '';
+      if (!nt) { toast('مفيش تفاصيل محفوظة', 'اضغط «تحقق من وجود تحديث» الأول.'); return; }
+      showWhatsNew(nt, nm);
+    });
     var updGo = $('rfqUpdGo');
     if (updGo && updGo.tagName === 'BUTTON') updGo.addEventListener('click', function () { startUpdateFlow(); });
     Array.prototype.forEach.call($('rfqPreAzanBtns').querySelectorAll('button'), function (b) {
