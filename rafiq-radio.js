@@ -5,7 +5,7 @@
   if (window.rfqQuranRadio) return;
 
   var STATIONS = [
-    { c: 'مصر', f: '🇪🇬', n: 'إذاعة القرآن الكريم من القاهرة', u: 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8', h: 1, src: 'https://misrquran.gov.eg/' },
+    { c: 'مصر', f: '🇪🇬', n: 'إذاعة القرآن الكريم من القاهرة', u: 'https://stream.radiojar.com/8s5u5tpdtwzuv', src: 'https://misrquran.gov.eg/' },
     { c: 'السعودية', f: '🇸🇦', n: 'إذاعة القرآن الكريم من السعودية', u: 'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/chunks.m3u8', h: 1 },
     { c: 'الإمارات', f: '🇦🇪', n: 'إذاعة القرآن الكريم من الشارقة', u: 'https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio' },
     { c: 'الإمارات', f: '🇦🇪', n: 'إذاعة القرآن الكريم من دبي', u: 'https://uk5.internet-radio.com/proxy/dubaiholyquran?mp=/stream' },
@@ -30,7 +30,7 @@
 
   /* روابط بديلة لنفس الإذاعة — المشغل ينتقل إليها تلقائيًا لو الرابط الأساسي فشل */
   var ALT = {
-    'إذاعة القرآن الكريم من القاهرة': ['https://radio.xecod.com/station/quran-cairo'],
+    'إذاعة القرآن الكريم من القاهرة': ['https://n0d.radiojar.com/8s5u5tpdtwzuv', 'https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8'],
     'إذاعة القرآن الكريم من السعودية': ['https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8', 'https://radio.trtel.vip/'],
     'إذاعة القرآن الكريم من قطر': ['https://live.kwikmotion.com/qmcquranradiolive/quranradio/chunks.m3u8'],
     'إذاعة القرآن الكريم من البحرين': ['https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8'],
