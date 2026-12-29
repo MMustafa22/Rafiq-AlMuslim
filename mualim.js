@@ -179,7 +179,8 @@
   document.addEventListener("rfq-audio-paused", function (ev) {
     if (!st.playing) return;
     var el = ev && ev.detail && ev.detail.el;
-    if (el && el !== audio) return;
+    /* el===audio يعني إن التشغيل الجديد هو صوت المصحف نفسه، فنتجاهله. */
+    if (el === audio) return;
     stopAll("⏹ توقف الصوت — صوت آخر بدأ");
   });
 

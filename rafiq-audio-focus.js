@@ -41,8 +41,11 @@ function mediaEls(){
 function pauseAll(except){
   mediaEls().forEach(function(m){
     if(m===except||m.__rfqSalahAudio)return;
-    try{if(!m.paused){m.pause();try{document.dispatchEvent(new CustomEvent('rfq-audio-paused',{detail:{el:m}}))}catch(e){}}}catch(e){}
+    try{if(!m.paused)m.pause()}catch(e){}
   });
+  /* نُطلق الحدث دائمًا (حتى لو مفيش عنصر صوت شغّال) لأن بعض المشغّلات تكون في فترة انتظار/ردّ
+     ولازم تعرف إن صوتًا آخر بدأ، مثل المصحف المعلّم. */
+  try{document.dispatchEvent(new CustomEvent('rfq-audio-paused',{detail:{el:except||null}}))}catch(e){}
 }
 function broadcastStop(key,exceptWin){
   var frames=document.querySelectorAll('iframe');
