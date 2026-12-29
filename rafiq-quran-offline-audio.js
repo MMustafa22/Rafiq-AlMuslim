@@ -302,8 +302,8 @@
     if (document.getElementById("rfqAdlOpen")) return;
     var panel = document.getElementById("rfqMorePanel");
     var b = document.createElement("button");
-    b.className = "btn-icon"; b.id = "rfqAdlOpen"; b.type = "button";
-    b.innerHTML = "🎧 تحميل التلاوة<div style=\"font-size:.68rem;opacity:.8;font-weight:700\">اسمع بدون إنترنت</div>";
+    b.className = "btn-icon rfq-tilawa-item"; b.id = "rfqAdlOpen"; b.type = "button";
+    b.innerHTML = "<b>🎧 تحميل التلاوة</b><small>اسمع بدون إنترنت</small>";
     b.onclick = function () { open(0); };
     if (panel) panel.insertBefore(b, panel.firstChild);
     else {

@@ -28,7 +28,7 @@
     "html[data-rafiq-theme=\"light\"] #rfqHomePray .hp-c.nx{background:linear-gradient(180deg,#f3d780,#e0b04a);color:#4a3508;border-radius:16px;box-shadow:0 6px 14px rgba(180,130,30,.35)}" +
     "html[data-rafiq-theme=\"light\"] #rfqHomePray .hp-c.nx b{color:#3b2a0a}" +
     "html[data-rafiq-theme=\"light\"] #rfqHomePray .hp-loc{color:#5a4a2e;opacity:1}";
-  var box = null, timer = null, lastKey = "", tries = 0;
+  var box = null, timer = null, lastKey = "", lastLoc = "", tries = 0;
   var elN = null, elT = null, elCd = null, elRow = null, elLoc = null, lastCd = "";
 
   function ar(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 1632); }); } /* أرقام إنجليزية */
@@ -80,8 +80,12 @@
         return '<div class="hp-c' + (p.key === n.key ? " nx" : "") + '">' + p.name + "<b>" + ar(p.time) + "</b></div>";
       }).join("");
       var loc = [d.city, d.country].filter(Boolean).join("، ");
-      if (elLoc) elLoc.textContent = loc ? "📍 " + loc : "";
-      try { if (loc && window.RafiqNative && window.RafiqNative.saveWidgetLocation) window.RafiqNative.saveWidgetLocation(loc); } catch (e) {}
+    }
+    var locNow = [d.city, d.country].filter(Boolean).join("، ");
+    if (locNow !== lastLoc) {
+      lastLoc = locNow;
+      if (elLoc) elLoc.textContent = locNow ? "📍 " + locNow : "";
+      try { if (locNow && window.RafiqNative && window.RafiqNative.saveWidgetLocation) window.RafiqNative.saveWidgetLocation(locNow); } catch (e) {}
     }
   }
   function start() {

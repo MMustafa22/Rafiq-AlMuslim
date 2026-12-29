@@ -73,5 +73,5 @@ function startIntro(){
   intro.addEventListener("click",hideIntro,{once:true,passive:true});
   document.addEventListener("keydown",hideIntro,{once:true});
 }
-if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",startIntro)}else{startIntro()}
+startIntro()
 })();

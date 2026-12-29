@@ -62,17 +62,20 @@
     "#indexContainer .qf-filter-row>*{width:100%;min-height:42px;margin:0;justify-content:center;text-align:center}" +
     "#indexContainer .qf-filter-row #rfqResumeInline{grid-column:1/-1}" +
     ".rfq-more{position:relative;display:inline-block}" +
-    "#rfqMorePanel{display:none;position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:50;min-width:210px;flex-direction:column;gap:6px;" +
+    "#rfqMorePanel{display:none;position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:50;min-width:250px;max-width:min(92vw,330px);flex-direction:column;gap:6px;" +
     "padding:10px;border-radius:14px;background:var(--panel-bg,#0f1b2d);border:1px solid rgba(212,175,55,.4);box-shadow:0 12px 30px rgba(0,0,0,.5)}" +
     "#rfqMorePanel.open{display:flex}#rfqMorePanel .btn-icon,#rfqMorePanel label{width:100%;text-align:right;justify-content:flex-start;display:flex;align-items:center;gap:6px;text-decoration:none;color:inherit}" +
     "#rfqMorePanel .rfq-tilawa-item{margin:2px 0;padding:9px 11px;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.4}" +
     "#rfqMorePanel .rfq-tilawa-item b{font-size:.92rem;font-weight:900;color:inherit}" +
     "#rfqMorePanel .rfq-tilawa-item small{font-size:.68rem;font-weight:700;color:inherit;opacity:.85}" +
+    "#rfqMorePanel .rfq-lang-item select{margin-top:6px;width:100%;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(212,175,55,.35);font:700 .82rem Tajawal,sans-serif}" +
+    "#rfqMorePanel .rfq-mualim-item b{color:inherit}" +
     /* الوضع النهاري: زر «تصحيح التلاوة» ياخد نفس ألوان الأزرار اللي جنبه */
     "body:not(.dark-mode) #rfqMorePanel,html[data-rafiq-theme=\"light\"] #rfqMorePanel{background:#fffdf8;border-color:rgba(163,120,19,.32);box-shadow:0 12px 30px rgba(120,88,23,.16)}" +
     "body:not(.dark-mode) #rfqMorePanel .btn-icon,body:not(.dark-mode) #rfqMorePanel label,body:not(.dark-mode) #rfqMorePanel .rfq-tilawa-item," +
     "html[data-rafiq-theme=\"light\"] #rfqMorePanel .btn-icon,html[data-rafiq-theme=\"light\"] #rfqMorePanel label,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-tilawa-item{color:#7a5010!important}" +
-    "body:not(.dark-mode) #rfqMorePanel .rfq-tilawa-item,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-tilawa-item{background:#fffdf8;border-color:rgba(163,120,19,.28)}";
+    "body:not(.dark-mode) #rfqMorePanel .rfq-tilawa-item,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-tilawa-item{background:#fffdf8;border-color:rgba(163,120,19,.28)}" +
+    "body:not(.dark-mode) #rfqMorePanel .rfq-lang-item select,html[data-rafiq-theme=\"light\"] #rfqMorePanel .rfq-lang-item select{background:#fffdf8;color:#3a2800;border-color:rgba(163,120,19,.35)}";
 
   function injectCss() {
     if ($("rfqHomeCss")) return;
@@ -107,6 +110,41 @@
     if (b) b.onclick = function () { openPage(parseInt(b.getAttribute("data-p"), 10)); };
   }
 
+  function moreRank(el) {
+    if (!el || el.nodeType !== 1) return 999;
+    var id = el.id || "";
+    if (id === "mushafPickerBtn") return 10;
+    if (el.tagName === "LABEL" || el.classList.contains("rfq-language-control")) return 20;
+    if (id === "rfqAdlOpen") return 40;
+    if (id === "rfqMualimItem") return 50;
+    if (id === "rfqTilawaItem") return 60;
+    if (id === "rfqAsbabItem") return 80;
+    var t = el.getAttribute("title") || "";
+    if (t.indexOf("تحميل للاستخدام") > -1) return 30;
+    if (t.indexOf("حفظ القرآن") > -1) return 70;
+    if (t.indexOf("إحصائيات القراءة") > -1) return 85;
+    if (id === "pwaInstallBtn") return 90;
+    return 100;
+  }
+  function reorderMore(panel) {
+    if (!panel) return;
+    var cur = Array.prototype.slice.call(panel.children);
+    var want = cur.slice().sort(function (a, b) {
+      var ra = moreRank(a), rb = moreRank(b);
+      if (ra !== rb) return ra - rb;
+      return cur.indexOf(a) - cur.indexOf(b);
+    });
+    var differs = false;
+    for (var i = 0; i < want.length; i++) { if (want[i] !== cur[i]) { differs = true; break; } }
+    if (!differs) return;
+    want.forEach(function (el) { panel.appendChild(el); });
+  }
+  function labelMore(el, html) {
+    if (!el) return;
+    el.classList.add("rfq-tilawa-item");
+    el.innerHTML = html;
+  }
+
   function buildMore() {
     var tb = document.querySelector("#indexContainer .index-toolbar");
     if (!tb || $("rfqMoreWrap")) return;
@@ -128,8 +166,28 @@
         if (daily.indexOf(t) === -1) panel.appendChild(el); // يحتفظ بمستمعاته (تفويض الأحداث)
       }
     });
+    /* صياغة موحّدة لكل عناصر القائمة: عنوان قصير + سطر توضيحي */
+    Array.prototype.forEach.call(panel.children, function (el) {
+      if (el.tagName === "LABEL" || el.id === "pwaInstallBtn") return;
+      var t = el.getAttribute("title") || "";
+      if (el.id === "mushafPickerBtn") labelMore(el, "<b>📖 المصحف</b><small>اختر شكل عرض المصحف</small>");
+      else if (t.indexOf("تحميل للاستخدام") > -1) labelMore(el, "<b>⬇️ تحميل التطبيق</b><small>احفظ التطبيق للعمل بدون إنترنت</small>");
+      else if (t.indexOf("خطة حفظ القرآن") > -1) labelMore(el, "<b>💎 حفظ القرآن</b><small>خطة حفظ يومية</small>");
+      else if (t.indexOf("إحصائيات القراءة") > -1) labelMore(el, "<b>📊 إحصائياتي</b><small>تقدمك في القراءة</small>");
+    });
+    var pw = $("pwaInstallBtn");
+    if (pw) labelMore(pw, "<b>📲 تثبيت</b><small>أضف التطبيق على شاشتك</small>");
+    var lg = panel.querySelector(".rfq-language-control");
+    if (lg && !lg._rfqLangStyled) {
+      var sel = lg.querySelector("#rfqLanguage");
+      lg.innerHTML = "<b>🌐 اللغة</b><small>لغة واجهة المصحف</small>";
+      if (sel) lg.appendChild(sel);
+      lg.classList.add("rfq-tilawa-item", "rfq-lang-item");
+      lg._rfqLangStyled = true;
+    }
+
     var tl = document.createElement("a");
-    tl.className = "btn-icon rfq-tilawa-item"; tl.href = "./tilawa.html";
+    tl.id = "rfqTilawaItem"; tl.className = "btn-icon rfq-tilawa-item"; tl.href = "./tilawa.html";
     tl.innerHTML = "<b>🎙️ تصحيح التلاوة</b><small>اقرأ بصوتك ونصحّح لك</small>";
     /* جوه التطبيق (المصحف في إطار): نطلب من الرئيسية تفتحها فوقها
        بدل ما نغيّر الصفحة كلها — فلا يُعاد تحميل التطبيق. */
@@ -155,14 +213,6 @@
         try { location.href = "./tilawa.html"; } catch (err) {}
       }, 700);
     });
-    var after = null;
-    Array.prototype.forEach.call(panel.children, function (el) {
-      var t = (el.getAttribute && (el.getAttribute("title") || "")) || "";
-      if (!after && t.indexOf("حفظ") > -1) after = el;
-    });
-    if (after && after.nextSibling) panel.insertBefore(tl, after.nextSibling);
-    else if (after) panel.appendChild(tl);
-    else panel.insertBefore(tl, panel.firstChild);
     /* زر «أسباب نزول الآيات» تحت «تصحيح التلاوة» وفوق «إحصائياتي» */
     var ab = document.createElement("a");
     ab.className = "btn-icon rfq-tilawa-item rfq-asbab-item"; ab.href = "./asbab.html"; ab.id = "rfqAsbabItem";
@@ -189,7 +239,28 @@
         try { location.href = "./asbab.html"; } catch (err) {}
       }, 700);
     });
-    panel.insertBefore(ab, tl.nextSibling);
+    var mu = document.createElement("a");
+    mu.id = "rfqMualimItem";
+    mu.className = "btn-icon rfq-tilawa-item rfq-mualim-item"; mu.href = "./mualim.html";
+    mu.innerHTML = "<b>🧒 المصحف المعلّم للأطفال</b><small>استمع للآية وردّدها مع الشيخ الحصري</small>";
+    mu.addEventListener("click", function (e) {
+      if (!(window.parent && window.parent !== window)) return;
+      e.preventDefault();
+      try {
+        if (window.parent.rfqSections && typeof window.parent.rfqSections.open === "function") {
+          window.parent.rfqSections.open("mualim.html");
+          return;
+        }
+      } catch (err) {}
+      try { location.href = "./mualim.html"; } catch (err) {}
+    });
+    panel.appendChild(tl);
+    panel.appendChild(ab);
+    panel.appendChild(mu);
+    reorderMore(panel);
+    try {
+      new MutationObserver(function () { reorderMore(panel); }).observe(panel, { childList: true });
+    } catch (e) {}
     tb.appendChild(wrap);
     btn.onclick = function (e) {
       e.stopPropagation();

@@ -1,0 +1,114 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src 'self'; frame-ancestors 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="./rafiq-storage-shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المصحف المعلّم للأطفال — رفيق المسلم</title>
+<meta name="theme-color" content="#050b14">
+<meta name="description" content="المصحف المعلّم للأطفال: استمع الآية بصوت الشيخ محمود خليل الحصري، ردّدها بعد سماعها، وانتقل للآية التالية.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="stylesheet" href="./rafiq-fonts.css?v=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellipse at 50% 0%,#0d2340 0%,#050b14 55%,#000 100%);color:#f1f5f9;font-family:Tajawal,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.ml-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(5,11,20,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(251,191,36,.28)}
+.ml-top h1{margin:0;font-size:1rem;font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px;line-height:1.3}
+.ml-top-btns{display:flex;gap:6px}
+.ml-top button{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fde68a;border-radius:10px;padding:7px 12px;font:800 .78rem Tajawal,sans-serif;cursor:pointer}
+.ml-wrap{max-width:720px;margin:0 auto;padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px))}
+.ml-card{background:rgba(15,27,45,.86);border:1px solid rgba(251,191,36,.24);border-radius:18px;padding:12px;margin-bottom:12px}
+.ml-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ml-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ml-field.full{grid-column:1/-1}
+.ml-field label{font-size:.74rem;font-weight:700;color:#fcd34d}
+.ml-field select{width:100%;border-radius:11px;border:1px solid rgba(251,191,36,.35);background:#0f1b2d;color:#f8fafc;padding:9px 8px;font:700 .84rem Tajawal,sans-serif;color-scheme:dark}
+.ml-check{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:#e2e8f0;margin-top:2px;cursor:pointer}
+.ml-check input{width:18px;height:18px;accent-color:#10b981}
+.ml-ayah{border:1px solid rgba(16,185,129,.3);background:linear-gradient(165deg,rgba(16,185,129,.12),rgba(251,191,36,.08));text-align:center;position:relative}
+.ml-surah{font-size:.8rem;font-weight:800;color:#34d399;margin-bottom:4px}
+.ml-text{font-family:'Amiri Quran','Amiri',serif;font-size:1.65rem;line-height:2.15;color:#fff8dc;padding:6px 2px;word-spacing:1px}
+.ml-status{margin-top:8px;font-size:.86rem;font-weight:800;color:#fbbf24;min-height:1.6em}
+.ml-status.ok{color:#34d399}.ml-status.warn{color:#fb923c}.ml-status.rec{color:#93c5fd}
+.ml-progress{font-size:.72rem;color:#94a3b8;margin-top:2px}
+.ml-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}
+.ml-btn{min-height:52px;border-radius:14px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.12);color:#fde68a;font:900 .95rem Tajawal,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px}
+.ml-btn.primary{background:linear-gradient(160deg,#10b981,#0b7d5a);border-color:rgba(16,185,129,.6);color:#fff}
+.ml-btn.stop{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.5);color:#fecaca}
+.ml-btn:disabled{opacity:.45;cursor:default}
+.ml-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ml-nav .ml-btn{min-height:46px;font-size:.86rem}
+.ml-note{font-size:.74rem;line-height:1.8;color:#94a3b8;text-align:center;margin-top:6px}
+.ml-rec{display:inline-block;font-size:.68rem;font-weight:800;color:#a7f3d0;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);border-radius:999px;padding:2px 9px;margin-top:4px}
+@media (min-width:760px){.ml-text{font-size:2rem}}
+</style>
+</head>
+<body>
+<div class="ml-top">
+  <h1>🧒 المصحف المعلّم للأطفال</h1>
+  <div class="ml-top-btns">
+    <button type="button" id="mlBack">✕ رجوع</button>
+    <button type="button" id="mlHome">🏠 الرئيسية</button>
+  </div>
+</div>
+<div class="ml-wrap">
+  <div class="ml-card">
+    <div class="ml-grid">
+      <div class="ml-field">
+        <label for="mlSurah">السورة</label>
+        <select id="mlSurah" aria-label="اختر السورة"></select>
+      </div>
+      <div class="ml-field">
+        <label for="mlAyah">الآية</label>
+        <select id="mlAyah" aria-label="اختر الآية"></select>
+      </div>
+      <div class="ml-field">
+        <label for="mlRepeat">عدد الاستماع لكل آية</label>
+        <select id="mlRepeat">
+          <option value="1">مرة واحدة</option>
+          <option value="2" selected>مرتان (المعلم ثم أنت)</option>
+          <option value="3">3 مرات</option>
+          <option value="5">5 مرات</option>
+        </select>
+      </div>
+      <div class="ml-field">
+        <label for="mlGap">وقت الردّ بين المرات</label>
+        <select id="mlGap">
+          <option value="3">3 ثوانٍ</option>
+          <option value="5" selected>5 ثوانٍ</option>
+          <option value="8">8 ثوانٍ</option>
+        </select>
+      </div>
+      <div class="ml-field full">
+        <label class="ml-check"><input type="checkbox" id="mlAuto" checked> الانتقال تلقائيًا للآية التالية بعد إتمامها</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="ml-card ml-ayah">
+    <div class="ml-surah" id="mlSurahName">—</div>
+    <div class="ml-text" id="mlText">—</div>
+    <div class="ml-status" id="mlStatus">اضغط «استمع» لسماع الآية</div>
+    <div class="ml-progress" id="mlProgress">—</div>
+    <div class="ml-rec">🎙️ بصوت الشيخ محمود خليل الحصري — المصحف المعلّم</div>
+  </div>
+
+  <div class="ml-card">
+    <div class="ml-controls">
+      <button type="button" class="ml-btn primary" id="mlPlay">▶️ استمع</button>
+      <button type="button" class="ml-btn" id="mlAgain">🔁 أعد</button>
+      <button type="button" class="ml-btn" id="mlStop">⏹ إيقاف</button>
+    </div>
+    <div class="ml-nav">
+      <button type="button" class="ml-btn" id="mlPrev">‹ الآية السابقة</button>
+      <button type="button" class="ml-btn" id="mlNext">الآية التالية ›</button>
+    </div>
+    <div class="ml-note">استمع للآية، ثم ردّدها بصوتك في الوقت المحدد، وبعدها ينتقل تلقائيًا للآية التالية.<br>نص القرآن محفوظ داخل التطبيق ويعمل بدون إنترنت، أما الصوت فيحتاج اتصالًا بالإنترنت.</div>
+  </div>
+</div>
+<audio id="mlAudio" preload="none"></audio>
+<script src="./data/quran-text.js?v=1"></script>
+<script src="./mualim.js?v=1"></script>
+</body></html>
