@@ -1,21 +1,26 @@
 /* رفيق المسلم — المصحف المعلّم للأطفال
    - نص القرآن من data/quran-text.js (يعمل بدون إنترنت).
-   - صوت آية بآية بصوت الشيخ محمود خليل الحصري — المصحف المعلّم (everyayah).
+   - صوت آية بآية: الشيخ محمود خليل الحصري ثم ترديد الأطفال لنفس الآية (ملف واحد لكل آية).
+   - المصدر الأول: «الحصري المعلّم مع ترديد الأطفال» مقسّم آيات، ثم احتياطي raw.githubusercontent، ثم everyayah (الشيخ فقط).
    - يستمع الطفل للآية، يردّدها في وقت الردّ، ثم تُعاد أو ينتقل للآية التالية. */
 (function () {
   "use strict";
-  var AUDIO_BASE = "https://everyayah.com/data/Husary_Muallim_128kbps/";
+  var AUDIO_BASES = [
+    "https://cdn.jsdelivr.net/gh/mahmoud01090723076-max/al-husary-muallim-children@main/",
+    "https://raw.githubusercontent.com/mahmoud01090723076-max/al-husary-muallim-children/main/",
+    "https://everyayah.com/data/Husary_Muallim_128kbps/"
+  ];
   var NAMES = ["","الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
   var Q = window.RFQ_QURAN_TEXT || [];
   var $ = function (id) { return document.getElementById(id); };
   var audio = $("mlAudio");
-  var st = { s: 1, a: 1, repeats: 2, gap: 5, auto: true, runId: 0, playing: false, gapTimer: 0 };
+  var st = { s: 1, a: 1, repeats: 2, gap: 5, auto: true, runId: 0, playing: false, gapTimer: 0, base: 0 };
 
   function fontDigits(n) { return String(n); }
   function pad3(n) { n = Number(n); return (n < 100 ? (n < 10 ? "00" : "0") : "") + n; }
   function ayahList(s) { var x = Q[s - 1]; return x && x.ayahs ? x.ayahs : []; }
   function surahName(s) { return NAMES[s] || ("سورة " + s); }
-  function audioUrl(s, a) { return AUDIO_BASE + pad3(s) + pad3(a) + ".mp3"; }
+  function audioUrl(s, a, which) { return AUDIO_BASES[which || 0] + pad3(s) + pad3(a) + ".mp3"; }
 
   function saveLast() {
     try { localStorage.setItem("rfq_mualim_last", JSON.stringify({ s: st.s, a: st.a, repeats: st.repeats, gap: st.gap, auto: st.auto })); } catch (e) {}
@@ -70,6 +75,7 @@
   }
   function stopAll(msg) {
     st.runId++;
+    st.base = 0;
     st.playing = false;
     clearGap();
     try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
@@ -109,16 +115,17 @@
       }
       return;
     }
+    var base = st.base;
     audio.onended = null; audio.onerror = null;
-    audio.src = audioUrl(st.s, st.a);
+    audio.src = audioUrl(st.s, st.a, base);
     try { audio.currentTime = 0; } catch (e) {}
     var isRepeat = round > 0;
-    setStatus(isRepeat ? "🎧 اسمع مرة أخرى…" : "🎧 اسمع الآية جيدًا…", "rec");
+    setStatus(isRepeat ? "🎧 اسمع مرة أخرى…" : "🎧 اسمع الشيخ الحصري ثم ترديد الأطفال…", "rec");
     var pr;
     try { pr = audio.play(); } catch (e) { pr = null; }
     if (pr && typeof pr.catch === "function") {
       pr.catch(function () {
-        if (id !== st.runId) return;
+        if (id !== st.runId || st.base !== base) return;
         st.playing = false; updatePlayBtn();
         setStatus("⚠️ تعذّر تشغيل الصوت — تأكد من الإنترنت وحاول مرة أخرى", "warn");
       });
@@ -136,7 +143,13 @@
       }
     };
     audio.onerror = function () {
-      if (id !== st.runId) return;
+      if (id !== st.runId || st.base !== base) return;
+      /* لو فشل المصدر الحالي نجرّب المصدر الاحتياطي التالي */
+      if (st.base + 1 < AUDIO_BASES.length) {
+        st.base++;
+        playRound(id, round);
+        return;
+      }
       st.playing = false; updatePlayBtn();
       setStatus("⚠️ تعذّر تشغيل الصوت — تأكد من الإنترنت وحاول مرة أخرى", "warn");
     };
@@ -160,6 +173,15 @@
     else if (st.s > 1) { st.s--; $("mlSurah").value = String(st.s); fillAyahs(); st.a = ayahList(st.s).length; }
     renderAyah();
   }
+
+  /* صوت واحد فقط في التطبيق كله: لو بدأ صوت آخر (قرآن/خادم/خواطر الشعراوي/رفيق التطوير...)
+     يوقف مشغّل الصوت الآخر هذا المصحف المعلم فورًا (حتى لو كان في انتظار الردّ). */
+  document.addEventListener("rfq-audio-paused", function (ev) {
+    if (!st.playing) return;
+    var el = ev && ev.detail && ev.detail.el;
+    if (el && el !== audio) return;
+    stopAll("⏹ توقف الصوت — صوت آخر بدأ");
+  });
 
   function init() {
     if (!Q.length) {

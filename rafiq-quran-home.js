@@ -242,17 +242,28 @@
     var mu = document.createElement("a");
     mu.id = "rfqMualimItem";
     mu.className = "btn-icon rfq-tilawa-item rfq-mualim-item"; mu.href = "./mualim.html";
-    mu.innerHTML = "<b>🧒 المصحف المعلّم للأطفال</b><small>استمع للآية وردّدها مع الشيخ الحصري</small>";
+    mu.innerHTML = "<b>🧒 المصحف المعلّم للأطفال</b><small>الشيخ الحصري ثم ترديد الأطفال</small>";
     mu.addEventListener("click", function (e) {
       if (!(window.parent && window.parent !== window)) return;
       e.preventDefault();
-      try {
-        if (window.parent.rfqSections && typeof window.parent.rfqSections.open === "function") {
-          window.parent.rfqSections.open("mualim.html");
-          return;
-        }
-      } catch (err) {}
-      try { location.href = "./mualim.html"; } catch (err) {}
+      var p = window.parent, opened = false;
+      /* الأوثق: نفتحه في إطار «المصحف المعلّم» جوه المصحف تحت الهيدر (زي تصحيح التلاوة) */
+      try { if (typeof p.openMualimApp === "function" && p.openMualimApp("mualim.html")) opened = true; } catch (err) {}
+      if (!opened) {
+        try {
+          if (p.rfqSections && typeof p.rfqSections.open === "function") { p.rfqSections.open("mualim.html"); opened = true; }
+        } catch (err) {}
+      }
+      if (!opened) { try { p.postMessage({ type: "rfq:open", url: "mualim.html" }, location.origin); opened = true; } catch (err) {} }
+      setTimeout(function () {
+        if (opened) return;
+        try {
+          var mf = p.document && p.document.getElementById("mualimFrame");
+          if (mf && mf.style.display === "block") return;
+          if (p.document && p.document.getElementById("rfqSecFrame")) return;
+        } catch (err) {}
+        try { location.href = "./mualim.html"; } catch (err) {}
+      }, 700);
     });
     panel.appendChild(tl);
     panel.appendChild(ab);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المصحف المعلّم للأطفال — رفيق المسلم</title>
 <meta name="theme-color" content="#050b14">
-<meta name="description" content="المصحف المعلّم للأطفال: استمع الآية بصوت الشيخ محمود خليل الحصري، ردّدها بعد سماعها، وانتقل للآية التالية.">
+<meta name="description" content="المصحف المعلّم للأطفال: استمع الآية بصوت الشيخ محمود خليل الحصري ثم ترديد الأطفال، ردّدها بعد سماعها، وانتقل للآية التالية.">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -92,7 +92,7 @@ body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellips
     <div class="ml-text" id="mlText">—</div>
     <div class="ml-status" id="mlStatus">اضغط «استمع» لسماع الآية</div>
     <div class="ml-progress" id="mlProgress">—</div>
-    <div class="ml-rec">🎙️ بصوت الشيخ محمود خليل الحصري — المصحف المعلّم</div>
+    <div class="ml-rec">🎙️ بصوت الشيخ محمود خليل الحصري ثم ترديد الأطفال</div>
   </div>
 
   <div class="ml-card">
@@ -105,10 +105,11 @@ body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellips
       <button type="button" class="ml-btn" id="mlPrev">‹ الآية السابقة</button>
       <button type="button" class="ml-btn" id="mlNext">الآية التالية ›</button>
     </div>
-    <div class="ml-note">استمع للآية، ثم ردّدها بصوتك في الوقت المحدد، وبعدها ينتقل تلقائيًا للآية التالية.<br>نص القرآن محفوظ داخل التطبيق ويعمل بدون إنترنت، أما الصوت فيحتاج اتصالًا بالإنترنت.</div>
+    <div class="ml-note">في كل آية يقرأ الشيخ محمود خليل الحصري ثم يردّد الأطفال الآية نفسها، ثم ردّدها أنت في الوقت المحدد، وبعدها ينتقل تلقائيًا للآية التالية.<br>نص القرآن محفوظ داخل التطبيق ويعمل بدون إنترنت، أما الصوت فيحتاج اتصالًا بالإنترنت. ولو شغّلت أي صوت آخر في التطبيق يتوقف هذا الصوت تلقائيًا.</div>
   </div>
 </div>
 <audio id="mlAudio" preload="none"></audio>
 <script src="./data/quran-text.js?v=1"></script>
-<script src="./mualim.js?v=1"></script>
+<script src="./rafiq-audio-focus.js?v=8"></script>
+<script src="./mualim.js?v=2"></script>
 </body></html>

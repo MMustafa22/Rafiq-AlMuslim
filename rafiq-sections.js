@@ -84,7 +84,13 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin) return;
     var d = e.data;
-    if (d && (d.type === "rfq:close" || d === "rfq:close")) close(false);
+    if (d && (d.type === "rfq:close" || d === "rfq:close")) {
+      try {
+        var mf = document.getElementById("mualimFrame");
+        if (mf && mf.style.display !== "none" && typeof window.rfqMualimClose === "function") window.rfqMualimClose();
+      } catch (e) {}
+      close(false);
+    }
     if (d && d.type === "rfq:open" && d.url) {
       var u = String(d.url);
       /* «تصحيح التلاوة» تفتح تحت هيدر المصحف (رفيق المسلم/الفهرس) لا فوقه */
@@ -92,6 +98,8 @@
       if (/^tilawa(\.html)?$/i.test(plain) && typeof window.rfqTilawaOpen === "function" && window.rfqTilawaOpen(u)) return;
       /* «أسباب نزول الآيات» تفتح تحت هيدر المصحف زي تصحيح التلاوة */
       if (/^asbab(\.html)?$/i.test(plain) && typeof window.rfqAsbabOpen === "function" && window.rfqAsbabOpen(u)) return;
+      /* «المصحف المعلّم للأطفال» يفتح تحت هيدر المصحف (رفيق المسلم/الفهرس) */
+      if (/^mualim(\.html)?$/i.test(plain) && typeof window.rfqMualimOpen === "function" && window.rfqMualimOpen(u)) return;
       open(u);
     }
     if (d && d.type === "rfq:home") { close(true); goHome(); }

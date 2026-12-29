@@ -41,7 +41,7 @@ function mediaEls(){
 function pauseAll(except){
   mediaEls().forEach(function(m){
     if(m===except||m.__rfqSalahAudio)return;
-    try{if(!m.paused)m.pause()}catch(e){}
+    try{if(!m.paused){m.pause();try{document.dispatchEvent(new CustomEvent('rfq-audio-paused',{detail:{el:m}}))}catch(e){}}}catch(e){}
   });
 }
 function broadcastStop(key,exceptWin){
@@ -82,6 +82,9 @@ if(proto&&typeof proto.play==='function'&&!proto.play.__rfqAudioFocus){
   patchedPlay.__rfqAudioFocus=true;
   try{proto.play=patchedPlay}catch(e){}
 }
+/* معلومة للمشغّلات: عند إيقاف عنصر صوت بسبب تشغيل صوت آخر نُطلق حدث rfq-audio-paused
+   على document حتى تحدّث المشغّلات حالتها (مثل المصحف المعلّم). */
+
 /* عنصر صوت الأذان/الإقامة محمي: أي تشغيل جديد لا يوقفه، والإيقاف لأجل الصلاة لا يمسّه. */
 window.rfqProtectSalahAudio=function(el){try{if(el)el.__rfqSalahAudio=true}catch(e){}return el};
 /* تسجيل يدوي لأي عنصر صوت لا يمرّ عبر play() مباشرة (نادر). */
