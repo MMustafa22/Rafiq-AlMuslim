@@ -14,10 +14,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellipse at 50% 0%,#0d2340 0%,#050b14 55%,#000 100%);color:#f1f5f9;font-family:Tajawal,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
-.ml-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(5,11,20,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(251,191,36,.28)}
+.ml-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:rgba(5,11,20,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(251,191,36,.28)}
 .ml-top h1{margin:0;font-size:1rem;font-weight:900;color:#fbbf24;display:flex;align-items:center;gap:6px;line-height:1.3}
-.ml-top-btns{display:flex;gap:6px}
-.ml-top button{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:#fde68a;border-radius:10px;padding:7px 12px;font:800 .78rem Tajawal,sans-serif;cursor:pointer}
 .ml-wrap{max-width:720px;margin:0 auto;padding:12px 12px calc(26px + env(safe-area-inset-bottom,0px))}
 .ml-card{background:rgba(15,27,45,.86);border:1px solid rgba(251,191,36,.24);border-radius:18px;padding:12px;margin-bottom:12px}
 .ml-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -48,10 +46,6 @@ body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellips
 <body>
 <div class="ml-top">
   <h1>🧒 المصحف المعلّم للأطفال</h1>
-  <div class="ml-top-btns">
-    <button type="button" id="mlBack">✕ رجوع</button>
-    <button type="button" id="mlHome">🏠 الرئيسية</button>
-  </div>
 </div>
 <div class="ml-wrap">
   <div class="ml-card">
@@ -111,5 +105,5 @@ body{min-height:100vh;background:#050b14;background-image:radial-gradient(ellips
 <audio id="mlAudio" preload="none"></audio>
 <script src="./data/quran-text.js?v=1"></script>
 <script src="./rafiq-audio-focus.js?v=9"></script>
-<script src="./mualim.js?v=2"></script>
+<script src="./mualim.js?v=3"></script>
 </body></html>

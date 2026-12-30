@@ -227,20 +227,6 @@
     $("mlPrev").addEventListener("click", function () { stopAll(""); prevAyah(); st.gap ? setStatus("اضغط «استمع» لسماع الآية", "") : 0; });
     $("mlNext").addEventListener("click", function () { stopAll(""); if (nextAyah()) setStatus("اضغط «استمع» لسماع الآية", ""); });
 
-    function closeBack() {
-      if (window.parent && window.parent !== window) {
-        try { window.parent.postMessage({ type: "rfq:close" }, location.origin); return; } catch (e) {}
-      }
-      location.href = "./quran.html";
-    }
-    function goHome() {
-      if (window.parent && window.parent !== window) {
-        try { window.parent.postMessage({ type: "rfq:home" }, location.origin); return; } catch (e) {}
-      }
-      location.href = "./index.html";
-    }
-    $("mlBack").addEventListener("click", closeBack);
-    $("mlHome").addEventListener("click", goHome);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden && st.playing) stopAll("");
     });
