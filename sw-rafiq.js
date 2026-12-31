@@ -1,4 +1,4 @@
-"use strict";const SW_VERSION="16.38";const VERSION_HASH="rm-v508-ui-clean-1638";try{importScripts("./rafiq-weekly-reminders.js")}catch(e){console.warn("[SW] weekly reminders",e&&e.message)} try{importScripts("./rafiq-messages.js")}catch(e){console.warn("[SW] messages",e&&e.message)} try{importScripts("./riyad-hourly-data.js")}catch(e){console.warn("[SW] riyad hourly",e&&e.message)}
+"use strict";const SW_VERSION="16.39";const VERSION_HASH="rm-v508-ui-clean-1639";try{importScripts("./rafiq-weekly-reminders.js")}catch(e){console.warn("[SW] weekly reminders",e&&e.message)} try{importScripts("./rafiq-messages.js")}catch(e){console.warn("[SW] messages",e&&e.message)} try{importScripts("./riyad-hourly-data.js")}catch(e){console.warn("[SW] riyad hourly",e&&e.message)}
 try{importScripts("./prayer-window.js")}catch(e){console.warn("[SW] prayer window",e&&e.message)}
 function _wkDay(d){try{return (d||new Date).getDay()}catch(e){return 0}}
 function _wkDayKey(d){try{var x=d||new Date;return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}catch(e){return ""}}
